@@ -264,3 +264,6 @@
 
 /* Workshop date field on the workshop cards. */
 .workshop-card input[type="date"] { max-width: 100%; }
+
+/* The order opened from a link on the analysis page. */
+.order-card-linked { outline: 2px solid var(--color-accent); outline-offset: 2px; }

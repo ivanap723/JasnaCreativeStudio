@@ -5,6 +5,8 @@ const fs = require("fs");
 const path = require("path");
 const db = require("./db");
 const { MAX_STOCK_QUANTITY, MAX_LENGTH } = require("./config");
+const { cleanText, EMAIL_PATTERN } = require("./validation");
+const { isOverNotifyLimit } = require("./notify-limit");
 
 const IMAGE_FOLDER = path.join(__dirname, "..", "images", "products");
 fs.mkdirSync(IMAGE_FOLDER, { recursive: true });
@@ -15,6 +17,23 @@ const router = express.Router();
 router.get("/api/products", (req, res) => {
   const rows = db.prepare("SELECT id, name, price, description, image, quantity FROM products WHERE visible = 1 ORDER BY id").all();
   res.json(rows.map((product) => ({ ...product, available: product.quantity >= 1 })));
+});
+
+// POST /api/products/3/notify  { email } -> "Obavesti me kada bude dostupno": remembers the address, and server/restock.js
+// e-mails it when the product is back. Only for a visible product that is sold out (limit: server/notify-limit.js).
+router.post("/api/products/:id/notify", (req, res) => {
+  const email = cleanText(req.body?.email, MAX_LENGTH.email);
+  if (!EMAIL_PATTERN.test(email)) return res.status(400).json({ error: "Upišite ispravan email." });
+
+  if (isOverNotifyLimit(req.ip)) return res.status(429).json({ error: "Previše zahteva za kratko vreme. Pokušajte ponovo kasnije." });
+
+  const product = db.prepare("SELECT id, quantity FROM products WHERE id = ? AND visible = 1").get(Number(req.params.id));
+  if (!product) return res.status(404).json({ error: "Proizvod ne postoji." });
+  if (product.quantity >= 1) return res.status(409).json({ error: "Proizvod je već dostupan." });
+
+  const waiting = db.prepare("SELECT id FROM product_interest WHERE product_id = ? AND lower(email) = lower(?) AND notified_at IS NULL").get(product.id, email);
+  if (!waiting) db.prepare("INSERT INTO product_interest (product_id, email) VALUES (?, ?)").run(product.id, email);
+  res.status(201).json({ ok: true });
 });
 
 // Checks the fields sent by the admin page. Returns { error } or { product } (cleaned data).

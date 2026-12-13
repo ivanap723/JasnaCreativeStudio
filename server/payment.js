@@ -12,7 +12,8 @@ const crypto = require("crypto");
 const express = require("express");
 const db = require("./db");
 const { sendOrderEmail, sendOrderStatusEmail } = require("./email");
-const { WORKSHOPS, takenPlaces, confirmPlaces, releasePlaces } = require("./workshops");
+const { WORKSHOPS, roundDate, takenPlaces, confirmPlaces, releasePlaces } = require("./workshops");
+const { notifyRestocked } = require("./restock");
 const { sendWorkshopEmails } = require("./workshop-email");
 const { PAYMENT_TIMEOUT_MINUTES, PAYMENT_CHECK_SECONDS, PAYMENT_MAX_ATTEMPTS } = require("./config");
 
@@ -86,6 +87,7 @@ function expireUnpaidOrders() {
     db.exec("ROLLBACK");
     throw err;
   }
+  if (expired.length) notifyRestocked();   // the pieces are back: tell the people waiting for them
   // Tell the buyers (the e-mail says the payment did not arrive in time).
   for (const order of expired) {
     failedAttempts.delete(order.payment_reference);
@@ -104,9 +106,10 @@ function startExpiryCheck() {
 // After a successful payment (or when a pay-on-delivery order is placed): the owner and buyer e-mails.
 function sendPaidEmails(orderId) {
   const order = withItems(db.prepare("SELECT * FROM orders WHERE id = ?").get(orderId));
-  const signups = db.prepare("SELECT workshop_id, name, email, phone FROM workshop_signups WHERE order_id = ? AND status = 'accepted' ORDER BY id").all(order.id);
+  const signups = db.prepare("SELECT workshop_id, round, name, email, phone FROM workshop_signups WHERE order_id = ? AND status = 'accepted' ORDER BY id").all(order.id);
   const workshopIds = [...new Set(signups.map((signup) => signup.workshop_id))];
   order.participants = signups;   // everyone who applied, listed in both order e-mails
+  order.workshopDates = Object.fromEntries(workshopIds.map((id) => [id, roundDate(id, signups.find((s) => s.workshop_id === id).round)]));   // the date of each workshop, for the e-mails
   order.workshopFill = workshopIds.map((id) => `${takenPlaces(id)} / ${WORKSHOPS[id].places}`).join(", ");
   // ONE e-mail to the owner for the whole order (products, workshop and every person with all their details)
   // and ONE to the buyer (also lists everyone who applied).
@@ -119,6 +122,7 @@ function sendPaidEmails(orderId) {
       people: signups.filter((signup) => signup.workshop_id === workshopId && signup.email.toLowerCase() !== order.buyer_email.toLowerCase()),
       allPeople: signups.filter((signup) => signup.workshop_id === workshopId),
       payOnSite: order.payment_status === "cod",
+      date: order.workshopDates[workshopId],
     }).catch((err) => console.error(`Workshop ${workshopId}: e-mails failed. ${err.message}`));
   }
 }
@@ -161,6 +165,7 @@ router.post("/api/payments/:reference/cancel", (req, res) => {
     for (const item of db.prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?").all(order.id)) giveBack.run(item.quantity, item.product_id);
     db.exec("COMMIT");
     failedAttempts.delete(req.params.reference);
+    notifyRestocked();
   } catch (err) {
     db.exec("ROLLBACK");
     throw err;

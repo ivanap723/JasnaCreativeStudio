@@ -3,11 +3,14 @@
 // The e-mails for a paid place are sent from server/payment.js (see server/workshop-email.js).
 const express = require("express");
 const db = require("./db");
+const { cleanText, EMAIL_PATTERN } = require("./validation");
+const { isOverNotifyLimit } = require("./notify-limit");
+const { MAX_LENGTH } = require("./config");
 
 // Workshops open for signup. The id is stored with every signup and e-mail log entry; never change an id
-// that already has signups. The title, fee (price, in euros) and places are the only copy: the workshop pages and the cart load them from the server.
+// that already has signups. The title, fee (price, in euros), places and picture (a file in images/gallery/, shown in the cart suggestions) are the only copy: the workshop pages and the cart load them from the server.
 const WORKSHOPS = {
-  "novogodisnja-ikebana": { title: "Napravi svoju novogodišnju ikebanu!", price: 25, places: 6 },
+  "novogodisnja-ikebana": { title: "Napravi svoju novogodišnju ikebanu!", price: 25, places: 6, image: "new-year/4.jpg" },
 };
 
 const router = express.Router();
@@ -43,11 +46,11 @@ function roundDate(workshopId, round) {
   return row ? row.event_date : null;
 }
 
-// What the website shows about a workshop: { id, title, price, places, taken, status, date }
+// What the website shows about a workshop: { id, title, price, places, image, taken, status, date }
 // (status: "active", "full" or "finished"; date: of the current round, or null).
 function publicWorkshop(id) {
-  const { title, price, places } = WORKSHOPS[id];
-  return { id, title, price, places, taken: takenPlaces(id), status: workshopStatus(id), date: roundDate(id, currentRound(id)) };
+  const { title, price, places, image } = WORKSHOPS[id];
+  return { id, title, price, places, image, taken: takenPlaces(id), status: workshopStatus(id), date: roundDate(id, currentRound(id)) };
 }
 
 // GET /api/workshops -> all workshops (the cart uses it).
@@ -57,6 +60,22 @@ router.get("/api/workshops", (req, res) => res.json(Object.keys(WORKSHOPS).map(p
 router.get("/api/workshops/:id", (req, res) => {
   if (!Object.hasOwn(WORKSHOPS, req.params.id)) return res.status(404).json({ error: "Nepoznata radionica." });
   res.json(publicWorkshop(req.params.id));
+});
+
+// POST /api/workshops/<id>/notify  { email } -> "Obavesti me kada bude dostupno": remembers the address, and server/restock.js
+// e-mails it when the workshop can be joined again. Only for a workshop that is full or finished (limit: server/notify-limit.js).
+router.post("/api/workshops/:id/notify", (req, res) => {
+  const email = cleanText(req.body?.email, MAX_LENGTH.email);
+  if (!EMAIL_PATTERN.test(email)) return res.status(400).json({ error: "Upišite ispravan email." });
+  if (isOverNotifyLimit(req.ip)) return res.status(429).json({ error: "Previše zahteva za kratko vreme. Pokušajte ponovo kasnije." });
+
+  const id = req.params.id;
+  if (!Object.hasOwn(WORKSHOPS, id)) return res.status(404).json({ error: "Nepoznata radionica." });
+  if (workshopStatus(id) === "active") return res.status(409).json({ error: "Radionica je već dostupna." });
+
+  const waiting = db.prepare("SELECT id FROM workshop_interest WHERE workshop_id = ? AND lower(email) = lower(?) AND notified_at IS NULL").get(id, email);
+  if (!waiting) db.prepare("INSERT INTO workshop_interest (workshop_id, email) VALUES (?, ?)").run(id, email);
+  res.status(201).json({ ok: true });
 });
 
 // ---- Buying a place: used by the order code (server/server.js) and the payment code (server/payment.js) ----

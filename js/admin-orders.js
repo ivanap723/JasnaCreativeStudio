@@ -77,7 +77,7 @@ function orderHtml(order) {
 
   // Completed and cancelled orders are final, so their cards cannot be dragged.
   return `
-    <article class="card order-card order-card-${order.status}" data-id="${order.id}"${actions.length ? ' draggable="true"' : ""}>
+    <article class="card order-card order-card-${order.status}" id="order-${order.id}" data-id="${order.id}"${actions.length ? ' draggable="true"' : ""}>
       <h4 class="card-title">#${order.id} ${escapeHtml(order.product)}</h4>
       <dl class="order-info">
         ${rows.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("")}
@@ -135,6 +135,15 @@ async function loadOrders() {
   orders = await adminRequest("/api/admin/orders");
   fillItemFilter();
   renderOrders();
+  showLinkedOrder();
+}
+
+// A link like admin-orders.html#order-12 (from the analysis page) scrolls to that card and highlights it.
+function showLinkedOrder() {
+  const card = /^#order-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  if (!card) return;
+  card.classList.add("order-card-linked");
+  card.scrollIntoView({ block: "center" });
 }
 
 // Saves a new status, then redraws the board with what the server has now.

@@ -147,4 +147,27 @@ db.exec(`
   );
 `);
 
+// People who asked to be told when a sold-out product is available again ("Obavesti me kada bude dostupno").
+// notified_at is set once the e-mail was sent (or recorded in pretend mode); the rows stay, they show what was asked for most.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS product_interest (
+    id          INTEGER PRIMARY KEY,
+    product_id  INTEGER NOT NULL,
+    email       TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,   -- UTC
+    notified_at TEXT                                       -- UTC, NULL = still waiting
+  );
+`);
+
+// The same for workshops: people who asked to be told when a workshop that is full or finished can be joined again.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS workshop_interest (
+    id          INTEGER PRIMARY KEY,
+    workshop_id TEXT NOT NULL,
+    email       TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,   -- UTC
+    notified_at TEXT                                       -- UTC, NULL = still waiting
+  );
+`);
+
 module.exports = db;

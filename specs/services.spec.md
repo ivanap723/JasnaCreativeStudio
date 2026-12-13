@@ -33,10 +33,10 @@ Each card is a `<section>` with its own heading.
 ## Handoff Spec: Service page (`pages/service-decor-consulting.html`)
 
 ### Overview
-Describes the decor consulting service for business premises: a highlighted intro sentence, two paragraphs explaining how it works (phone call or e-mail first, then a meeting at the client's office).
+Describes the decor consulting service for business premises. Same layout as the workshop page: information on the left, two columns of photos on the right.
 
 ### Layout
-Page title (cursive, normal size), intro in `.text-highlight`, two paragraphs, then a `.button-row`.
+Page title (cursive, normal size). Left (`.workshop-info`): two highlights in one row ("Lokacija: vaš poslovni prostor", "Prvi korak: poziv ili mejl"), the intro in `.text-highlight`, then three sections (`.info-section`, cursive heading + text): "Kako počinju konsultacije" (phone call or e-mail first), "Sastanak uživo" (a meeting at the client's office) and "Zainteresovani ste?" with the buttons. Right: the photos of `images/gallery/offices` in two columns moving in opposite directions (`js/photo-columns.js`, styles in `css/workshop-page.css`; click to enlarge). Below 900px the photos come first, above the text.
 
 ### Components
 | Component | Notes |
@@ -45,7 +45,4 @@ Page title (cursive, normal size), intro in `.text-highlight`, two paragraphs, t
 | "Pošalji upit na mejl" | Link to `contact.html` (the contact form) |
 
 ### Responsive Behavior
-Buttons wrap onto separate lines on narrow screens.
-
-### Edge Cases
-- There is a stray closing `</p>` after the second paragraph in the file. It is harmless but should be removed when the page is next edited.
+The two columns stack below 900px; buttons wrap onto separate lines on narrow screens.

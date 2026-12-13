@@ -16,7 +16,7 @@
     <h2 class="page-title page-title-display">Korpa</h2>
   </header>
   <main class="container">
-    <p id="cart-empty" class="muted" hidden>Korpa je prazna. <a href="products.html">Pogledajte proizvode</a>.</p>
+    <p id="cart-empty" class="muted" hidden>Korpa je prazna. <a href="products.html">Pogledajte sve proizvode</a> · <a href="workshops.html">Pogledajte sve radionice</a></p>
 
     <!-- Shown after an order that is paid in person (nothing to pay online). -->
     <section id="order-thanks" class="order-thanks" hidden>
@@ -38,7 +38,9 @@
       </div>
     </section>
 
+    <div class="cart-layout">
     <section id="cart-content" hidden>
+      <h3 class="card-title">Proizvodi u Vašoj korpi:</h3>
       <ul id="cart-lines" class="cart-lines"></ul>
       <p class="cart-total">Ukupno: <strong id="cart-total"></strong></p>
     </section>
@@ -50,6 +52,13 @@
       </div>
       <p id="form-status" role="status"></p>
     </form>
+    </div>
+
+    <!-- A few products and workshops that are not in the cart yet (js/cart-page.js fills the list). -->
+    <section id="cart-suggestions" class="cart-suggestions">
+      <h3 class="card-title">Možda vas zanima</h3>
+      <ul id="suggestion-list" class="suggestion-list"></ul>
+    </section>
   </main>
   <script src="../js/layout.js"></script>
   <script src="../js/glitter.js"></script>

@@ -15,12 +15,12 @@ function renderProducts(products) {
         ${p.image ? `<img class="product-photo" data-zoom src="../images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" loading="lazy">` : ""}
         <h3 class="card-title">${escapeText(p.name)}</h3>
         <p class="muted">Opis: ${escapeText(p.description)}</p>
-        <p class="product-price">€${p.price}</p>
+        <p class="product-price price-tag">€${p.price}</p>
         <p class="muted">Dostupno: ${p.quantity}</p>
         ${
           p.available
             ? `<button class="button" type="button" data-add="${p.id}">Dodaj u korpu</button>`
-            : ""
+            : notifyBoxHtml(`/api/products/${p.id}/notify`, "Poslaćemo vam obaveštenje čim proizvod bude dostupan.")
         }
       </li>`
     )

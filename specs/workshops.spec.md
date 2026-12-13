@@ -4,7 +4,7 @@
 Lists upcoming workshops. Currently one: "Napravi svoju novogodišnju ikebanu!". Its "Saznaj više" button opens the workshop page, where the place is added to the cart.
 
 ### Layout
-Big faded page title "Radionice", then a `.grid` with one `.card.product-card`: title, "Broj mesta: 6", "Lokacija: Zrenjanin", "Kotizacija: 25€" (bold), "Saznaj više" button at the bottom center. Spacing between the detail lines is tightened with a small `<style>` block on the page.
+Big faded page title "Radionice", then a `.grid` with one `.card.product-card`: title, then the four details in two columns (left: "Broj mesta: 6" and "Datum", right: "Lokacija: Zrenjanin" and "Kotizacija: 25€" in bold with the price in a transparent green pill; one column below 480px), "Saznaj više" button at the bottom center; when the workshop is full or finished, the text link "Obavesti me kada bude dostupno" under it. Spacing between the detail lines is tightened with a small `<style>` block on the page.
 
 ### Design Tokens Used
 `--color-surface`, `--color-text-muted`, `--space-xs`, `--space-md`.
@@ -29,7 +29,7 @@ Grid reflows to 1 column on narrow screens.
 Description of the workshop and a "Dodaj u korpu" button. A place is bought through the cart like a product (one place per purchase): it is held while the order is being paid and confirmed by the payment. The workshop id (`novogodisnja-ikebana`) is the `data-workshop` of the button row; the title, fee and number of places are only in `WORKSHOPS` in `server/workshops.js` (the page loads them from `GET /api/workshops/<id>` on load). Source: `js/workshop-signup.js`.
 
 ### Layout
-Page title (cursive, normal size) = workshop name. Large bold line (`.text-highlight`) "Lokacija: Zrenjanin · Kotizacija: 25€" (fee from the server), a highlighted line (`.note-highlight`) "Popunjeno: 2/6" (places taken or held / total; when full it reads "Popunjeno: 6/6. Sva mesta su popunjena." and turns solid pink with dark text, `.note-highlight-strong`), a muted note "Moguće je kupiti samo jedno mesto po osobi (po porudžbini).", three description paragraphs ("Sav materijal je obezbeđen." is the last), then the buttons. The workshop card on `workshops.html` has the line "Jedno mesto po osobi".
+Two columns (stacked below 900px, photos first): the information on the left, on the right the photos of `images/gallery/new-year` in two columns side by side (`js/photo-columns.js`, `css/workshop-page.css`): like the gallery carousels the pictures glide slowly by themselves (30px/s), loop forever, fade out at the top and bottom and glow on hover; the left column moves up, the right one down; a click enlarges a picture (`js/photo-viewer.js`). With reduced motion they do not move. Page title (cursive, normal size) = workshop name. Three short highlights (`.note-highlight`) side by side in one row (wrapping on narrow screens): "Lokacija: Zrenjanin", "Kotizacija: 25€" (fee from the server), "Datum: ..."; then a highlighted line (`.note-highlight`) "Popunjeno: 2/6" (places taken or held / total; when full it reads "Popunjeno: 6/6. Sva mesta su popunjena." and turns solid pink with dark text, `.note-highlight-strong`), a muted note "Moguće je kupiti samo jedno mesto po osobi (po porudžbini).", three description paragraphs ("Sav materijal je obezbeđen." is the last), then the buttons. The workshop card on `workshops.html` has the line "Jedno mesto po osobi".
 
 ### Components
 | Component | Notes |
@@ -43,8 +43,8 @@ Page title (cursive, normal size) = workshop name. Large bold line (`.text-highl
 |---------|-------|----------|
 | "Dodaj u korpu" | Free place | Green pop-up "Dodato u korpu." |
 | "Dodaj u korpu" | Already in the cart | Yellow pop-up "Radionica je već u korpi." |
-| Page | Workshop full | The highlighted line is solid pink, the button is off |
-| Page | Workshop marked Završena in the admin | The highlighted line reads "Radionica trenutno nije dostupna. Obavestićemo Vas o sledećem datumu radionice!" (solid pink), the button is off |
+| Page | Workshop full | The highlighted line is solid pink, the form is hidden and the text link "Obavesti me kada bude dostupno" (pop-up with e-mail and "Potvrdi", same as on sold-out products) appears below the buttons; the visitor is e-mailed when the workshop is active again (a place freed or you reopened it) |
+| Page | Workshop marked Završena in the admin | The highlighted line reads "Radionica trenutno nije dostupna." (solid pink), the sign-up form is hidden and "Obavesti me kada bude dostupno" is right under it |
 
 The buyer then goes to the cart (`specs/cart.spec.md`): name, e-mail and phone are asked there (same checks as before), and the order is paid on the payment page.
 

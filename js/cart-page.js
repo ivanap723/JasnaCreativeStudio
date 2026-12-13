@@ -42,8 +42,9 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
     return `
       <li class="cart-line" data-workshop="${escapeText(w.id)}">
         <span class="cart-line-name">${escapeText(w.title)}<small>Radionica · €${w.price} po osobi · broj osoba: ${quantity}</small>
+          <small>Datum: ${w.date ? w.date.split("-").reverse().join(".") + "." : "biće naknadno objavljen"}</small>
           <small><ul class="cart-people">${names}</ul></small></span>
-        <span class="cart-line-sum">€${Math.round(w.price * quantity * 100) / 100}</span>
+        <span class="cart-line-sum price-tag">€${Math.round(w.price * quantity * 100) / 100}</span>
         <a class="button" href="workshop-signup.html?izmena">Izmeni</a>
         <button class="button" type="button" data-remove>Ukloni</button>
       </li>`;
@@ -57,10 +58,45 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
           <span aria-live="polite">${quantity}</span>
           <button type="button" data-change="1" aria-label="Više">+</button>
         </span>
-        <span class="cart-line-sum">€${Math.round(p.price * quantity * 100) / 100}</span>
+        <span class="cart-line-sum price-tag">€${Math.round(p.price * quantity * 100) / 100}</span>
         <button class="button" type="button" data-remove>Ukloni</button>
       </li>`;
 }
+
+// "Možda vas zanima": up to SUGGESTED_PRODUCTS of the newest available products and the open workshops that are not in the cart.
+const SUGGESTED_PRODUCTS = 3;
+function renderSuggestions() {
+  const inCart = new Set(readCart().map((line) => line.workshop || line.id));
+  const suggestedProducts = products.filter((p) => p.available && !inCart.has(p.id)).slice(-SUGGESTED_PRODUCTS).reverse();
+  const suggestedWorkshops = workshops.filter((w) => w.status === "active" && !inCart.has(w.id) && w.places - w.taken > 0);
+  const list = document.getElementById("suggestion-list");
+  list.innerHTML =
+    suggestedProducts.map((p) => `
+      <li class="suggestion">
+        ${p.image ? `<img src="../images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom loading="lazy">` : ""}
+        <strong>${escapeText(p.name)}</strong>
+        <span class="suggestion-price price-tag">€${p.price}</span>
+        <button class="button" type="button" data-suggest-add="${p.id}">Dodaj u korpu</button>
+      </li>`).join("") +
+    suggestedWorkshops.map((w) => `
+      <li class="suggestion">
+        ${w.image ? `<img src="../images/gallery/${encodeURI(w.image)}" alt="${escapeText(w.title)}" data-zoom loading="lazy">` : ""}
+        <strong>${escapeText(w.title)}</strong>
+        <span class="suggestion-price price-tag">€${w.price}</span>
+        <a class="button" href="workshop-signup.html">Saznaj više</a>
+      </li>`).join("");
+  document.getElementById("cart-suggestions").hidden = Boolean(pending);   // an order is waiting for its payment: the cart is only looked at
+}
+
+// "Dodaj u korpu" on a suggested product.
+document.getElementById("suggestion-list").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-suggest-add]");
+  if (!button) return;
+  addToCart(Number(button.dataset.suggestAdd));
+  showMessage("Dodato u korpu.", "ok");
+  lastSeen = null;
+  refreshCart().catch(() => {});
+});
 
 function renderCart() {
   const lines = cartLines();
@@ -76,6 +112,7 @@ function renderCart() {
   }
   showProductFields(cartHasProducts());   // pickup / delivery and date only when there are products (js/order-details.js)
 
+  renderSuggestions();
   document.getElementById("cart-lines").innerHTML = lines.map(lineHtml).join("");
   const total = lines.reduce((sum, { product, workshop, quantity }) => sum + (workshop ? workshop.price * quantity : product.price * quantity), 0);
   document.getElementById("cart-total").textContent = `€${Math.round(total * 100) / 100}`;

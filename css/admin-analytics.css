@@ -96,3 +96,106 @@
 /* The two charts of "Prodaja po mesecima" keep the same height whatever is shown (legend, message instead of the days). */
 .chart-legend-hidden { visibility: hidden; }
 #sales-months, #sales-days { min-height: 15.5rem; }
+
+/* Kupci: a buyer row opens the list of their orders. */
+.buyer-row { cursor: pointer; }
+.buyer-row:hover, .buyer-row:focus-visible { background: var(--color-surface); }
+.buyer-order-list { margin: 0; padding-left: 1.5rem; }
+.buyer-order-list li { padding: 0.15rem 0; }
+.buyer-order-list .order-status { margin-left: var(--space-sm); }
+.buyer-status-pending { color: #f0d58a; background: rgba(240, 213, 138, 0.18); }     /* same colors as the order board */
+.buyer-status-ready { color: #9fd9a8; background: rgba(159, 217, 168, 0.18); }
+.buyer-status-completed { color: #96bee6; background: rgba(150, 190, 230, 0.18); }
+.buyer-status-cancelled { color: #e59a9a; background: rgba(229, 154, 154, 0.18); }
+
+/* Prodaja tab: section titles centered between two lines. */
+#panel-sales .analytics-block h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+#panel-sales .analytics-block h3::before,
+#panel-sales .analytics-block h3::after { content: ""; flex: 1; border-top: 1px solid var(--color-accent); }
+#panel-sales .analytics-block h3 { font-size: 1.6rem; }
+#panel-sales .analytics-block h3 span {   /* the title itself sits in an oval with the same line */
+  padding: var(--space-xs) var(--space-lg);
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+}
+
+/* Prodaja tab, the numbers on top: one horizontal bar, products pink and workshops light green. */
+#sales-stats { display: block; max-width: 48rem; margin: 0 auto var(--space-md); text-align: center; }
+.split-total { margin: 0 0 var(--space-sm); font-size: var(--font-size-highlight); }
+.split-total strong { font-size: 1.8rem; }
+.split-bar { display: flex; height: 2rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; overflow: hidden; }
+.split-part { display: block; height: 100%; }
+.split-pink { background: var(--color-accent); }
+.split-green { background: var(--color-chart-green); }
+.split-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-sm); }
+.split-legend .legend-dot { margin-right: var(--space-xs); }
+/* The amounts on top get a transparent highlight in the color of their part of the bar. */
+.split-total strong, .split-legend strong { padding: 0 var(--space-sm); border-radius: var(--radius); background: rgba(243, 239, 230, 0.12); }
+.split-legend .hl-pink { background: var(--color-tint-rose); }
+.split-legend .hl-green { background: var(--color-tint-green); }
+/* Year filter on the left of the bar, on the bar's own row; the whole group is centered (stacked on narrow screens). */
+.sales-top { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 40rem) 1fr; align-items: center; gap: var(--space-xs) var(--space-lg); margin-bottom: var(--space-md); }
+.sales-top #sales-stats { display: contents; }
+.sales-top .split-total { grid-column: 2; grid-row: 1; }
+.sales-top .sales-year-filter { justify-content: flex-end; }
+.sales-top .sales-year-filter .admin-filter { font-size: 1.3rem; margin-bottom: 0; flex-wrap: nowrap; }   /* no bottom margin, or it sits higher than the bar */
+.sales-top .sales-year-filter select { font-size: 1.3rem; padding: var(--space-xs) var(--space-md); min-width: 7rem; }
+.sales-top .sales-year-filter { grid-column: 1; grid-row: 2; }
+.sales-top .split-bar { grid-column: 2; grid-row: 2; }
+.sales-top .split-legend { grid-column: 2; grid-row: 3; }
+@media (max-width: 700px) {
+  .sales-top { grid-template-columns: minmax(0, 1fr); }
+  .sales-top .sales-year-filter { justify-content: center; }
+  .sales-top .sales-year-filter { grid-column: 1; grid-row: 1; justify-content: center; }
+  .sales-top .split-total { grid-column: 1; grid-row: 2; }
+  .sales-top .split-bar { grid-column: 1; grid-row: 3; }
+  .sales-top .split-legend { grid-column: 1; grid-row: 4; }
+}
+
+/* Month and day columns that can be clicked to filter. */
+.column-chart li.column-clickable { cursor: pointer; }
+.column-chart li.column-clickable:hover .column-track, .column-chart li.column-clickable:focus-visible .column-track { outline: 2px solid var(--color-accent); }
+
+/* "Komada prodato: 7   Prihod: €150" above the charts of Proizvodi and Radionice, the numbers highlighted in the section's color. */
+.sales-figures { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin: 0 0 var(--space-md); font-size: var(--font-size-highlight); }
+.sales-figures strong { padding: 0 var(--space-sm); border-radius: var(--radius); font-weight: 600; }
+.sales-figures .hl-pink { background: var(--color-tint-rose); }
+.sales-figures .hl-green { background: var(--color-tint-green); }
+
+/* Sortable column names (Proizvodi and Radionice tables) and the folded charts. */
+.sort-button { all: unset; cursor: pointer; font-weight: inherit; white-space: nowrap; }
+.sort-button:hover, .sort-button:focus-visible { text-decoration: underline; }
+.chart-toggle { margin: var(--space-md) 0; }
+.chart-toggle summary { cursor: pointer; font-family: var(--font-menu); margin-bottom: var(--space-sm); width: fit-content; padding: var(--space-xs) var(--space-md); background: var(--color-tint-rose); border: 1px solid var(--color-accent); border-radius: var(--radius); }   /* highlighted in pink */
+.sort-button::after { content: attr(data-arrow); }   /* ▲ / ▼ on the column the table is sorted by */
+
+/* Prodaja tab: the three sections (Prodaja po mesecima, Proizvodi, Radionice) are clearly apart. */
+#panel-sales .analytics-block { margin-top: calc(var(--space-xl) * 2); }
+#panel-sales .analytics-block h3 { margin-top: 0; margin-bottom: var(--space-lg); }
+
+/* Titles of the charts are centered. */
+.chart-card h4 { text-align: center; }
+
+/* Kupci: the chart of cities sits under the table of buyers. */
+#buyer-charts { margin-top: var(--space-lg); }
+
+/* Pie charts (Kupci): the pie, then its legend. */
+.pie-chart { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-md) var(--space-lg); }
+.pie { width: 11rem; height: 11rem; flex: 0 0 auto; border-radius: 50%; border: 1px solid var(--color-border); }
+.pie-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+.pie-swatch { display: inline-block; width: 0.9rem; height: 0.9rem; margin-right: var(--space-xs); border-radius: 50%; vertical-align: middle; }
+
+/* Tabs on the left, "Izvezi u Excel" on the right of the same row. */
+.analytics-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-sm) var(--space-md); margin: var(--space-md) 0; border-bottom: 1px solid var(--color-border); }
+.analytics-bar .analytics-tabs { margin: 0; border-bottom: 0; }
+.analytics-bar .button { width: auto; margin-bottom: var(--space-xs); padding: var(--space-xs) var(--space-md); min-height: 36px; font-size: 1rem; }

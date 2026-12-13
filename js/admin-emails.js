@@ -12,14 +12,16 @@ const KIND_LABELS = {
   workshop_full: "Nema mesta (polazniku)",
   workshop_cancelled: "Prijava otkazana (polazniku)",
   owner_contact_message: "Nova poruka sa kontakt strane (vama)",
+  product_available: "Proizvod ponovo dostupan (kupcu)",
+  workshop_available: "Radionica ponovo dostupna (polazniku)",
 };
 const RESULT_LABELS = { sent: "Poslat", mock: "Nije poslat (probni režim)", failed: "Nije poslat (greška)" };
 
 const scope = document.body.dataset.emailScope;
 // The kinds of e-mail that appear on each page (for the "Vrsta e-maila" filter).
 const SCOPE_KINDS = {
-  orders: ["owner_new_order", "pending", "ready", "completed", "cancelled"],
-  workshops: ["owner_workshop_signup", "owner_workshop_full", "workshop_accepted", "workshop_full", "workshop_cancelled"],
+  orders: ["owner_new_order", "pending", "ready", "completed", "cancelled", "product_available"],
+  workshops: ["owner_workshop_signup", "owner_workshop_full", "workshop_accepted", "workshop_full", "workshop_cancelled", "workshop_available"],
   inquiries: ["owner_contact_message"],
 };
 const emailList = document.getElementById("email-list");

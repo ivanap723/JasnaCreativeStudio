@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const db = require("./db");
 const { sendOrderStatusEmail } = require("./email");
 const { validateProduct, deleteImageFile, saveImageFile } = require("./products");
+const { notifyRestocked } = require("./restock");
 const { sendCancellationEmail } = require("./workshop-email");
 const { refundCard } = require("./payment");
 const { WORKSHOPS, currentRound, roundDate, takenPlaces, workshopStatus, releasePlaces } = require("./workshops");
@@ -140,6 +141,7 @@ router.put("/api/admin/orders/:id/status", async (req, res) => {
       else if (["unpaid", "failed"].includes(order.payment_status)) db.prepare("UPDATE orders SET payment_status = 'expired' WHERE id = ?").run(id);
     }
     db.exec("COMMIT");
+    if (newStatus === "cancelled") notifyRestocked();   // the pieces are back: tell the people waiting for them
   } catch (err) {
     db.exec("ROLLBACK");
     throw err;
@@ -264,6 +266,7 @@ function removePlaceAndAnswer(res, signupId) {
   const { signup, refund, orderCancelled } = result;
   sendCancellationEmail({ workshopId: signup.workshop_id, workshop: WORKSHOPS[signup.workshop_id], person: signup, refund })
     .catch((err) => console.error(`Signup #${signup.id}: e-mail not sent. ${err.message}`));
+  notifyRestocked();   // a place is free again: tell the people waiting for this workshop
   res.json({ id: signup.id, refund, order_cancelled: orderCancelled, taken: takenPlaces(signup.workshop_id), status: workshopStatus(signup.workshop_id) });
 }
 
@@ -299,6 +302,7 @@ router.put("/api/admin/workshops/:id/status", (req, res) => {
   } else {
     db.prepare("UPDATE workshop_state SET finished = 0, round = round + 1 WHERE workshop_id = ?").run(id);
   }
+  if (newStatus === "active") notifyRestocked();   // reopened: tell the people waiting for this workshop
   res.json({ id, status: workshopStatus(id) });
 });
 
@@ -342,6 +346,7 @@ router.put("/api/admin/products/:id", (req, res) => {
   const result = db.prepare("UPDATE products SET name = ?, price = ?, description = ?, quantity = ?, visible = ? WHERE id = ?")
     .run(product.name, product.price, product.description, product.quantity, product.visible, Number(req.params.id));
   if (result.changes === 0) return res.status(404).json({ error: "Proizvod ne postoji." });
+  notifyRestocked();   // back in stock (or made visible again): tell the people waiting for it
   res.json({ id: Number(req.params.id) });
 });
 

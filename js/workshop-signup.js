@@ -27,7 +27,7 @@ async function refreshWorkshop() {
   document.getElementById("workshop-price").textContent = price;
   document.getElementById("workshop-date").textContent = date ? date.split("-").reverse().join(".") + "." : "biće naknadno objavljen";
   if (status === "finished") {
-    seats.textContent = "Radionica trenutno nije dostupna. Obavestićemo Vas o sledećem datumu radionice!";
+    seats.textContent = "Radionica trenutno nije dostupna.";
   } else {
     seats.textContent = taken >= places ? `Popunjeno: ${taken}/${places}. Sva mesta su popunjena.` : `Popunjeno: ${taken}/${places}`;
   }
@@ -35,7 +35,8 @@ async function refreshWorkshop() {
   seats.hidden = false;
   freePlaces = places - taken;
   canSignup = status === "active";
-  if (!canSignup) signupForm.hidden = true;   // full or finished: no form
+  if (!canSignup) signupForm.hidden = true;   // full or finished: no form, but "Obavesti me kada bude dostupno" (js/notify-popup.js)
+  document.getElementById("notify-slot").innerHTML = canSignup ? "" : notifyBoxHtml(`/api/workshops/${encodeURIComponent(workshopId)}/notify`, "Poslaćemo vam obaveštenje čim radionica bude dostupna.");
   updatePersonButtons();
 }
 

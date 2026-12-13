@@ -156,6 +156,17 @@ img[data-zoom] { cursor: zoom-in; }
 .photo-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius); }
 body.photo-viewer-open { overflow: hidden; }
 
+/* A price: a transparent green pill (products page and cart). */
+.price-tag {
+  display: inline-block;
+  padding: 0 var(--space-md);
+  background: var(--color-tint-green);
+  border: 1px solid var(--color-chart-green);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 /* Larger text for greeting / closing lines. */
 .text-highlight {
   font-size: var(--font-size-highlight);
@@ -227,8 +238,9 @@ body.photo-viewer-open { overflow: hidden; }
   right: var(--space-sm);
   z-index: 1;
   padding: 0 var(--space-sm);
-  background: var(--color-tag);
-  border: 1px solid var(--color-text);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  border: 1px solid var(--color-accent);
   border-radius: 999px;
   font-weight: 600;
 }

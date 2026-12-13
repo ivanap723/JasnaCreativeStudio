@@ -26,6 +26,11 @@ function formatDate(isoDate) {
   return `${day}.${month}.${year}.`;
 }
 
+// The date of a workshop for e-mails and pages: "05.12.2026." or, while none is set, "biće naknadno objavljen".
+function workshopDateText(isoDate) {
+  return isoDate ? formatDate(isoDate) : "biće naknadno objavljen";
+}
+
 // ---- Email log ----
 
 // Saves one line in the email log. kind: 'owner_new_order', 'pending', 'ready', 'completed' or 'cancelled'
@@ -117,7 +122,10 @@ function orderLines(order, id) {
     ["Porudžbina br.", `#${id}`],
   ];
   // The cart: one line per product, then the total.
-  for (const item of order.items) lines.push([item.workshop_id ? "Radionica" : "Proizvod", `${item.quantity} × ${item.name} (€${item.price})`]);
+  for (const item of order.items) {
+    lines.push([item.workshop_id ? "Radionica" : "Proizvod", `${item.quantity} × ${item.name} (€${item.price})`]);
+    if (item.workshop_id && order.workshopDates) lines.push(["Datum radionice", workshopDateText(order.workshopDates[item.workshop_id])]);
+  }
   lines.push(["Ukupno", `€${order.total}`]);
   // Who comes to the workshop (can be other people than the buyer).
   (order.participants || []).forEach((p, i) => lines.push([`Učesnik ${i + 1}`, `${p.name} · ${p.email} · ${p.phone}`]));
@@ -208,6 +216,7 @@ function statusMessage(order, status) {
         "",
         // Products: told when ready. Workshop places: told the workshop details. A mixed order gets both.
         ...(order.delivery !== "radionica" ? ["Obavestićemo vas čim porudžbina bude spremna."] : []),
+        ...(order.workshopDates ? Object.values(order.workshopDates).map((date) => `Datum radionice: ${workshopDateText(date)}`) : []),
         ...(order.participants?.length ? ["Uskoro ćemo vam se javiti sa svim detaljima radionice."] : []),
       ],
     },
@@ -297,5 +306,5 @@ async function sendOrderStatusEmail(order, status) {
 module.exports = {
   sendOrderEmail, sendOrderStatusEmail, sendContactEmail,
   // shared with server/workshop-email.js
-  logEmail, postToResend, emailLayout, LOGO_ATTACHMENT, escapeHtml, FROM,
+  logEmail, postToResend, emailLayout, LOGO_ATTACHMENT, escapeHtml, workshopDateText, FROM,
 };

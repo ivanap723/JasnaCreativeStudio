@@ -1,38 +1,40 @@
 /* Products page: wider, squarer cards with a big photo, tight text and a highlighted price; filter bar on top. */
 #product-list { list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
 
-#product-list .product-card { min-height: 0; padding: var(--space-sm) var(--space-sm) var(--space-md); }
+#product-list .product-card { min-height: 0; padding: var(--space-sm) var(--space-sm) var(--space-md); text-align: center; }
 #product-list .product-photo { height: auto; aspect-ratio: 1 / 1; margin-bottom: var(--space-xs); }   /* big square photo */
 #product-list .card-title { margin: 0 0 var(--space-xs); font-size: 1.5rem; }
 #product-list .product-card p { margin: 0 0 var(--space-xs); }   /* less space between the text rows */
-#product-list .product-card .button { margin-top: auto; }
+#product-list .product-card > .button { margin-top: auto; }
 
-/* Price: a pink pill, so it is the first thing seen below the name. */
+/* Sold out: the texts and the photo are greyed out, the notify button is not. */
+#product-list .product-card.product-sold-out { opacity: 1; }
+#product-list .product-sold-out > :not(.notify-box):not(.sold-out-tag) { opacity: 0.55; }
+
+/* Price: a transparent green pill (.price-tag in base.css), so it is the first thing seen below the name. */
 .product-price {
   align-self: flex-start;
   margin: var(--space-xs) 0;
-  padding: 0 var(--space-md);
-  background: var(--color-accent);
-  color: var(--color-bg);
-  border-radius: 999px;
   font-size: 1.4rem;
-  font-weight: 700;
 }
-#product-list .product-card p.product-price { margin: var(--space-xs) 0; }
+#product-list .product-card p.product-price { margin: var(--space-xs) 0; align-self: center; }
 
-/* Filter bar. */
+/* Filter bar: every control is the same size (equal columns, same height). */
 .product-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: end;
   gap: var(--space-md);
   margin-bottom: var(--space-md);
 }
 .product-filters label { display: grid; gap: var(--space-xs); }
-.product-filters label.inline { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; cursor: pointer; }
+.product-filters label.inline { display: flex; align-items: center; gap: var(--space-sm); height: 44px; box-sizing: border-box; padding: 0 var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); cursor: pointer; }
 .product-filters input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--color-accent); }
 .product-filters input:not([type="checkbox"]), .product-filters select {
-  padding: var(--space-sm) var(--space-md);
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 var(--space-md);
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
@@ -40,4 +42,3 @@
   font: inherit;
   color-scheme: dark;
 }
-.product-filters input[type="number"] { width: 7rem; }

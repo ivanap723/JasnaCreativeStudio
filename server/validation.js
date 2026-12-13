@@ -39,4 +39,4 @@ function validateMessage(rawName, rawEmail, rawMessage) {
   return { name, email, message };
 }
 
-module.exports = { cleanText, validateContact, validateMessage };
+module.exports = { cleanText, EMAIL_PATTERN, validateContact, validateMessage };

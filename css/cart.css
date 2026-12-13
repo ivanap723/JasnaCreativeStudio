@@ -26,11 +26,38 @@
 }
 .cart-quantity button:hover, .cart-quantity button:focus-visible { border-color: var(--color-accent); }
 .cart-people { margin: var(--space-xs) 0 0; padding-left: 1.2rem; font-weight: normal; }
-.cart-line-sum { min-width: 5rem; text-align: right; font-weight: 600; }
+.cart-line-sum { min-width: 5rem; text-align: center; }
 .cart-total { margin: 0 0 var(--space-lg); font-size: var(--font-size-highlight); text-align: right; }
+
+/* Form on the left, items on the right; stacked (items first) on narrow screens. */
+.cart-layout { display: grid; gap: var(--space-lg); align-items: start; }
+@media (min-width: 900px) {
+  .cart-layout { grid-template-columns: 1fr 1fr; }
+  .cart-layout .order-form { grid-column: 1; grid-row: 1; }
+  .cart-layout #cart-content { grid-column: 2; grid-row: 1; }
+}
 
 /* While an order waits for its payment the cart can only be looked at (pay it or cancel it first). */
 .cart-lines.locked .cart-quantity button, .cart-lines.locked [data-remove], .cart-lines.locked a.button { display: none; }
 
 /* Space between the "payment not finished" box and the cart lines below it. */
 #pending-payment { margin-bottom: var(--space-lg); }
+
+/* "Možda vas zanima": a few products and workshops, then the links to all of them. */
+.cart-suggestions { margin-top: var(--space-xl); }
+.suggestion-list { list-style: none; margin: 0 0 var(--space-md); padding: 0; display: grid; gap: var(--space-md); grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
+.suggestion-list:empty { display: none; }
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.suggestion img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radius); cursor: zoom-in; }
+.suggestion-price { margin-top: auto; font-size: 1.3rem; }   /* pinned right above the button, so all prices line up */
+.suggestion .button { margin-top: var(--space-sm); align-self: center; width: auto; padding: var(--space-xs) var(--space-md); min-height: 36px; font-size: 1rem; }   /* compact buttons */

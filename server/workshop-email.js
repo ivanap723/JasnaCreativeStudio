@@ -3,18 +3,18 @@
 // so there is no separate owner e-mail here. Every e-mail is logged with the workshop id.
 // Buyer e-mails are only pretended ("mock") until BUYER_EMAIL_FROM is set, same as for orders (see server/email.js).
 const { STUDIO_NAME } = require("./config");
-const { logEmail, postToResend, emailLayout, LOGO_ATTACHMENT, escapeHtml } = require("./email");
+const { logEmail, postToResend, emailLayout, LOGO_ATTACHMENT, escapeHtml, workshopDateText } = require("./email");
 
 // people: the persons to e-mail; allPeople: everyone signed up together in the order (named in each e-mail).
 // outcome: "accepted" (there was a free place) or "full" (no places left; the person is told so).
 // payOnSite: the order is paid in person, not online (the e-mails say so).
-async function sendWorkshopEmails({ workshopId, workshop, people, allPeople = people, outcome = "accepted", payOnSite = false }) {
-  await Promise.all(people.map((person) => sendToPerson({ workshopId, workshop, person, people: allPeople, outcome, payOnSite })));
+async function sendWorkshopEmails({ workshopId, workshop, people, allPeople = people, outcome = "accepted", payOnSite = false, date = null }) {
+  await Promise.all(people.map((person) => sendToPerson({ workshopId, workshop, person, people: allPeople, outcome, payOnSite, date })));
 }
 
 
 // ---- To the person who applied. The wording is here: edit the texts as you like. ----
-async function sendToPerson({ workshopId, workshop, person, people, outcome, payOnSite }) {
+async function sendToPerson({ workshopId, workshop, person, people, outcome, payOnSite, date }) {
   const accepted = outcome === "accepted";
   const subject = accepted ? "Primili smo vašu prijavu za radionicu" : "Radionica je popunjena";
   const lines = [
@@ -23,6 +23,7 @@ async function sendToPerson({ workshopId, workshop, person, people, outcome, pay
     ...(accepted
       ? [
           `Hvala vam na prijavi! Vaš zahtev za radionicu "${workshop.title}" je prihvaćen.`,
+          `Datum radionice: ${workshopDateText(date)}`,
           ...(people.length > 1 ? ["", `Prijavljene osobe: ${people.map((p) => p.name).join(", ")}.`] : []),
           ...(payOnSite ? [`Kotizacija od €${workshop.price} po osobi plaća se lično, gotovinom, na radionici. Molimo vas da pripremite tačan iznos.`] : []),
           "",

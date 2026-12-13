@@ -4,7 +4,7 @@
 Product listing. Also the target of the menu search: `products.html?q=term` filters the list. Each product has a "Dodaj u korpu" button that puts one piece in the cart (see `cart.spec.md`). The products are edited on the admin page "Proizvodi".
 
 ### Layout
-`.grid` of product cards (min 220px). Each card: photo (if any; shown whole, 16rem tall; click it to see it enlarged, click again or Escape to close), name, "Opis: ...", "Cena: €...", "Dostupno: N" (pieces left), "Dodaj u korpu" button at the bottom center (a sold out card is greyed out with a "Rasprodato" tag in its corner and has no button).
+`.grid` of product cards (min 220px). Each card: photo (if any; shown whole, 16rem tall; click it to see it enlarged, click again or Escape to close), name, "Opis: ...", "Cena: €..." (a transparent green pill), "Dostupno: N" (pieces left), "Dodaj u korpu" button at the bottom center (a sold out card is greyed out with a "Rasprodato" tag in its corner; the card itself is not greyed out as a whole (only its texts and photo): instead of "Dodaj u korpu" it has a full-strength text link "Obavesti me kada bude dostupno" (underlined, pink, not a button), which opens a small pop-up above it with an e-mail field and "Potvrdi" (closes on a click elsewhere or Escape) and stores the request; the visitor is e-mailed when the product is back).
 
 ### Design Tokens Used
 `--color-surface`, `--color-accent`, `--color-text-muted`, `--space-md`.

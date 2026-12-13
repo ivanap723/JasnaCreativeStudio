@@ -73,7 +73,7 @@ async function addOrderDetails() {
   details.className = "order-details";
   details.innerHTML = `
     <fieldset class="order-question">
-      <legend>Vaši podaci:</legend>
+      <legend>Vaši podaci za porudžbinu:</legend>
       <div class="order-fields">
         <label>Ime i prezime <input type="text" name="buyer_name" autocomplete="name" required></label>
         <label>Email <input type="email" name="buyer_email" autocomplete="email" required></label>

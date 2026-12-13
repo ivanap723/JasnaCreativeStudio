@@ -21,10 +21,13 @@
 
     <p id="admin-status" role="status"></p>
 
+    <div class="analytics-bar">
     <div class="analytics-tabs" role="tablist" aria-label="Analiza">
       <button type="button" role="tab" id="tab-workshops" data-tab="workshops" aria-controls="panel-workshops">Učesnici radionica</button>
       <button type="button" role="tab" id="tab-sales" data-tab="sales" aria-controls="panel-sales">Prodaja</button>
       <button type="button" role="tab" id="tab-buyers" data-tab="buyers" aria-controls="panel-buyers">Kupci</button>
+    </div>
+    <button type="button" class="button" id="export-excel">Izvezi u Excel</button>
     </div>
 
     <section id="panel-workshops" role="tabpanel" aria-labelledby="tab-workshops" hidden>
@@ -38,13 +41,17 @@
     </section>
 
     <section id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
-      <div id="sales-stats" class="stat-row"></div>
+      <div class="sales-top">
+        <div class="analytics-filters sales-year-filter">
+          <label class="admin-filter">Godina <select id="sales-year"></select></label>
+        </div>
+        <div id="sales-stats" class="stat-row"></div>
+      </div>
       <p class="muted">Brojevi ispod važe za izabrani period (godinu ili mesec). Računaju se plaćene porudžbine i one koje se plaćaju lično; otkazane i neplaćene se ne računaju.</p>
 
       <div class="analytics-block">
-        <h3>Prodaja po mesecima</h3>
+        <h3><span>Prodaja po mesecima</span></h3>
         <div class="analytics-filters">
-          <label class="admin-filter">Godina <select id="sales-year"></select></label>
           <label class="admin-filter">Mesec <select id="sales-month"></select></label>
           <label class="admin-filter">Prikaz
             <select id="sales-kind"><option value="all">Proizvodi i radionice</option><option value="products">Samo proizvodi</option><option value="workshops">Samo radionice</option></select>
@@ -60,7 +67,6 @@
 
       <div id="sales-products" class="analytics-block"></div>
       <div id="sales-workshops" class="analytics-block"></div>
-      <p class="muted">„Najtraženije“ se za sada računa po prodatim komadima i mestima. Kada se doda dugme „Obavesti me kada bude dostupno“, ovde će se videti i šta posetioci žele, a trenutno nije dostupno.</p>
     </section>
 
     <section id="panel-buyers" role="tabpanel" aria-labelledby="tab-buyers" hidden>
@@ -83,12 +89,17 @@
       </div>
       <p id="buyer-summary" class="muted"></p>
       <div id="buyer-report"></div>
+      <div class="chart-pair" id="buyer-charts">
+        <section class="chart-card"><h4>Porudžbine sa dostavom po gradovima</h4><div id="buyer-cities"></div></section>
+        <section class="chart-card"><h4>Način plaćanja</h4><div id="buyer-payments"></div></section>
+      </div>
     </section>
   </main>
   <script src="../js/layout.js"></script>
   <script src="../js/message.js"></script>
   <script src="../js/admin-common.js"></script>
   <script src="../js/admin-charts.js"></script>
+  <script src="../js/xlsx-export.js"></script>
   <script src="../js/admin-analytics.js"></script>
 </body>
 </html>
