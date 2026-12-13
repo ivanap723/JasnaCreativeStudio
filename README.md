@@ -26,7 +26,8 @@ The goal of the code is to stay **simple and readable**, so the owner can keep e
 - Workshops with a limited number of places, bought through the cart, and a contact form that e-mails the studio.
 
 **For the owner (admin, password protected)**
-- Orders as a kanban board (drag cards between Poručeno, Spremna, Dostavljena, Otkazana); each card shows the order status and the payment status.
+- Admin "Analiza podataka": every person who applied to a workshop by round and date, sales of products and workshops with charts (best sellers, revenue, sales per month and year), and buyers sortable by what they bought or cancelled.
+- Orders as a kanban board (drag cards between Poručeno, Spremno, Dostavljeno, Otkazano); each card shows the order status and the payment status.
 - Order filters: a text search, "contains this product or workshop" and the payment status.
 - Workshop board (Aktivna, Popunjena, Završena), with the list of people who bought a place (name, e-mail, phone).
 - Products: add, edit, hide, stock, photo upload (shrunk in the browser).
@@ -113,7 +114,7 @@ An unpaid order cannot be marked as ready. Test cards: `4242 4242 4242 4242` suc
 To use a real provider, replace `createPayment` and `chargeCard` in `server/payment.js`.
 
 ### Workshops
-Title, fee and number of places live only in `WORKSHOPS` in `server/workshops.js`. A place is bought through the cart like a product, and can be mixed with products in one order: the order **holds** the place while it is being paid (so two buyers cannot get the last one), payment confirms it and sends the workshop e-mails, and not paying within 5 minutes or cancelling the order frees it. An order with only workshop places has nothing to deliver, so it is finished as soon as it is paid (the owner can still cancel it to refund). The admin can mark a workshop finished or reopen it, which starts a new round.
+Title, fee and number of places live only in `WORKSHOPS` in `server/workshops.js`. A place is bought through the cart like a product, and can be mixed with products in one order: the order **holds** the place while it is being paid (so two buyers cannot get the last one), payment confirms it and sends the workshop e-mails, and not paying within 5 minutes or cancelling the order frees it. An order with only workshop places has nothing to deliver, so it is finished as soon as it is paid (the owner can still cancel it to refund). One place can be removed from either admin page (the workshop board or the order card): it is freed, that order line is marked cancelled, only the price of that place is refunded (the total refunded can never exceed what was paid), and the person gets one e-mail. Removing the last line cancels the order; an order that also holds products stays open, and cancelling it later refunds only the rest and says so in the e-mail. Each workshop round has a date (set in the admin, shown on the site),; the admin page "Analiza podataka" lists every participant of every round. The admin can mark a workshop finished or reopen it, which starts a new round.
 
 ### Data
 - `server/data.db` (SQLite): products, orders and items, workshop signups and state, the e-mail log. Created automatically on the first start.

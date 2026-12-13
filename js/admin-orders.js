@@ -1,6 +1,6 @@
 // Admin page "Porudžbine": a kanban board. Every order is a card in the lane of its status;
 // drag a card to another lane (or use its buttons) to change the status.
-const STATUS_LABELS = { pending: "Poručeno", ready: "Spremna", completed: "Dostavljena", cancelled: "Otkazana" };
+const STATUS_LABELS = { pending: "Poručeno", ready: "Spremno", completed: "Dostavljeno", cancelled: "Otkazano" };
 // How the payment of an order is shown on its card (see server/payment.js). Old orders have no online payment.
 const PAYMENT_LABELS = {
   none: "Bez online plaćanja", unpaid: "Čeka plaćanje", failed: "Kartica odbijena", paid: "Plaćeno", cod: "Plaća se pouzećem / lično",
@@ -40,10 +40,18 @@ function formatDate(isoDate) {
   return `${day}.${month}.${year}.`;
 }
 
+// One line of the order. A removed workshop place is crossed out; an open one has a button to remove it (server/admin.js).
+function itemHtml(item, order) {
+  const text = `${item.workshop_id ? "Radionica: " : ""}${item.quantity} × ${escapeHtml(item.name)} (€${item.price})`;
+  if (item.cancelled) return `<s>${text}</s> (otkazano)`;
+  if (!item.workshop_id || order.status === "cancelled") return text;
+  return `${text} <button class="button" type="button" data-order="${order.id}" data-remove-workshop="${escapeHtml(item.workshop_id)}" data-name="${escapeHtml(item.name)}">Ukloni mesto</button>`;
+}
+
 function orderHtml(order) {
   const rows = [
     // Only orders from before products became plain have colors and a base.
-    order.items.length ? ["Stavke", order.items.map((i) => `${i.workshop_id ? "Radionica: " : ""}${i.quantity} × ${escapeHtml(i.name)} (€${i.price})`).join("<br>")] : null,
+    order.items.length ? ["Stavke", order.items.map((item) => itemHtml(item, order)).join("<br>")] : null,
     order.items.length ? ["Ukupno", `€${Math.round(order.total * 100) / 100}`] : null,
     order.colors ? ["Boje detalja", escapeHtml(order.colors.split(",").join(", "))] : null,
     order.base ? ["Osnova", escapeHtml(order.base)] : null,
@@ -153,8 +161,26 @@ searchFilter.addEventListener("input", renderOrders);
 itemFilter.addEventListener("change", renderOrders);
 paymentFilter.addEventListener("change", renderOrders);
 
+// Removes one workshop place from an order (the person is e-mailed, the price of that place goes back to the card).
+async function removeWorkshopPlace(orderId, workshopId, name) {
+  if (!confirm(`Ukloniti mesto na radionici "${name}" iz ove porudžbine? Osoba dobija e-mail, a ako je plaćeno karticom, vraća se cena tog mesta. Ostale stavke porudžbine ostaju.`)) return;
+  showAdminMessage("Čuvanje…", "info");
+  try {
+    const result = await adminRequest(`/api/admin/orders/${encodeURIComponent(orderId)}/workshops/${encodeURIComponent(workshopId)}`, "DELETE");
+    showAdminMessage(`Mesto je uklonjeno i osobi je poslat e-mail.${result.refund > 0 ? ` Vraćeno na karticu: €${result.refund}.` : ""}${result.order_cancelled ? " Porudžbina je time otkazana." : ""}`, "ok");
+  } catch (error) {
+    showAdminMessage(error.message, "error");
+  }
+  loadOrders().catch(() => {});
+}
+
 // Buttons on the cards (one listener for the whole board; also the way to move cards on a touch screen).
 board.addEventListener("click", (e) => {
+  const removeButton = e.target.closest("button[data-remove-workshop]");
+  if (removeButton) {
+    removeWorkshopPlace(removeButton.dataset.order, removeButton.dataset.removeWorkshop, removeButton.dataset.name);
+    return;
+  }
   const button = e.target.closest("button[data-status]");
   if (button) changeStatus(button.dataset.id, button.dataset.status);
 });

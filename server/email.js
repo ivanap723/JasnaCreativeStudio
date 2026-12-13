@@ -234,11 +234,21 @@ function statusMessage(order, status) {
       lines: [
         `Vaša porudžbina #${order.id} (${order.product}) je otkazana.`,
         ...(order.payment_status === "expired" ? ["Porudžbina nije plaćena."] : []),
-        ...(order.payment_status === "refunded" ? ["Uplaćeni iznos vam se vraća."] : []),
+        ...(order.payment_status === "refunded" ? [refundLine(order)] : []),
       ],
     },
   };
   return messages[status];
+}
+
+// The refund sentence of the "cancelled" e-mail. refund_now / refunded_before are set by the admin cancel (see server/admin.js):
+// when single workshop places were refunded before, only the rest is mentioned.
+function refundLine(order) {
+  if (order.refund_now > 0 && order.refunded_before > 0) {
+    return `Vraćamo vam i preostali iznos od €${order.refund_now} (€${order.refunded_before} vam je ranije vraćeno za otkazano mesto na radionici).`;
+  }
+  if (order.refund_now > 0) return `Uplaćeni iznos od €${order.refund_now} vam se vraća.`;
+  return "Uplaćeni iznos vam se vraća.";
 }
 
 // Emails the buyer about their order. status: "pending", "ready", "completed" or "cancelled".

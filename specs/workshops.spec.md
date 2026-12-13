@@ -50,7 +50,7 @@ The buyer then goes to the cart (`specs/cart.spec.md`): name, e-mail and phone a
 
 ### How a place is taken (server)
 1. **Order sent:** inside the order's transaction the place is *held* (`workshop_signups.status = 'reserved'`, linked to the order). It counts as taken, so two buyers can never get the last place. Refused with a red message when the workshop is full, finished, or the same name already has a place ("Već ste prijavljeni na radionicu ...").
-2. **Paid:** the place becomes `accepted` and the e-mails below are sent. An order with only workshop places is finished by itself (status Dostavljena, nothing to prepare).
+2. **Paid:** the place becomes `accepted` and the e-mails below are sent. An order with only workshop places is finished by itself (status Dostavljeno, nothing to prepare).
 3. **Not paid in 5 minutes, or cancelled in the admin (a paid order is refunded):** the place becomes `cancelled` and is free again.
 
 ### E-mails (server/workshop-email.js)

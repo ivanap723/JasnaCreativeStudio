@@ -41,6 +41,7 @@ function renderAdminNav() {
     ["admin-orders.html", "Porudžbine"],
     ["admin-workshops.html", "Radionice"],
     ["admin-products.html", "Proizvodi"],
+    ["admin-analytics.html", "Analiza podataka"],
     ["admin-emails.html", "E-mailovi porudžbina"],
     ["admin-workshop-emails.html", "E-mailovi radionica"],
     ["admin-inquiry-emails.html", "E-mailovi upita"],

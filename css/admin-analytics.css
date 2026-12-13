@@ -1,0 +1,98 @@
+/* Admin page "Analiza podataka": tabs, tables and charts. */
+.analytics-tabs { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-md) 0; border-bottom: 1px solid var(--color-border); }
+.analytics-tabs button {
+  font: inherit;
+  font-family: var(--font-menu);
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  color: var(--color-text);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.analytics-tabs button:hover, .analytics-tabs button:focus-visible { background: var(--color-surface); }
+.analytics-tabs button[aria-selected="true"] { background: var(--color-surface); border-bottom-color: var(--color-accent); font-weight: 600; }
+
+.analytics-filters { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
+
+/* Tables: only the header row (the column names) is highlighted; the rows below are plain lines. They scroll sideways on narrow screens. */
+.table-scroll { overflow-x: auto; margin-bottom: var(--space-md); }
+.analytics-table { border-collapse: collapse; width: 100%; font-family: var(--font-menu); font-size: 0.95rem; }
+.analytics-table th { padding: var(--space-sm) var(--space-md); text-align: left; font-weight: 600; white-space: nowrap; background: var(--color-tint-green); border-bottom: 1px solid var(--color-chart-green); }
+.analytics-table th:first-child { border-radius: var(--radius) 0 0 0; }
+.analytics-table th:last-child { border-radius: 0 var(--radius) 0 0; }
+.analytics-table td { padding: var(--space-sm) var(--space-md); text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); }
+.analytics-table tbody tr:hover td { background: var(--color-surface); }
+.analytics-table td.number, .analytics-table th.number { text-align: right; white-space: nowrap; }
+.analytics-table a { color: var(--color-accent); }
+.analytics-table .hl { font-weight: 400; }   /* names inside table rows are not bold */
+
+/* Workshop names and dates in gentle colors. */
+.hl { display: inline-block; padding: 0 var(--space-sm); border-radius: var(--radius); border: 1px solid transparent; font-weight: 600; }
+.hl-workshop, .hl-pink { background: var(--color-tint-rose); border-color: var(--color-accent); }
+.hl-date { background: var(--color-tint-amber); border-color: var(--color-chart-amber); }
+.hl-nodate { color: var(--color-text-muted); font-weight: 400; }
+
+.analytics-block { margin-bottom: var(--space-lg); }
+/* Section titles (and workshop names) are highlighted in light pink. A workshop name inside a title is not highlighted twice. */
+.analytics-block h3 { width: fit-content; max-width: 100%; font-family: var(--font-menu); font-size: 1.15rem; margin: var(--space-md) 0 var(--space-sm); padding: 0 var(--space-sm); background: var(--color-tint-rose); border: 1px solid var(--color-accent); border-radius: var(--radius); }
+.analytics-block h3 .hl-workshop { padding: 0; background: none; border: 0; }
+.analytics-block h4 { font-family: var(--font-menu); font-size: 1rem; margin: var(--space-md) 0 var(--space-xs); }
+.stat-row { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-md); }
+.stat { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-sm) var(--space-md); font-family: var(--font-menu); }
+.stat strong { display: block; font-size: 1.4rem; }
+
+/* Two charts side by side on wide screens, one under the other on narrow ones. */
+.chart-pair { display: grid; gap: var(--space-md); margin-bottom: var(--space-md); }
+@media (min-width: 900px) { .chart-pair { grid-template-columns: 1fr 1fr; } }
+.chart-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-sm) var(--space-md); min-width: 0; }
+.chart-card h4 { margin-top: var(--space-xs); }
+
+/* Horizontal bars. */
+.bar-chart { list-style: none; margin: 0 0 var(--space-md); padding: 0; display: grid; gap: var(--space-xs); font-family: var(--font-menu); font-size: 0.95rem; }
+.bar-chart li { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr max-content; align-items: center; gap: var(--space-sm); }
+.bar-label { overflow-wrap: anywhere; }
+.bar-track { background: var(--color-tint-blue); border-radius: var(--radius); height: 1.1rem; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--color-accent); border-radius: var(--radius); }
+.bar-value { text-align: right; white-space: nowrap; }
+.bar-chart-green .bar-fill, .column-chart-green .column-fill { background: var(--color-chart-green); }
+.bar-chart-amber .bar-fill, .column-chart-amber .column-fill { background: var(--color-chart-amber); }
+@media (max-width: 600px) {
+  .bar-chart li { grid-template-columns: 1fr max-content; }
+  .bar-label { grid-column: 1 / -1; }
+}
+
+/* Vertical columns (sales per month). */
+.column-scroll { overflow-x: auto; margin-bottom: var(--space-md); }
+.column-chart { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-sm); align-items: flex-end; min-width: min-content; font-family: var(--font-menu); font-size: 0.85rem; }
+.column-chart li { display: grid; grid-template-rows: auto 10rem auto; justify-items: center; gap: var(--space-xs); min-width: 3.5rem; }
+.column-track { display: flex; align-items: flex-end; width: 2rem; height: 100%; background: var(--color-surface); border-radius: var(--radius) var(--radius) 0 0; }
+.column-fill { display: block; width: 100%; background: var(--color-accent); border-radius: var(--radius) var(--radius) 0 0; }
+.column-label { color: var(--color-text-muted); white-space: nowrap; }
+
+/* A column that holds two colors (products pink, workshops green), and the legend above the chart. */
+.column-stack { display: flex; flex-direction: column-reverse; overflow: hidden; }
+.column-part { display: block; min-height: 0; }
+.column-part-pink { background: var(--color-accent); }
+.column-part-green { background: var(--color-chart-green); }
+.chart-legend { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-sm); font-family: var(--font-menu); font-size: 0.9rem; }
+.legend-dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--color-accent); }
+.legend-dot.legend-green { background: var(--color-chart-green); margin-left: var(--space-sm); }
+
+/* One term of a workshop: a box that unfolds and folds. */
+.round-block { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-sm); }
+.round-block > summary { cursor: pointer; font-family: var(--font-menu); font-size: 1rem; padding: var(--space-xs) 0; }
+.round-block[open] > summary { margin-bottom: var(--space-sm); }
+.round-block .table-scroll { margin-bottom: 0; }
+
+/* The days of a month: many narrow columns (the amount is in the hover text). */
+.column-chart-compact { gap: var(--space-xs); font-size: 0.75rem; }
+.column-chart-compact li { min-width: 2.6rem; }   /* wide enough for an amount like €125 above the column */
+.column-chart-compact .column-track { width: 1.1rem; }
+/* The month chosen in the filter. */
+.column-chart li.column-selected .column-track { outline: 2px solid var(--color-chart-amber); }
+.period-note { margin: 0; color: var(--color-text-muted); font-family: var(--font-menu); font-size: 0.95rem; }
+
+/* The two charts of "Prodaja po mesecima" keep the same height whatever is shown (legend, message instead of the days). */
+.chart-legend-hidden { visibility: hidden; }
+#sales-months, #sales-days { min-height: 15.5rem; }

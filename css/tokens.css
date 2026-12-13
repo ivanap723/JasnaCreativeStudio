@@ -13,6 +13,15 @@
   --color-accent: #e8b4b8;        /* blush pink: links, hover, focus */
   --color-border: rgba(243, 239, 230, 0.2);
 
+  /* Gentle tints for highlights and table rows (admin analysis), and the solid colors of the same hues for chart bars */
+  --color-tint-green: rgba(159, 217, 168, 0.14);
+  --color-tint-amber: rgba(240, 213, 138, 0.16);
+  --color-tint-blue: rgba(150, 190, 230, 0.14);
+  --color-tint-rose: rgba(232, 180, 184, 0.2);
+  --color-chart-green: #9fd9a8;
+  --color-chart-amber: #f0d58a;
+  --color-chart-blue: #96bee6;
+
   /* Typography */
   --font-heading: "Pinyon Script", "Brush Script MT", cursive;
   --font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;

@@ -38,9 +38,23 @@ function signupsHtml(workshop) {
     </li>`).join("")}</ul>`;
 }
 
+// 2027-01-15 -> 15.01.2027.
+function formatDate(isoDate) {
+  return isoDate.split("-").reverse().join(".") + ".";
+}
+
+// A date field with its save button, for one round of a workshop (the current one or an earlier one).
+function dateEditorHtml(workshopId, round, date) {
+  return `<span data-date-box>
+    <input type="date" data-date-input value="${escapeHtml(date || "")}" aria-label="Datum radionice">
+    <button class="button" type="button" data-save-date data-id="${escapeHtml(workshopId)}" data-round="${round}">Sačuvaj datum</button>
+  </span>`;
+}
+
 function workshopHtml(workshop) {
   const rows = [
     ["ID", escapeHtml(workshop.id)],
+    ["Datum radionice", `${workshop.date ? formatDate(workshop.date) : '<span class="muted">nije postavljen</span>'}<br>${dateEditorHtml(workshop.id, workshop.round, workshop.date)}`],
     ["Popunjeno", `${workshop.taken}/${workshop.places}`],
     ["Pokušaji kad nije bilo mesta", String(workshop.full_tries)],
   ];
@@ -85,7 +99,7 @@ async function changeStatus(id, newStatus) {
   try {
     await adminRequest(`/api/admin/workshops/${encodeURIComponent(id)}/status`, "PUT", { status: newStatus });
     showAdminMessage(
-      newStatus === "active" ? "Sačuvano. Radionica je ponovo otvorena, mesta se broje ispočetka." : "Sačuvano. Prijave za radionicu su zatvorene.",
+      newStatus === "active" ? "Sačuvano. Radionica je ponovo otvorena, mesta se broje ispočetka. Upišite datum novog termina." : "Sačuvano. Prijave za radionicu su zatvorene.",
       "ok");
   } catch (error) {
     showAdminMessage(error.message, "error");
@@ -99,14 +113,32 @@ async function removeSignup(id, name) {
   showAdminMessage("Čuvanje…", "info");
   try {
     const result = await adminRequest(`/api/admin/workshops/signups/${encodeURIComponent(id)}`, "DELETE");
-    showAdminMessage(`Osoba je uklonjena, mesto je slobodno i poslat joj je email.${result.refund > 0 ? ` Vraćeno na karticu: €${result.refund}.` : ""}`, "ok");
+    showAdminMessage(`Osoba je uklonjena, mesto je slobodno i poslat joj je email.${result.refund > 0 ? ` Vraćeno na karticu: €${result.refund}.` : ""}${result.order_cancelled ? " Porudžbina je time otkazana." : ""}`, "ok");
   } catch (error) {
     showAdminMessage(error.message, "error");
   }
   loadWorkshops().catch(() => {});   // the places taken are counted again
 }
 
+// Saves the date of one round, then redraws the board.
+async function saveDate(button) {
+  const date = button.closest("[data-date-box]").querySelector("[data-date-input]").value;   // "" clears the date
+  showAdminMessage("Čuvanje…", "info");
+  try {
+    await adminRequest(`/api/admin/workshops/${encodeURIComponent(button.dataset.id)}/rounds/${encodeURIComponent(button.dataset.round)}/date`, "PUT", { date });
+    showAdminMessage(date ? "Datum je sačuvan." : "Datum je obrisan.", "ok");
+  } catch (error) {
+    showAdminMessage(error.message, "error");
+  }
+  loadWorkshops().catch(() => {});
+}
+
 board.addEventListener("click", (e) => {
+  const saveButton = e.target.closest("button[data-save-date]");
+  if (saveButton) {
+    saveDate(saveButton);
+    return;
+  }
   const removeButton = e.target.closest("button[data-remove-signup]");
   if (removeButton) {
     removeSignup(removeButton.dataset.removeSignup, removeButton.dataset.name);

@@ -37,10 +37,17 @@ function workshopStatus(workshopId) {
   return takenPlaces(workshopId) >= WORKSHOPS[workshopId].places ? "full" : "active";
 }
 
-// What the website shows about a workshop: { id, title, price, places, taken, status } (status: "active", "full" or "finished").
+// The date ("YYYY-MM-DD") of one round of a workshop, or null when none was set.
+function roundDate(workshopId, round) {
+  const row = db.prepare("SELECT event_date FROM workshop_rounds WHERE workshop_id = ? AND round = ?").get(workshopId, round);
+  return row ? row.event_date : null;
+}
+
+// What the website shows about a workshop: { id, title, price, places, taken, status, date }
+// (status: "active", "full" or "finished"; date: of the current round, or null).
 function publicWorkshop(id) {
   const { title, price, places } = WORKSHOPS[id];
-  return { id, title, price, places, taken: takenPlaces(id), status: workshopStatus(id) };
+  return { id, title, price, places, taken: takenPlaces(id), status: workshopStatus(id), date: roundDate(id, currentRound(id)) };
 }
 
 // GET /api/workshops -> all workshops (the cart uses it).
@@ -84,4 +91,4 @@ function releasePlaces(orderId) {
   db.prepare("UPDATE workshop_signups SET status = 'cancelled' WHERE order_id = ? AND status IN ('reserved', 'accepted')").run(orderId);
 }
 
-module.exports = { router, sameNameKey, WORKSHOPS, currentRound, takenPlaces, workshopStatus, PlaceError, reservePlace, confirmPlaces, releasePlaces };
+module.exports = { router, sameNameKey, WORKSHOPS, currentRound, roundDate, takenPlaces, workshopStatus, PlaceError, reservePlace, confirmPlaces, releasePlaces };

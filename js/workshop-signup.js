@@ -22,9 +22,10 @@ function sameNameKey(name) {
 async function refreshWorkshop() {
   const response = await fetch(`/api/workshops/${workshopId}`);
   if (!response.ok) throw new Error();
-  const { title, price, places, taken, status } = await response.json();
+  const { title, price, places, taken, status, date } = await response.json();
   document.getElementById("workshop-title").textContent = title;
   document.getElementById("workshop-price").textContent = price;
+  document.getElementById("workshop-date").textContent = date ? date.split("-").reverse().join(".") + "." : "biće naknadno objavljen";
   if (status === "finished") {
     seats.textContent = "Radionica trenutno nije dostupna. Obavestićemo Vas o sledećem datumu radionice!";
   } else {

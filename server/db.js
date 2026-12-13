@@ -123,4 +123,28 @@ if (!db.prepare("PRAGMA table_info(orders)").all().some((column) => column.name 
   db.exec("ALTER TABLE orders ADD COLUMN refunded_amount REAL NOT NULL DEFAULT 0");   // euros already given back to the buyer's card
 }
 
+// A database created before one workshop place of an order could be removed: order lines get a "cancelled" flag.
+// Places removed earlier (their signup is cancelled while the order is still open) are marked as cancelled too.
+if (!db.prepare("PRAGMA table_info(order_items)").all().some((column) => column.name === "cancelled")) {
+  db.exec("ALTER TABLE order_items ADD COLUMN cancelled INTEGER NOT NULL DEFAULT 0");   // 1 = this workshop place was removed and refunded
+  db.exec(`
+    UPDATE order_items SET cancelled = 1
+    WHERE workshop_id IS NOT NULL
+      AND order_id IN (SELECT id FROM orders WHERE status != 'cancelled')
+      AND EXISTS (SELECT 1 FROM workshop_signups s WHERE s.order_id = order_items.order_id AND s.workshop_id = order_items.workshop_id)
+      AND NOT EXISTS (SELECT 1 FROM workshop_signups s WHERE s.order_id = order_items.order_id AND s.workshop_id = order_items.workshop_id AND s.status IN ('accepted', 'reserved'))
+  `);
+}
+
+// The date of each workshop round (set on the admin page "Radionice"): the current date of the workshop and the record
+// of when earlier rounds took place. Rounds without a row have no date yet.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS workshop_rounds (
+    workshop_id TEXT NOT NULL,
+    round       INTEGER NOT NULL,
+    event_date  TEXT,              -- 'YYYY-MM-DD', NULL = no date yet
+    PRIMARY KEY (workshop_id, round)
+  );
+`);
+
 module.exports = db;

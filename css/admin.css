@@ -71,7 +71,7 @@
 }
 .lane-title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 var(--space-sm); font-size: 1.2rem; }
 .lane-count { font-size: 0.9rem; color: var(--color-text-muted); }
-/* Each lane has its own gentle tint: Poručeno amber, Spremna green, Dostavljena blue, Otkazana rose. */
+/* Each lane has its own gentle tint: Poručeno amber, Spremno green, Dostavljeno blue, Otkazano rose. */
 .lane-pending { background: rgba(240, 213, 138, 0.15); }
 .lane-pending .lane-title { color: #f0d58a; }
 .lane-ready { background: rgba(159, 217, 168, 0.15); }
@@ -120,13 +120,14 @@
   backdrop-filter: blur(6px);
 }
 .order-card-pending { background: rgba(240, 213, 138, 0.18); border-color: rgba(240, 213, 138, 0.55); }     /* Poručeno: amber */
-.order-card-ready { background: rgba(159, 217, 168, 0.18); border-color: rgba(159, 217, 168, 0.55); }       /* Spremna: green */
-.order-card-completed { background: rgba(150, 190, 230, 0.18); border-color: rgba(150, 190, 230, 0.55); }   /* Dostavljena: blue */
+.order-card-ready { background: rgba(159, 217, 168, 0.18); border-color: rgba(159, 217, 168, 0.55); }       /* Spremno: green */
+.order-card-completed { background: rgba(150, 190, 230, 0.18); border-color: rgba(150, 190, 230, 0.55); }   /* Dostavljeno: blue */
 .workshop-card-active { background: rgba(159, 217, 168, 0.18); border-color: rgba(159, 217, 168, 0.55); }     /* Aktivna: green */
 .workshop-card-full { background: rgba(240, 213, 138, 0.18); border-color: rgba(240, 213, 138, 0.55); }        /* Popunjena: amber */
 .workshop-card-finished { background: rgba(150, 190, 230, 0.18); border-color: rgba(150, 190, 230, 0.55); }    /* Završena: blue */
-.order-card-cancelled { background: rgba(229, 154, 154, 0.18); border-color: rgba(229, 154, 154, 0.55); }   /* Otkazana: red */
+.order-card-cancelled { background: rgba(229, 154, 154, 0.18); border-color: rgba(229, 154, 154, 0.55); }   /* Otkazano: red */
 .order-info dd { margin: 0; }
+.order-info .button { margin: var(--space-xs) 0 var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); font-size: 0.85rem; }   /* "Ukloni mesto" */
 /* Workshop board: the people who applied (unfolded by "Pogledaj prijavljene osobe"). */
 .signup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); font-size: 0.95rem; }
 .signup-list li { padding-top: var(--space-sm); border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm); }
@@ -244,3 +245,22 @@
 .product-item.product-sold-out { background: var(--color-sold-out-row); }
 .product-item.product-sold-out > summary { opacity: 0.55; }
 .product-tag-sold-out { background: var(--color-tag); border-color: var(--color-text); font-weight: 600; }
+
+/* Help text that appears when the mouse rests on an admin button (js/admin-hints.js). */
+.admin-hint {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(22rem, calc(100vw - 2 * var(--space-md)));
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  line-height: 1.35;
+  pointer-events: none;   /* never blocks the button below it */
+}
+.admin-hint[hidden] { display: none; }
+
+/* Workshop date field on the workshop cards. */
+.workshop-card input[type="date"] { max-width: 100%; }
