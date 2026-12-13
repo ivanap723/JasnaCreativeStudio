@@ -12,7 +12,7 @@ function renderProducts(products) {
       (p) => `
       <li class="card product-card${p.available ? "" : " product-sold-out"}">
         ${p.available ? "" : '<span class="sold-out-tag">Rasprodato</span>'}
-        ${p.image ? `<img class="product-photo" data-zoom src="../images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" loading="lazy">` : ""}
+        ${p.image ? `<img class="product-photo" data-zoom src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" loading="lazy">` : ""}
         <h3 class="card-title">${escapeText(p.name)}</h3>
         <p class="muted">Opis: ${escapeText(p.description)}</p>
         <p class="product-price price-tag">€${p.price}</p>

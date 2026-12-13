@@ -51,7 +51,7 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
   }
   return `
       <li class="cart-line" data-id="${p.id}">
-        ${p.image ? `<img src="../images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom>` : ""}
+        ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom>` : ""}
         <span class="cart-line-name">${escapeText(p.name)}<small>€${p.price} · dostupno: ${p.quantity}</small></span>
         <span class="cart-quantity">
           <button type="button" data-change="-1" aria-label="Manje">&minus;</button>
@@ -73,14 +73,14 @@ function renderSuggestions() {
   list.innerHTML =
     suggestedProducts.map((p) => `
       <li class="suggestion">
-        ${p.image ? `<img src="../images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom loading="lazy">` : ""}
+        ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom loading="lazy">` : ""}
         <strong>${escapeText(p.name)}</strong>
         <span class="suggestion-price price-tag">€${p.price}</span>
         <button class="button" type="button" data-suggest-add="${p.id}">Dodaj u korpu</button>
       </li>`).join("") +
     suggestedWorkshops.map((w) => `
       <li class="suggestion">
-        ${w.image ? `<img src="../images/gallery/${encodeURI(w.image)}" alt="${escapeText(w.title)}" data-zoom loading="lazy">` : ""}
+        ${w.image ? `<img src="/images/gallery/${encodeURI(w.image)}" alt="${escapeText(w.title)}" data-zoom loading="lazy">` : ""}
         <strong>${escapeText(w.title)}</strong>
         <span class="suggestion-price price-tag">€${w.price}</span>
         <a class="button" href="/pages/site/workshop-signup.html">Saznaj više</a>

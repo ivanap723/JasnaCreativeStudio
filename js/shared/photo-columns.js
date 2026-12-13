@@ -9,7 +9,7 @@ const COLUMN_reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)"
 document.querySelectorAll(".photo-columns").forEach((box) => {
   const photos = box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean);
   const itemHtml = (n, i) =>
-    `<figure class="photo-column-item"><img data-zoom src="../images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg" alt="${box.dataset.alt || ""} ${i + 1}" ${i < 4 ? "" : 'loading="lazy"'}></figure>`;
+    `<figure class="photo-column-item"><img data-zoom src="/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg" alt="${box.dataset.alt || ""} ${i + 1}" ${i < 4 ? "" : 'loading="lazy"'}></figure>`;
 
   // The left column (index 0) moves up, the right one (index 1) down.
   const columns = [0, 1].map((side) => {

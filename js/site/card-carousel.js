@@ -7,7 +7,7 @@ document.querySelectorAll(".card-carousel").forEach((box) => {
   const photos = box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean);
   box.innerHTML = `
     <div class="card-carousel-track">${photos.map((n, i) =>
-      `<img src="../images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg" alt="${box.dataset.alt || ""} ${i + 1}" loading="lazy">`).join("")}</div>
+      `<img src="/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg" alt="${box.dataset.alt || ""} ${i + 1}" loading="lazy">`).join("")}</div>
     <button class="card-carousel-arrow card-carousel-prev" type="button" aria-label="Prethodna slika">&#8249;</button>
     <button class="card-carousel-arrow card-carousel-next" type="button" aria-label="Sledeća slika">&#8250;</button>`;
   const track = box.querySelector(".card-carousel-track");

@@ -4,7 +4,7 @@
   --bouquet-width: min(64vw, 92vh);
   --bouquet-offset: calc(var(--bouquet-width) * -0.08);   /* pushes the picture slightly off the left and bottom edges */
   /* Cutout PNG sits on the green background, so it looks like part of the page. */
-  background: var(--color-bg) url("../../images/arrangement.png") no-repeat left calc(var(--bouquet-offset) - 2in) bottom var(--bouquet-offset) / var(--bouquet-width) auto;
+  background: var(--color-bg) url("/images/arrangement.png") no-repeat left calc(var(--bouquet-offset) - 2in) bottom var(--bouquet-offset) / var(--bouquet-width) auto;
 }
 
 /* Closing line stays on one line; its size follows the window width so it always fits. */
