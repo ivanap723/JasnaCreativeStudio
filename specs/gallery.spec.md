@@ -1,4 +1,4 @@
-## Handoff Spec: Gallery (`gallery.html`)
+## Handoff Spec: Gallery (`site/gallery.html`)
 
 ### Overview
 Portfolio page. Five stacked carousels with cursive titles: Weddings, Bouquets, New year decoration, Easter, Office decor. 86 photos in total.
@@ -7,7 +7,7 @@ Portfolio page. Five stacked carousels with cursive titles: Weddings, Bouquets, 
 Each carousel: title, then a row with a left arrow, the picture window and a right arrow. Pictures are 4:3, 320px wide (240px on mobile), 16px gap.
 
 ### Content (where to edit)
-`CAROUSELS` in `js/gallery.js`: `{ title, folder, count }`. Photos are `images/gallery/<folder>/1.jpg ... <count>.jpg` (1200px wide JPEGs converted from the originals). Styles: `css/gallery.css`.
+`CAROUSELS` in `js/site/gallery.js`: `{ title, folder, count }`. Photos are `images/gallery/<folder>/1.jpg ... <count>.jpg` (1200px wide JPEGs converted from the originals). Styles: `css/site/gallery.css`.
 
 ### States and Interactions
 | Element | State | Behavior |

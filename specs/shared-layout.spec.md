@@ -1,6 +1,6 @@
 ## Handoff Spec: Shared Layout (header, menu bar, search)
 
-Applies to every page. Source: `js/layout.js`, `css/layout.css`, `css/tokens.css`.
+Applies to every page. Source: `js/shared/layout.js`, `css/base/layout.css`, `css/base/tokens.css`.
 
 ### Overview
 Every page shows the site title, then a full-width menu bar, then page content. Background is dark green on all pages.
@@ -26,7 +26,7 @@ Every page shows the site title, then a full-width menu bar, then page content. 
 |-----------|-------|-------|
 | Site title | `SITE_NAME` | Text "Jasna Flower Studio", `<h1>` |
 | Menu link | `label`, `href` | Defined in `MENU_ITEMS`; Početna, Galerija, Proizvodi, Usluge, Radionice, Kontakt, Korpa (with a counter of the pieces in the cart; all pages are in `pages/`, so links are relative) |
-| Search form | none | GET to `products.html?q=term`; field is prefilled with current `q`; placeholder "Pretraga…", button "Pretraži" |
+| Search form | none | GET to `shop/products.html?q=term`; field is prefilled with current `q`; placeholder "Pretraga…", button "Pretraži" |
 
 ### States and Interactions
 | Element | State | Behavior |
@@ -58,4 +58,4 @@ Every page shows the site title, then a full-width menu bar, then page content. 
 - Cream on dark green gives high contrast; accent pink on dark green also passes AA for normal text.
 
 ### Messages
-Results of forms (thank-you, errors) appear as a big pop-up at the top of the screen via `showMessage` in `js/message.js` (styles `.message` in `css/base.css`): green = done, red = could not be done, yellow = warning. It disappears after 10 s and pops in with a short animation unless the visitor prefers reduced motion. The same pop-up is used on the admin pages.
+Results of forms (thank-you, errors) appear as a big pop-up at the top of the screen via `showMessage` in `js/shared/message.js` (styles `.message` in `css/base/base.css`): green = done, red = could not be done, yellow = warning. It disappears after 10 s and pops in with a short animation unless the visitor prefers reduced motion. The same pop-up is used on the admin pages.

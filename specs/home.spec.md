@@ -13,8 +13,8 @@ Shared layout, then a single `.container` with title, intro text and two buttons
 | Component | Variant | Notes |
 |-----------|---------|-------|
 | Page title | "Welcome" | Cursive, `--font-size-xl` |
-| Button | "Shop flowers" -> `products.html` | `.button` |
-| Button | "See our work" -> `gallery.html` | `.button` |
+| Button | "Shop flowers" -> `shop/products.html` | `.button` |
+| Button | "See our work" -> `site/gallery.html` | `.button` |
 
 ### States and Interactions
 | Element | State | Behavior |

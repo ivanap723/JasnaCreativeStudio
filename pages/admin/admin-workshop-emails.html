@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin: E-mailovi radionica | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/admin/admin.css">
+</head>
+<body data-email-scope="workshops">
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title">E-mailovi radionica</h2>
+  </header>
+  <main class="container container-wide">
+    <nav id="admin-nav" aria-label="Admin"></nav>
+
+    <div class="admin-filters">
+      <label class="admin-filter">Period:
+        <select id="period-filter">
+          <option value="30">Poslednjih 30 dana</option>
+          <option value="90">Poslednjih 90 dana</option>
+          <option value="all">Sve</option>
+        </select>
+      </label>
+      <label class="admin-filter">Rezultat:
+        <select id="result-filter">
+          <option value="">Svi</option>
+          <option value="sent">Poslati</option>
+          <option value="mock">Nisu poslati (probni režim)</option>
+          <option value="failed">Nisu poslati (greška)</option>
+        </select>
+      </label>
+      <label class="admin-filter">Radionica:
+        <select id="workshop-filter">
+          <option value="">Sve radionice</option>
+        </select>
+      </label>
+      <label class="admin-filter">Vrsta e-maila:
+        <select id="kind-filter">
+          <option value="">Sve vrste</option>
+        </select>
+      </label>
+      <label class="admin-filter">E-mail adresa:
+        <input id="address-filter" type="search" class="wide-filter" placeholder="npr. ana@gmail.com">
+      </label>
+    </div>
+
+    <p id="email-count" class="muted"></p>
+    <p id="admin-status" role="status"></p>
+    <div id="email-list" class="admin-list email-list"></div>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/admin/admin-common.js"></script>
+  <script src="../../js/admin/admin-emails.js"></script>
+</body>
+</html>

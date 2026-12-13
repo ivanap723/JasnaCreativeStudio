@@ -1,13 +1,13 @@
-## Handoff Spec: Admin area (`pages/admin-orders.html`, `admin-products.html`, `admin-emails.html`, `admin-workshop-emails.html`)
+## Handoff Spec: Admin area (`pages/admin/admin-orders.html`, `admin-products.html`, `admin-emails.html`, `admin-workshop-emails.html`)
 
 ### Overview
-For the shop owner only. Password protected; not linked from the site menu. Open `http://localhost:3000/pages/admin-orders.html`; the browser asks for a login (user `admin`, password = `ADMIN_PASSWORD` in `.env`). Without `ADMIN_PASSWORD` the area stays locked (503). Source: `server/admin.js`, `js/admin-*.js`, `css/admin.css`.
+For the shop owner only. Password protected; not linked from the site menu. Open `http://localhost:3000/pages/admin-orders.html`; the browser asks for a login (user `admin`, password = `ADMIN_PASSWORD` in `.env`). Without `ADMIN_PASSWORD` the area stays locked (503). Source: `server/routes/admin.js`, `js/admin-*.js`, `css/admin/admin.css`.
 
 ### Layout
-All four admin pages use the full width of the page (not limited to the normal content width), also the e-mail rows and the product rows. Page title, then tabs for the seven pages (Porudžbine, Radionice, Proizvodi, Analiza podataka, E-mailovi porudžbina, E-mailovi radionica, E-mailovi upita) in a column on the left (sticky, 14rem wide; the current tab has a pink edge and a lighter background) and the page content in the column beside them. Below 800px the tabs form a row above the content that scrolls sideways if needed. The tabs are drawn by `js/admin-common.js`, which also moves the page content into the right-hand column. Lists and cards use the menu font (`--font-menu`) at normal size for readability.
+All four admin pages use the full width of the page (not limited to the normal content width), also the e-mail rows and the product rows. Page title, then tabs for the seven pages (Porudžbine, Radionice, Proizvodi, Analiza podataka, E-mailovi porudžbina, E-mailovi radionica, E-mailovi upita) in a column on the left (sticky, 14rem wide; the current tab has a pink edge and a lighter background) and the page content in the column beside them. Below 800px the tabs form a row above the content that scrolls sideways if needed. The tabs are drawn by `js/admin/admin-common.js`, which also moves the page content into the right-hand column. Lists and cards use the menu font (`--font-menu`) at normal size for readability.
 
 ### Button hints
-On the Porudžbine, Radionice and Proizvodi pages, a button the mouse rests on for 3 seconds shows a small help box (pink border, `--color-surface`) under it, saying what the click will do (texts in `HINTS` in `js/admin-hints.js`). It disappears when the mouse leaves, on click, key press or scroll, and never blocks the button. Not shown on touch screens (no hovering).
+On the Porudžbine, Radionice and Proizvodi pages, a button the mouse rests on for 3 seconds shows a small help box (pink border, `--color-surface`) under it, saying what the click will do (texts in `HINTS` in `js/admin/admin-hints.js`). It disappears when the mouse leaves, on click, key press or scroll, and never blocks the button. Not shown on touch screens (no hovering).
 
 ### Page: Porudžbine
 - Kanban board across the whole page (the content is not limited to the normal page width). Four lanes, left to right: Poručeno, Spremno, Dostavljeno, Otkazano, each with its number of orders and its own tint (amber, green, blue, rose). Cards are see-through tints of their status color (amber, green, blue, red) with a thin matching border and light text, so a card changes color when it moves to another lane. Desktop (1100px and wider): 4 lanes side by side, each scrolling on its own; tablet: 2 per row; phone: one under the other.
@@ -20,7 +20,7 @@ On the Porudžbine, Radionice and Proizvodi pages, a button the mouse rests on f
 - Every status change except Spremno -> Poručeno e-mails the buyer (see below). Moving back is treated as a correction and the buyer is not told. The result message pops up big and colored at the top of the screen (green = done, red = could not be done, yellow = warning; it disappears after 10 s on every admin page) and says whether the e-mail was sent ("Kupcu je poslat e-mail."), only recorded in probni režim, or not sent.
 
 ### Page: Radionice
-- Kanban board with the same look as the orders board, full width. Three lanes: **Aktivna** (green; free places left), **Popunjena** (amber; all places taken) and **Završena** (blue; you marked it as finished). One card per workshop (from `WORKSHOPS` in `server/workshops.js`).
+- Kanban board with the same look as the orders board, full width. Three lanes: **Aktivna** (green; free places left), **Popunjena** (amber; all places taken) and **Završena** (blue; you marked it as finished). One card per workshop (from `WORKSHOPS` in `server/routes/workshops.js`).
 - Card: workshop title, ID, "Popunjeno: taken/places" and "Pokušaji kad nije bilo mesta" (people who tried to apply while it was full).
 - Every card, in any lane, has a button **"Pogledaj prijavljene osobe (N)"**. It unfolds a list inside the card (and the button becomes "Sakrij prijavljene osobe"): for each person the name, e-mail and phone (clickable), the order number, and a tag "Čeka plaćanje" if the place is held but not yet paid. It lists the current round: paid places and places held by an order that is being paid; cancelled or expired ones are not shown. The list stays unfolded when the board refreshes. Data comes with `GET /api/admin/workshops` (`signups`).
 - A workshop moves to **Popunjena** by itself when the last place is taken, and back to **Aktivna** if it is not full any more. You never move a card into Popunjena yourself.
@@ -35,14 +35,14 @@ On the Porudžbine, Radionice and Proizvodi pages, a button the mouse rests on f
 - Buyers see a product only if it is shown on the site. With quantity 0 it is greyed out with a "Rasprodato" tag (also on the admin line). Each order subtracts 1 from the quantity; cancelling an order gives it back.
 
 ### Pages: E-mailovi porudžbina, E-mailovi radionica and E-mailovi upita
-- Three pages with the same look and the same code (`js/admin-emails.js`, chosen by `<body data-email-scope>`). "E-mailovi porudžbina" shows the e-mails about orders, "E-mailovi radionica" the e-mails about workshop signups, "E-mailovi upita" the messages sent from the contact form (kind "Nova poruka sa kontakt strane (vama)"; the sender's name, e-mail and message are in the text; this page has no order, workshop or type filter, only period, result and e-mail address).
+- Three pages with the same look and the same code (`js/admin/admin-emails.js`, chosen by `<body data-email-scope>`). "E-mailovi porudžbina" shows the e-mails about orders, "E-mailovi radionica" the e-mails about workshop signups, "E-mailovi upita" the messages sent from the contact form (kind "Nova poruka sa kontakt strane (vama)"; the sender's name, e-mail and message are in the text; this page has no order, workshop or type filter, only period, result and e-mail address).
 - Log of every e-mail the server sent or tried to send (owner and buyers / participants), newest first. Each row: time, kind, order number (orders) or workshop id (workshops), recipient, result tag. Click a row to see the subject, the full text and any error.
 - Result tags: "Poslat", "Nije poslat (probni režim)", "Nije poslat (greška)".
 - Filters: period (30 days, 90 days or all), result, type of e-mail (e.g. "Pokušaj prijave, nema mesta (vama)": the number of such e-mails is the number of people who tried when the workshop was full), e-mail address (text box; finds e-mails sent to that address and e-mails to you that mention it, e.g. the buyer's address; part of an address is enough), and either the order number (orders page) or the workshop (workshops page; lists the workshops found in the loaded e-mails). Nothing is deleted automatically: e-mails stay in the log.
 - Under the filters a line "Prikazano e-mailova: N" counts the e-mails that match all filters.
 - The workshop id is stored with each workshop e-mail (`emails.workshop_id`); see the workshop e-mails in `specs/workshops.spec.md`.
 
-### E-mails (server/email.js)
+### E-mails (server/lib/email.js)
 | When | To | Subject |
 |------|----|---------|
 | Order paid | Owner (`ORDER_NOTIFY_EMAIL`) | Nova porudžbina: <product> |

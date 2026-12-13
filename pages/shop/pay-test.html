@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">   <!-- the secret payment link is never passed on to other sites -->
+  <title>Plaćanje | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/shop/order.css">
+  <link rel="stylesheet" href="../../css/shop/pay-test.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title page-title-display">Plaćanje</h2>
+  </header>
+  <main class="container">
+    <p class="test-banner">PROBNO PLAĆANJE: ovo nije prava naplata, nijedna kartica se ne naplaćuje.</p>
+
+    <p id="pay-loading" class="muted">Učitavanje…</p>
+
+    <section id="pay-box" hidden>
+      <p>Porudžbina #<span id="pay-order"></span> · Za plaćanje: <strong id="pay-total"></strong></p>
+      <p class="pay-timer">Preostalo vreme za plaćanje: <strong id="pay-timer"></strong></p>
+
+      <form id="pay-form" class="order-form">
+        <fieldset class="order-question">
+          <legend>Podaci o kartici:</legend>
+          <div class="order-fields">
+            <label>Broj kartice <input type="text" name="card" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="4242 4242 4242 4242" required></label>
+            <label>Važi do (MM/GG) <input type="text" name="expiry" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="12/30" required></label>
+            <label>CVC <input type="text" name="cvc" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="123" required></label>
+          </div>
+        </fieldset>
+        <div class="button-row">
+          <button class="button" type="submit">Plati</button>
+          <a class="button" href="/pages/shop/cart.html">Nazad u korpu</a>
+        </div>
+      </form>
+
+      <div class="test-cards">
+        <h3>Probne kartice</h3>
+        <p><code>4242 4242 4242 4242</code>: plaćanje uspeva.</p>
+        <p><code>4000 0000 0000 0002</code>: kartica se odbija.</p>
+        <p>Datum isteka: bilo koji datum u budućnosti (na primer 12/30). CVC: bilo koje tri cifre.</p>
+      </div>
+    </section>
+
+    <section id="pay-done" hidden>
+      <h3 class="card-title">Hvala vam na porudžbini!</h3>
+      <p class="pay-result">Plaćanje je uspešno i vaša porudžbina je primljena. Poslali smo vam email sa svim detaljima.</p>
+      <div class="button-row">
+        <a class="button" href="/pages/shop/products.html">Nazad na proizvode</a>
+        <a class="button" href="/pages/site/workshops.html">Nazad na radionice</a>
+      </div>
+    </section>
+
+    <section id="pay-expired" hidden>
+      <p class="pay-result">Vreme za plaćanje je isteklo i porudžbina je otkazana. Proizvodi su vraćeni na stanje.</p>
+      <div class="button-row"><a class="button" href="/pages/shop/products.html">Nazad na proizvode</a></div>
+    </section>
+
+    <p id="form-status" role="status"></p>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/glitter.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/shop/pay-test.js"></script>
+</body>
+</html>

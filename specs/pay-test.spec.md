@@ -1,7 +1,7 @@
-## Handoff Spec: Test payment (`pages/pay-test.html`)
+## Handoff Spec: Test payment (`pages/shop/pay-test.html`)
 
 ### Overview
-After "Idi na plaćanje" the buyer lands here (`?ref=<secret reference of the order>`). It is a FAKE payment page: no real money moves. It is built like a real gateway page so a real provider can replace it later (`createPayment` and `chargeCard` in `server/payment.js`). Source: `js/pay-test.js`, `css/pay-test.css`, `css/order.css`.
+After "Idi na plaćanje" the buyer lands here (`?ref=<secret reference of the order>`). It is a FAKE payment page: no real money moves. It is built like a real gateway page so a real provider can replace it later (`createPayment` and `chargeCard` in `server/routes/payment.js`). Source: `js/shop/pay-test.js`, `css/shop/pay-test.css`, `css/shop/order.css`.
 
 ### Layout
 Big page title "Plaćanje". A dashed pink banner "PROBNO PLAĆANJE: ovo nije prava naplata…". Then, one of:

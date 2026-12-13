@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proizvodi | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/shop/products.css">
+  <link rel="stylesheet" href="../../css/shop/notify.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title page-title-display">Proizvodi</h2>
+  </header>
+  <main class="container">
+    <form id="product-filters" class="product-filters" role="search" aria-label="Filtriranje proizvoda">
+      <label>Pretraga <input type="search" name="q" placeholder="Naziv ili opis"></label>
+      <label>Cena do (€) <input type="number" name="max" min="0" step="1" inputmode="numeric"></label>
+      <label>Sortiranje
+        <select name="sort">
+          <option value="">Podrazumevano</option>
+          <option value="price-asc">Cena: od najniže</option>
+          <option value="price-desc">Cena: od najviše</option>
+          <option value="name">Naziv: A-Š</option>
+        </select>
+      </label>
+      <label class="inline"><input type="checkbox" name="available"> Samo dostupni</label>
+    </form>
+    <ul id="product-list" class="grid"></ul>
+    <p id="form-status" role="status"></p>
+    <p id="empty-state" class="muted" hidden>Nijedan proizvod ne odgovara vašoj pretrazi.</p>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/glitter.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/shop/cart.js"></script>
+  <script src="../../js/shared/photo-viewer.js"></script>
+  <script src="../../js/shop/notify-popup.js"></script>
+  <script src="../../js/shop/products.js"></script>
+</body>
+</html>

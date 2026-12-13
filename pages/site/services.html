@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usluge | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/site/card-carousel.css">
+  <style>
+    /* Service cards: one per row, on the left (same size as the workshop cards). */
+    .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; justify-items: start; }
+    .grid .product-card { width: 100%; max-width: 500px; padding: var(--space-md); }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title page-title-display">Usluge</h2>
+  </header>
+  <main class="container">
+    <div class="grid">
+      <section class="card product-card">
+        <div class="card-carousel" data-folder="offices" data-photos="1,9,10,13" data-alt="Dekoracija poslovnog prostora, slika"></div>
+        <h3 class="card-title">Konsultacije o dekoru poslovnog prostora</h3>
+        <p class="muted">Opis uskoro.</p>
+        <a class="button" href="/pages/site/service-decor-consulting.html">Saznaj više</a>
+      </section>
+    </div>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/glitter.js"></script>
+  <script src="../../js/site/card-carousel.js"></script>
+</body>
+</html>

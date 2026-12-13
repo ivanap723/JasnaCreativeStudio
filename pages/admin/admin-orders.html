@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin: Porudžbine | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/admin/admin.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title">Porudžbine</h2>
+  </header>
+  <main class="container container-wide">
+    <nav id="admin-nav" aria-label="Admin"></nav>
+
+    <p id="admin-status" role="status"></p>
+    <div class="admin-filters order-filters">
+      <label class="admin-filter">Pretraga:
+        <input id="search-filter" type="search" class="wide-filter" placeholder="broj, ime, e-mail, telefon, adresa…">
+      </label>
+      <label class="admin-filter">Sadrži:
+        <select id="item-filter"><option value="">Sve</option></select>
+      </label>
+      <label class="admin-filter">Plaćanje:
+        <select id="payment-filter"><option value="">Sve</option></select>
+      </label>
+    </div>
+    <p id="filter-info" class="muted"></p>
+    <p class="muted board-hint">Prevucite karticu u drugu kolonu ili koristite dugmad na kartici.</p>
+    <div id="board" class="board"></div>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/admin/admin-common.js"></script>
+  <script src="../../js/admin/admin-hints.js"></script>
+  <script src="../../js/admin/admin-orders.js"></script>
+</body>
+</html>

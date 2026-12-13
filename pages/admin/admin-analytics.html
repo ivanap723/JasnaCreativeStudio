@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin: Analiza podataka | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/admin/admin.css">
+  <link rel="stylesheet" href="../../css/admin/admin-analytics.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title">Analiza podataka</h2>
+  </header>
+  <main class="container container-wide">
+    <nav id="admin-nav" aria-label="Admin"></nav>
+
+    <p id="admin-status" role="status"></p>
+
+    <div class="analytics-bar">
+    <div class="analytics-tabs" role="tablist" aria-label="Analiza">
+      <button type="button" role="tab" id="tab-workshops" data-tab="workshops" aria-controls="panel-workshops">Učesnici radionica</button>
+      <button type="button" role="tab" id="tab-sales" data-tab="sales" aria-controls="panel-sales">Prodaja</button>
+      <button type="button" role="tab" id="tab-buyers" data-tab="buyers" aria-controls="panel-buyers">Kupci</button>
+    </div>
+    <button type="button" class="button" id="export-excel">Izvezi u Excel</button>
+    </div>
+
+    <section id="panel-workshops" role="tabpanel" aria-labelledby="tab-workshops" hidden>
+      <div class="analytics-filters">
+        <label class="admin-filter">Pretraga <input id="workshop-search" type="search" class="wide-filter" placeholder="ime, e-mail, telefon, broj porudžbine…"></label>
+        <label class="admin-filter">Radionica <select id="workshop-filter"><option value="">Sve</option></select></label>
+        <label class="admin-filter"><input id="workshop-hide-cancelled" type="checkbox"> Sakrij otkazane</label>
+      </div>
+      <p id="workshop-summary" class="muted"></p>
+      <div id="workshop-report"></div>
+    </section>
+
+    <section id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
+      <div class="sales-top">
+        <div class="analytics-filters sales-year-filter">
+          <label class="admin-filter">Godina <select id="sales-year"></select></label>
+        </div>
+        <div id="sales-stats" class="stat-row"></div>
+      </div>
+      <p class="muted">Brojevi ispod važe za izabrani period (godinu ili mesec). Računaju se plaćene porudžbine i one koje se plaćaju lično; otkazane i neplaćene se ne računaju.</p>
+
+      <div class="analytics-block">
+        <h3><span>Prodaja po mesecima</span></h3>
+        <div class="analytics-filters">
+          <label class="admin-filter">Mesec <select id="sales-month"></select></label>
+          <label class="admin-filter">Prikaz
+            <select id="sales-kind"><option value="all">Proizvodi i radionice</option><option value="products">Samo proizvodi</option><option value="workshops">Samo radionice</option></select>
+          </label>
+        </div>
+        <p id="sales-year-total" class="muted"></p>
+        <div class="chart-pair">
+          <section class="chart-card"><h4>Prodaja po mesecima</h4><div id="sales-months"></div></section>
+          <section class="chart-card"><h4 id="sales-days-title">Prodaja po danima</h4><div id="sales-days"></div></section>
+        </div>
+        <p id="sales-period" class="period-note"></p>
+      </div>
+
+      <div id="sales-products" class="analytics-block"></div>
+      <div id="sales-workshops" class="analytics-block"></div>
+    </section>
+
+    <section id="panel-buyers" role="tabpanel" aria-labelledby="tab-buyers" hidden>
+      <div class="analytics-filters">
+        <label class="admin-filter">Pretraga <input id="buyer-search" type="search" class="wide-filter" placeholder="ime, e-mail, telefon…"></label>
+        <label class="admin-filter">Sortiraj po
+          <select id="buyer-sort">
+            <option value="spent">Potrošeno (€)</option>
+            <option value="orders">Broj porudžbina</option>
+            <option value="cancelled">Broj otkazanih porudžbina</option>
+            <option value="cancelled_value">Vrednost otkazanih (€)</option>
+            <option value="unpaid">Neplaćene porudžbine</option>
+            <option value="last_order">Poslednja porudžbina</option>
+            <option value="name">Ime</option>
+          </select>
+        </label>
+        <label class="admin-filter">Redosled
+          <select id="buyer-direction"><option value="desc">Od najvećeg</option><option value="asc">Od najmanjeg</option></select>
+        </label>
+      </div>
+      <p id="buyer-summary" class="muted"></p>
+      <div id="buyer-report"></div>
+      <div class="chart-pair" id="buyer-charts">
+        <section class="chart-card"><h4>Porudžbine sa dostavom po gradovima</h4><div id="buyer-cities"></div></section>
+        <section class="chart-card"><h4>Način plaćanja</h4><div id="buyer-payments"></div></section>
+      </div>
+    </section>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/admin/admin-common.js"></script>
+  <script src="../../js/admin/admin-charts.js"></script>
+  <script src="../../js/admin/xlsx-export.js"></script>
+  <script src="../../js/admin/admin-analytics.js"></script>
+</body>
+</html>

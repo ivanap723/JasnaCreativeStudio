@@ -1,4 +1,4 @@
-## Handoff Spec: Workshops (`pages/workshops.html`)
+## Handoff Spec: Workshops (`pages/site/workshops.html`)
 
 ### Overview
 Lists upcoming workshops. Currently one: "Napravi svoju novogodišnju ikebanu!". Its "Saznaj više" button opens the workshop page, where the place is added to the cart.
@@ -12,29 +12,29 @@ Big faded page title "Radionice", then a `.grid` with one `.card.product-card`: 
 ### Components
 | Component | Notes |
 |-----------|-------|
-| Workshop card | Title, fee and places (loaded from `GET /api/workshops/<id>` by `js/workshops.js`), location, link to `workshop-signup.html` |
+| Workshop card | Title, fee and places (loaded from `GET /api/workshops/<id>` by `js/site/workshops.js`), location, link to `site/workshop-signup.html` |
 
 ### Responsive Behavior
 Grid reflows to 1 column on narrow screens.
 
 ### Edge Cases
-- Cards on the products, services and workshops pages are the same size: `.product-card` has `min-height: 22rem` and `.grid` rows are equally tall (`grid-auto-rows: 1fr`), both in `css/base.css`. A card with much more text than now would grow taller.
-- The number of places (6) is written by hand here and in `WORKSHOPS` in `server/workshops.js`; keep them equal. The signup page takes the number from the server.
+- Cards on the products, services and workshops pages are the same size: `.product-card` has `min-height: 22rem` and `.grid` rows are equally tall (`grid-auto-rows: 1fr`), both in `css/base/base.css`. A card with much more text than now would grow taller.
+- The number of places (6) is written by hand here and in `WORKSHOPS` in `server/routes/workshops.js`; keep them equal. The signup page takes the number from the server.
 
 ---
 
-## Handoff Spec: Workshop page (`pages/workshop-signup.html`)
+## Handoff Spec: Workshop page (`pages/site/workshop-signup.html`)
 
 ### Overview
-Description of the workshop and a "Dodaj u korpu" button. A place is bought through the cart like a product (one place per purchase): it is held while the order is being paid and confirmed by the payment. The workshop id (`novogodisnja-ikebana`) is the `data-workshop` of the button row; the title, fee and number of places are only in `WORKSHOPS` in `server/workshops.js` (the page loads them from `GET /api/workshops/<id>` on load). Source: `js/workshop-signup.js`.
+Description of the workshop and a "Dodaj u korpu" button. A place is bought through the cart like a product (one place per purchase): it is held while the order is being paid and confirmed by the payment. The workshop id (`novogodisnja-ikebana`) is the `data-workshop` of the button row; the title, fee and number of places are only in `WORKSHOPS` in `server/routes/workshops.js` (the page loads them from `GET /api/workshops/<id>` on load). Source: `js/site/workshop-signup.js`.
 
 ### Layout
-Two columns (stacked below 900px, photos first): the information on the left, on the right the photos of `images/gallery/new-year` in two columns side by side (`js/photo-columns.js`, `css/workshop-page.css`): like the gallery carousels the pictures glide slowly by themselves (30px/s), loop forever, fade out at the top and bottom and glow on hover; the left column moves up, the right one down; a click enlarges a picture (`js/photo-viewer.js`). With reduced motion they do not move. Page title (cursive, normal size) = workshop name. Three short highlights (`.note-highlight`) side by side in one row (wrapping on narrow screens): "Lokacija: Zrenjanin", "Kotizacija: 25€" (fee from the server), "Datum: ..."; then a highlighted line (`.note-highlight`) "Popunjeno: 2/6" (places taken or held / total; when full it reads "Popunjeno: 6/6. Sva mesta su popunjena." and turns solid pink with dark text, `.note-highlight-strong`), a muted note "Moguće je kupiti samo jedno mesto po osobi (po porudžbini).", three description paragraphs ("Sav materijal je obezbeđen." is the last), then the buttons. The workshop card on `workshops.html` has the line "Jedno mesto po osobi".
+Two columns (stacked below 900px, photos first): the information on the left, on the right the photos of `images/gallery/new-year` in two columns side by side (`js/shared/photo-columns.js`, `css/site/workshop-page.css`): like the gallery carousels the pictures glide slowly by themselves (30px/s), loop forever, fade out at the top and bottom and glow on hover; the left column moves up, the right one down; a click enlarges a picture (`js/shared/photo-viewer.js`). With reduced motion they do not move. Page title (cursive, normal size) = workshop name. Three short highlights (`.note-highlight`) side by side in one row (wrapping on narrow screens): "Lokacija: Zrenjanin", "Kotizacija: 25€" (fee from the server), "Datum: ..."; then a highlighted line (`.note-highlight`) "Popunjeno: 2/6" (places taken or held / total; when full it reads "Popunjeno: 6/6. Sva mesta su popunjena." and turns solid pink with dark text, `.note-highlight-strong`), a muted note "Moguće je kupiti samo jedno mesto po osobi (po porudžbini).", three description paragraphs ("Sav materijal je obezbeđen." is the last), then the buttons. The workshop card on `site/workshops.html` has the line "Jedno mesto po osobi".
 
 ### Components
 | Component | Notes |
 |-----------|-------|
-| "Nazad na radionice" | Link to `workshops.html` |
+| "Nazad na radionice" | Link to `site/workshops.html` |
 | "Dodaj u korpu" | Puts one place in the cart; disabled when the workshop is full or finished (or the server cannot be reached) |
 | Status line | `role="status"`; shows the big pop-up message (`showMessage`) |
 
@@ -53,7 +53,7 @@ The buyer then goes to the cart (`specs/cart.spec.md`): name, e-mail and phone a
 2. **Paid:** the place becomes `accepted` and the e-mails below are sent. An order with only workshop places is finished by itself (status Dostavljeno, nothing to prepare).
 3. **Not paid in 5 minutes, or cancelled in the admin (a paid order is refunded):** the place becomes `cancelled` and is free again.
 
-### E-mails (server/workshop-email.js)
+### E-mails (server/lib/workshop-email.js)
 Sent after payment, one pair per paid place. Every e-mail is written to the e-mail log with the workshop id (page "E-mailovi radionica"). The order e-mail for the purchase itself is in the order e-mails page.
 | When | To | Subject |
 |------|----|---------|

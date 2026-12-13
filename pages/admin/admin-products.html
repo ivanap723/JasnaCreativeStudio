@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin: Proizvodi | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/admin/admin.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title">Proizvodi</h2>
+  </header>
+  <main class="container container-wide">
+    <nav id="admin-nav" aria-label="Admin"></nav>
+
+    <p class="muted">Ovde menjate proizvode koje kupci vide. Količina se smanjuje sa svakom porudžbinom; kada je 0, proizvod se prikazuje kao rasprodat. Sakriveni proizvodi se ne vide na sajtu. Izmene se čuvaju dugmetom „Sačuvaj“, a slika se menja odmah.</p>
+    <p id="admin-status" role="status"></p>
+
+    <div class="button-row add-product-row"><button id="add-product" class="button" type="button">Dodaj proizvod</button></div>
+    <ul id="product-list" class="product-list"></ul>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/admin/admin-common.js"></script>
+  <script src="../../js/admin/admin-hints.js"></script>
+  <script src="../../js/admin/admin-products.js"></script>
+</body>
+</html>

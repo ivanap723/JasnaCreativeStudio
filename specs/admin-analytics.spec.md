@@ -1,7 +1,7 @@
-## Handoff Spec: Analiza podataka (`pages/admin-analytics.html`)
+## Handoff Spec: Analiza podataka (`pages/admin/admin-analytics.html`)
 
 ### Overview
-Admin page (login required, same tabs on the left as the other admin pages). Read-only numbers about workshops, products and buyers. Source: `server/analytics.js`, `js/admin-analytics.js`, `js/admin-charts.js`, `css/admin-analytics.css`. The address keeps the open tab (`#workshops`, `#sales`, `#buyers`).
+Admin page (login required, same tabs on the left as the other admin pages). Read-only numbers about workshops, products and buyers. Source: `server/routes/analytics.js`, `js/admin/admin-analytics.js`, `js/admin/admin-charts.js`, `css/admin/admin-analytics.css`. The address keeps the open tab (`#workshops`, `#sales`, `#buyers`).
 
 ### What counts
 - **Sale:** an order that is not cancelled and is paid by card, paid in person, or old (no online payment). Orders still waiting for the card are not counted yet.
@@ -18,6 +18,6 @@ One row per e-mail address: name, e-mail, phone, orders, amount spent, cancelled
 
 ### Tables and charts
 Section titles (the `h3` headings) and workshop names are highlighted in light pink (a workshop name that is a title is highlighted once). Products are pink and workshops green in every chart; in "Prodaja po mesecima" with both shown, each column is stacked in the two colors (height by money) with a legend above, and hovering a part shows its name and amount.
-Only the header row of a table (the column names) is highlighted, in a soft green; the rows below are plain lines with normal-weight text. The tints and chart colors are tokens in `css/tokens.css`. Plain HTML/CSS bars (`.bar-chart`, `.column-chart`), no library. Every value is also written as text. Tables scroll sideways on narrow screens; below 600px the bar labels sit above their bars.
+Only the header row of a table (the column names) is highlighted, in a soft green; the rows below are plain lines with normal-weight text. The tints and chart colors are tokens in `css/base/tokens.css`. Plain HTML/CSS bars (`.bar-chart`, `.column-chart`), no library. Every value is also written as text. Tables scroll sideways on narrow screens; below 600px the bar labels sit above their bars.
 
 **Izvezi u Excel:** a button right of the tabs saves the open tab as an .xlsx file (one sheet per table, as filtered and sorted on the screen, plus sheets with the numbers of the charts: months and days on Prodaja; the orders of every buyer, the cities and the payment ways on Kupci).

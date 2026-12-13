@@ -1,0 +1,54 @@
+/* Order form (on the cart page): the buyer questions. */
+.order-form { display: grid; gap: var(--space-lg); }
+.order-form[hidden] { display: none; }   /* otherwise display: grid would override [hidden] */
+.order-question {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;                     /* lets the grid shrink on small phones */
+}
+.order-question legend {
+  padding: 0;
+  margin-bottom: var(--space-md);
+  font-size: var(--font-size-highlight);
+  font-weight: 600;
+}
+
+/* Message under the buttons ("Hvala! ..." or an error): larger so it is easy to notice. */
+.order-form #form-status {
+  margin: 0;
+  font-size: var(--font-size-highlight);
+  font-weight: 600;
+}
+
+/* Buyer details, pickup/delivery and date (added by js/shop/order-details.js). */
+.order-details { display: grid; gap: var(--space-lg); }
+.order-fields { display: grid; gap: var(--space-md); max-width: 750px; }
+.order-fields label { display: grid; gap: var(--space-xs); }
+.order-fields label[hidden], .order-fields .choice[hidden] { display: none; }
+.order-fields .choice { display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; }
+.order-fields input[type="radio"] { width: 1.2rem; height: 1.2rem; accent-color: var(--color-accent); }
+.order-fields input:not([type="radio"]) {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  color-scheme: dark;               /* dark date picker popup */
+}
+.order-fields p { margin: 0; }
+
+/* Address search (js/shop/address-lookup.js): the matches under the "Pronađi adresu" button. */
+.address-results { display: grid; gap: var(--space-xs); }
+.address-choice {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.address-choice:hover, .address-choice:focus-visible { border-color: var(--color-accent); }

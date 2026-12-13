@@ -1,12 +1,12 @@
 // Web server: serves the website files and the /api endpoints. Start it with: npm start
 const express = require("express");
 const path = require("path");
-const db = require("./db");
-const payment = require("./payment");
-const { WORKSHOPS, PlaceError, reservePlace, confirmPlaces, sameNameKey } = require("./workshops");
-const { cleanText, validateContact } = require("./validation");
+const db = require("./lib/db");
+const payment = require("./routes/payment");
+const { WORKSHOPS, PlaceError, reservePlace, confirmPlaces, sameNameKey } = require("./routes/workshops");
+const { cleanText, validateContact } = require("./lib/validation");
 
-const { PORT, TIME_ZONE, MIN_PREPARATION_HOURS, MAX_ORDER_MONTHS, MAX_ITEM_QUANTITY, MAX_ORDER_ITEMS, MAX_LENGTH } = require("./config");
+const { PORT, TIME_ZONE, MIN_PREPARATION_HOURS, MAX_ORDER_MONTHS, MAX_ITEM_QUANTITY, MAX_ORDER_ITEMS, MAX_LENGTH } = require("./lib/config");
 
 const app = express();
 app.use(express.json());   // lets routes read JSON sent by the browser as req.body
@@ -99,7 +99,7 @@ function validateOrder(body) {
 }
 
 // POST /api/orders -> saves a new order with status 'pending' and payment 'unpaid', and answers with the payment page address.
-// The e-mails are sent only after the payment succeeded (server/payment.js).
+// The e-mails are sent only after the payment succeeded (server/routes/payment.js).
 app.post("/api/orders", (req, res) => {
   const { error, order } = validateOrder(req.body ?? {});
   if (error) return res.status(400).json({ error });
@@ -162,20 +162,20 @@ app.post("/api/orders", (req, res) => {
 // GET /api/order-rules -> the limits the order forms show and check (same values the server enforces).
 app.get("/api/order-rules", (req, res) => res.json({ minPreparationHours: MIN_PREPARATION_HOURS, maxOrderMonths: MAX_ORDER_MONTHS }));
 
-// GET /api/products -> the product list for the products page (server/products.js).
-app.use(require("./products").router);
+// GET /api/products -> the product list for the products page (server/routes/products.js).
+app.use(require("./routes/products").router);
 
 // Payment page and the (test) payment gateway.
 app.use(payment.router);
 
 // Workshop signups.
-app.use(require("./workshops").router);
+app.use(require("./routes/workshops").router);
 
 // Contact form messages (sent to you by e-mail).
-app.use(require("./contact").router);
+app.use(require("./routes/contact").router);
 
 // Admin pages and routes (login required). Must come before the static files below.
-app.use(require("./admin"));
+app.use(require("./routes/admin"));
 
 // The website itself. ONLY these folders are public: never serve the whole project folder,
 // because it also holds the database (server/data.db), the code and your settings.

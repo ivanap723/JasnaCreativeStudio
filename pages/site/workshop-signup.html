@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radionica | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/shop/order.css">
+  <link rel="stylesheet" href="../../css/shop/notify.css">
+  <link rel="stylesheet" href="../../css/site/workshop-page.css">
+  <style>
+    /* Space between the "Nazad na radionice" button and the participant form. */
+    .signup-form { margin-top: var(--space-lg); }
+    [data-remove-person][hidden] { display: none; }   /* .button would otherwise show it */
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title" id="workshop-title"></h2>
+  </header>
+  <main class="container">
+    <div class="workshop-layout">
+      <div class="workshop-info">
+        <div class="workshop-facts">
+          <p class="note-highlight">Lokacija: Zrenjanin</p>
+          <p class="note-highlight">Kotizacija: <span id="workshop-price"></span>€</p>
+          <p class="note-highlight">Datum: <span id="workshop-date"></span></p>
+        </div>
+        <p id="seats" class="note-highlight" role="status" hidden></p>
+        <div id="notify-slot"></div>
+        <p>Na ovoj radionici naučićeš kako da napraviš svoju novogodišnju ikebanu od nule! Učićemo o samoj strukturi ikebane, o različitim elementima ikebane, kombinaciji boja i tekstura...i što je najvažnije, učićemo da budemo kreativni i da se zabavimo!</p>
+        <p>Radionica je namenjena za mali broj ljudi, kako bi atmosfera bila intimnija i opuštenija.</p>
+        <p>Sav materijal je obezbeđen.</p>
+        <div class="button-row" data-workshop="novogodisnja-ikebana">
+          <a class="button" href="/pages/site/workshops.html">Nazad na radionice</a>
+        </div>
+        <form id="signup-form" class="order-form signup-form" hidden>
+          <div id="people"></div>
+          <div class="button-row">
+            <button class="button" type="button" id="add-person">Dodaj još jednu osobu</button>
+            <button class="button" type="submit" id="add-workshop">Dodaj u korpu</button>
+          </div>
+        </form>
+        <p id="form-status" role="status"></p>
+      </div>
+      <aside class="workshop-pictures">
+        <div class="photo-columns" data-folder="new-year" data-photos="4,21,15,11,8,3,6,9" data-alt="Novogodišnja ikebana, slika"></div>
+      </aside>
+    </div>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/glitter.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/shop/cart.js"></script>
+  <script src="../../js/shared/validation.js"></script>
+  <script src="../../js/shop/notify-popup.js"></script>
+  <script src="../../js/site/workshop-signup.js"></script>
+  <script src="../../js/shared/photo-viewer.js"></script>
+  <script src="../../js/shared/photo-columns.js"></script>
+</body>
+</html>

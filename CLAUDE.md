@@ -11,34 +11,37 @@ Run `npm start` and open http://localhost:3000 to view it (it forwards to `pages
 
 ## Structure
 ### Website
-- `pages/`: all HTML pages. They load `../css/`, `../js/` and `../images/`.
-  - Public: `index.html`, `gallery.html`, `products.html`, `services.html`, `workshops.html`, `contact.html`.
-  - Detail pages: `cart.html` (the cart and the order form), `pay-test.html` (TEST payment page after an order), `service-decor-consulting.html`, `workshop-signup.html`.
+- Folders: files are grouped by who uses them. `base` / `shared` = every page; `shop` = products, cart, order, payment; `site` = home, gallery, services, contact, workshops; `admin` = the password-protected admin pages.
+  - `css/`: `base/` (tokens, base, layout), `shop/`, `site/`, `admin/`. `js/`: `shared/`, `shop/`, `site/`, `admin/`. `server/`: `server.js` plus `routes/` (the API: products, workshops, contact, payment, admin, analytics) and `lib/` (db, config, email, workshop-email, validation, restock, notify-limit). `server/data.db` stays in `server/`.
+  - A new file goes into the folder of the page it belongs to; code used by several pages goes to `shared/` (or `lib/` on the server).
+- `pages/`: all HTML pages. `index.html` is at the top, the others are in `site/`, `shop/` and `admin/` (so `../../css/`, `../../js/` and `../../images/`; `index.html` uses `../css/` ...). Links between pages are written from the site root (`/pages/shop/cart.html`), so the depth never matters. The whole `/pages/admin` folder needs the admin login (`server/routes/admin.js`).
+  - Public: `index.html`, `site/gallery.html`, `shop/products.html`, `site/services.html`, `site/workshops.html`, `site/contact.html`.
+  - Detail pages: `shop/cart.html` (the cart and the order form), `shop/pay-test.html` (TEST payment page after an order), `site/service-decor-consulting.html`, `site/workshop-signup.html`.
   - Admin (password protected): `admin-orders.html`, `admin-workshops.html` (workshop board), `admin-products.html` (add/edit products, stock and photos), `admin-emails.html` (order e-mails), `admin-workshop-emails.html` (workshop e-mails), `admin-inquiry-emails.html` (messages from the contact form), `admin-analytics.html` (Analiza podataka: tabs Učesnici radionica, Prodaja (products and workshops, with charts), Kupci).
-- `css/tokens.css`: design tokens (colors, fonts, sizes, spacing) and the Google Fonts import. Change look here first.
-- `css/base.css`: shared styles (buttons, cards, grid, big page titles).
-- `css/layout.css`: site title (shining) and menu bar.
-- `css/admin-analytics.css`: tables and charts of the analysis page.
-- `css/home.css`, `css/gallery.css`, `css/order.css`, `css/admin.css`: page-specific styles.
-- `js/layout.js`: renders the shared title, menu and search on every page (`MENU_ITEMS` lists the pages).
-- `js/message.js`: `showMessage(text, kind)`, the big pop-up message at the top of the screen (green/red/yellow) used by every form and admin page; styles `.message` in `css/base.css`.
-- `js/glitter.js`: falling glitter that trails the mouse cursor on the pages visitors see (not on the admin pages).
-- `js/gallery.js`: carousels (`CAROUSELS`: title, folder, count) plus the enlarged-photo lightbox.
-- `js/products.js`: loads the product list from `GET /api/products` and does the search filtering (`?q=term`).
-- `js/order-rules.js`: `loadOrderRules()` (minimum preparation time from `/api/order-rules`).
-- `js/order-details.js`: adds buyer details, pickup/delivery and date (min. 48 h ahead) to an order form and sends the order (`sendOrder`).
-- `js/address-lookup.js`: "Pronađi adresu" button for the delivery address, searching Nominatim (free, OpenStreetMap, no key; one search per click because Nominatim forbids suggest-as-you-type; buyers may still type any address). The owner e-mail contains a Google Maps link built from the address text (`mapsLink` in `server/email.js`).
-- `js/cart.js`: cart helpers (add, change amount); the cart is kept in the browser's localStorage (`CART_KEY` and the menu counter are in `js/layout.js`).
-- `js/cart-page.js`: the cart page: shows the cart with current prices, changes amounts, sends the order.
-- `js/pay-test.js`: the test payment page: countdown, sends the test card to `/api/payments/<ref>/pay`, shows the result (`css/pay-test.css`).
-- `js/photo-viewer.js`: click a product photo (`<img data-zoom>`) to see it enlarged.
-- `js/contact.js`: sends the contact form (`POST /api/contact`).
-- `js/validation.js`: name, e-mail and phone checks shared by the order and contact forms (the server rules are in `server/validation.js`).
-- `js/workshops.js`: fills the workshop cards on `workshops.html` (title, fee, places, date) from the server.
-- `js/workshop-signup.js`: the workshop page: shows the workshop and puts a place in the cart ("Dodaj u korpu"); the workshop id is the button row's `data-workshop`.
-- `js/admin-analytics.js` (the three tabs, loaded when opened) and `js/admin-charts.js` (bar, column and pie charts in plain HTML/CSS, no library). `js/xlsx-export.js` writes an Excel file (`downloadXlsx`, no library); the button "Izvezi u Excel" exports the open tab: its tables as filtered and sorted on screen, plus the numbers behind the charts.
-- `js/admin-hints.js`: on the orders, workshops and products admin pages, a button hovered with the mouse for 3 s shows a help text about what it will do (`HINTS`; styled `.admin-hint` in `css/admin.css`). A new admin button needs a line there.
-- `js/admin-common.js` (also `escapeHtml`, `formatUtcTime`), `js/admin-orders.js`, `js/admin-workshops.js`, `js/admin-products.js`, `js/admin-emails.js`: the admin pages (`admin-emails.js` serves the three e-mail pages, chosen by `<body data-email-scope>`).
+- `css/base/tokens.css`: design tokens (colors, fonts, sizes, spacing) and the Google Fonts import. Change look here first.
+- `css/base/base.css`: shared styles (buttons, cards, grid, big page titles).
+- `css/base/layout.css`: site title (shining) and menu bar.
+- `css/admin/admin-analytics.css`: tables and charts of the analysis page.
+- `css/site/home.css`, `css/site/gallery.css`, `css/shop/order.css`, `css/admin/admin.css`: page-specific styles.
+- `js/shared/layout.js`: renders the shared title, menu and search on every page (`MENU_ITEMS` lists the pages).
+- `js/shared/message.js`: `showMessage(text, kind)`, the big pop-up message at the top of the screen (green/red/yellow) used by every form and admin page; styles `.message` in `css/base/base.css`.
+- `js/shared/glitter.js`: falling glitter that trails the mouse cursor on the pages visitors see (not on the admin pages).
+- `js/site/gallery.js`: carousels (`CAROUSELS`: title, folder, count) plus the enlarged-photo lightbox.
+- `js/shop/products.js`: loads the product list from `GET /api/products` and does the search filtering (`?q=term`).
+- `js/shop/order-rules.js`: `loadOrderRules()` (minimum preparation time from `/api/order-rules`).
+- `js/shop/order-details.js`: adds buyer details, pickup/delivery and date (min. 48 h ahead) to an order form and sends the order (`sendOrder`).
+- `js/shop/address-lookup.js`: "Pronađi adresu" button for the delivery address, searching Nominatim (free, OpenStreetMap, no key; one search per click because Nominatim forbids suggest-as-you-type; buyers may still type any address). The owner e-mail contains a Google Maps link built from the address text (`mapsLink` in `server/lib/email.js`).
+- `js/shop/cart.js`: cart helpers (add, change amount); the cart is kept in the browser's localStorage (`CART_KEY` and the menu counter are in `js/shared/layout.js`).
+- `js/shop/cart-page.js`: the cart page: shows the cart with current prices, changes amounts, sends the order.
+- `js/shop/pay-test.js`: the test payment page: countdown, sends the test card to `/api/payments/<ref>/pay`, shows the result (`css/shop/pay-test.css`).
+- `js/shared/photo-viewer.js`: click a product photo (`<img data-zoom>`) to see it enlarged.
+- `js/site/contact.js`: sends the contact form (`POST /api/contact`).
+- `js/shared/validation.js`: name, e-mail and phone checks shared by the order and contact forms (the server rules are in `server/lib/validation.js`).
+- `js/site/workshops.js`: fills the workshop cards on `site/workshops.html` (title, fee, places, date) from the server.
+- `js/site/workshop-signup.js`: the workshop page: shows the workshop and puts a place in the cart ("Dodaj u korpu"); the workshop id is the button row's `data-workshop`.
+- `js/admin/admin-analytics.js` (the three tabs, loaded when opened) and `js/admin/admin-charts.js` (bar, column and pie charts in plain HTML/CSS, no library). `js/admin/xlsx-export.js` writes an Excel file (`downloadXlsx`, no library); the button "Izvezi u Excel" exports the open tab: its tables as filtered and sorted on screen, plus the numbers behind the charts.
+- `js/admin/admin-hints.js`: on the orders, workshops and products admin pages, a button hovered with the mouse for 3 s shows a help text about what it will do (`HINTS`; styled `.admin-hint` in `css/admin/admin.css`). A new admin button needs a line there.
+- `js/admin/admin-common.js` (also `escapeHtml`, `formatUtcTime`), `js/admin/admin-orders.js`, `js/admin/admin-workshops.js`, `js/admin/admin-products.js`, `js/admin/admin-emails.js`: the admin pages (`admin-emails.js` serves the three e-mail pages, chosen by `<body data-email-scope>`).
 - `images/gallery/<folder>/1.jpg ... N.jpg`: gallery photos. `images/arrangement.png`: home page picture (cutout, no background; `bouquet.png` is the old one, unused). `images/products/`: product photos (uploaded from the admin page; do not edit by hand).
 - `specs/*.spec.md`: one design handoff spec per page, plus `shared-layout.spec.md` and `admin.spec.md`.
 
@@ -47,7 +50,7 @@ Run `npm start` and open http://localhost:3000 to view it (it forwards to `pages
 - `products.js`: `GET /api/products` (visible products from the database) and the helpers for editing them. `server.js`: Express app. Public API: `GET /api/products`, `GET /api/order-rules`, `POST /api/orders` (the cart: `items` = product ids and amounts; validates everything again on the server). Serves ONLY `pages/`, `css/`, `js/`, `images/` as the website; never serve the project folder (it holds the database and code). `/` forwards to `/pages/index.html`.
 - `admin.js`: admin login (HTTP Basic, user `admin`, password `ADMIN_PASSWORD`) and `/api/admin/*`: orders list, order status changes, product editing (stock, photos), e-mail log.
 - `email.js`: e-mails through Resend, plus the e-mail log (also used by the workshop e-mails). The wording of the buyer e-mails is in `statusMessage`.
-- `restock.js`: "Obavesti me kada bude dostupno": `notifyRestocked()` e-mails the people in `product_interest` when a product is back in stock and the people in `workshop_interest` when a full or finished workshop is `active` again (called after an admin product save, a reopened workshop, a removed workshop place, a cancelled order and an expired order). `POST /api/products/:id/notify` (`products.js`) and `POST /api/workshops/:id/notify` (`workshops.js`) store a request (only for something sold out / full / finished); `notify-limit.js`: 10 per visitor per 10 min. Kinds `product_available` and `workshop_available` in the e-mail log. Front end: `js/notify-popup.js` (`notifyBoxHtml`) + `css/notify.css`, used by `products.html`, `workshops.html` and `workshop-signup.html`.
+- `restock.js`: "Obavesti me kada bude dostupno": `notifyRestocked()` e-mails the people in `product_interest` when a product is back in stock and the people in `workshop_interest` when a full or finished workshop is `active` again (called after an admin product save, a reopened workshop, a removed workshop place, a cancelled order and an expired order). `POST /api/products/:id/notify` (`products.js`) and `POST /api/workshops/:id/notify` (`workshops.js`) store a request (only for something sold out / full / finished); `notify-limit.js`: 10 per visitor per 10 min. Kinds `product_available` and `workshop_available` in the e-mail log. Front end: `js/shop/notify-popup.js` (`notifyBoxHtml`) + `css/shop/notify.css`, used by `shop/products.html`, `site/workshops.html` and `site/workshop-signup.html`.
 - `payment.js`: online payment with a FAKE test gateway (`createPayment`, `chargeCard`; replace these two for a real provider): `GET /api/payments/:ref`, `POST /api/payments/:ref/pay`, and the check that cancels orders not paid in time (`expireUnpaidOrders`, run every `PAYMENT_CHECK_SECONDS`).
 - `analytics.js`: read-only numbers for the analysis page (`GET /api/admin/analytics/workshops|sales|buyers`); what counts as a sale, a cancelled and an unpaid order is written at its top. Mounted inside the admin router, so it needs the login.
 - `workshops.js`: `WORKSHOPS` (id, title, fee, number of places, picture), `GET /api/workshops(/:id)` and the place helpers used by orders and payment (`reservePlace`, `confirmPlaces`, `releasePlaces`). `workshop-email.js`: the owner and participant e-mails for signups (wording inside).
@@ -63,30 +66,30 @@ Run `npm start` and open http://localhost:3000 to view it (it forwards to `pages
 - Statuses: `pending` (Poručeno) <-> `ready` (Spremno) -> `completed` (Dostavljeno); `pending`/`ready` -> `cancelled` (Otkazano, gives the stock back). Completed and cancelled are final. Each status change e-mails the buyer, except moving `ready` back to `pending` (a correction). The admin orders page is a kanban board (drag cards between lanes).
 - A product is orderable only if `visible = 1` and `quantity >= 1`; an order may take at most `MAX_ITEM_QUANTITY` pieces of a product; with quantity 0 the products page says "Rasprodato". Photos are uploaded on the admin page (shrunk to a JPEG in the browser) and saved in `images/products/`.
 - Buyer e-mails need a verified domain in Resend. Until `BUYER_EMAIL_FROM` is set in `.env`, they are only recorded in the e-mail log with the result "mock" (not sent). Setting it makes the same code send real e-mails.
-- Removing ONE workshop place (workshop board or "Ukloni mesto" on the order card, both through `cancelWorkshopPlace` in `server/admin.js`): the signup and its `order_items` line (`cancelled = 1`) are cancelled, only that place's price is refunded and added to `orders.refunded_amount` (never more than the order total), the person gets the workshop e-mail; if no line is left the order is cancelled. Cancelling a whole order refunds `total - refunded_amount` only, and e-mails the buyer only when something is left to refund.
-- The workshop date (of the signup's round, or "biće naknadno objavljen") is shown in the cart, the owner and buyer order e-mails and the participant e-mail (`workshopDateText` in `server/email.js`).
-- Never put text typed by buyers into HTML unescaped (`escapeHtml` in `server/email.js` and `js/admin-common.js`).
+- Removing ONE workshop place (workshop board or "Ukloni mesto" on the order card, both through `cancelWorkshopPlace` in `server/routes/admin.js`): the signup and its `order_items` line (`cancelled = 1`) are cancelled, only that place's price is refunded and added to `orders.refunded_amount` (never more than the order total), the person gets the workshop e-mail; if no line is left the order is cancelled. Cancelling a whole order refunds `total - refunded_amount` only, and e-mails the buyer only when something is left to refund.
+- The workshop date (of the signup's round, or "biće naknadno objavljen") is shown in the cart, the owner and buyer order e-mails and the participant e-mail (`workshopDateText` in `server/lib/email.js`).
+- Never put text typed by buyers into HTML unescaped (`escapeHtml` in `server/lib/email.js` and `js/admin/admin-common.js`).
 
 ## Conventions
 - `README.md` is the public description of the project for GitHub (structure, logic, protections, technologies): update it when one of those changes.
-- Use tokens from `css/tokens.css` instead of hard-coded values.
+- Use tokens from `css/base/tokens.css` instead of hard-coded values.
 - Keep one responsibility per file; keep specs in `specs/` updated when a page changes.
 - Respect `prefers-reduced-motion` for animations.
 - The product list (name, price, description, photo, stock) is only in the database, edited on the admin page "Proizvodi"; the products page, the order page and the order check all read it. Orders keep a copy of each product's name and price in `order_items`; cancelling gives the amounts back.
-- Workshops: title, fee and number of places are only in `WORKSHOPS` in `server/workshops.js`; `workshops.html` (via `js/workshops.js`), the workshop page and the cart load them from `GET /api/workshops(/:id)` (the location is written in the HTML). A place is bought through the cart (mixed with products): the order holds it (`reserved`) while being paid, payment makes it `accepted` and sends the workshop e-mails, expiry or cancelling frees it. An order with only workshop places has delivery `radionica`, no date, and is `completed` as soon as it is paid (it can still be cancelled in the admin to refund). One name can hold one place per workshop round. A workshop id is stored in signups and the e-mail log: never change an id that already has signups. The admin board "Radionice" lanes: Aktivna (free places), Popunjena (all places taken; automatic), Završena (you mark it; "Vrati u aktivne" reopens it). A new workshop needs a new entry, a workshop page with a `data-workshop` button row, and a card on `workshops.html` with `data-workshop`, `data-workshop-title` and `data-workshop-places`.
+- Workshops: title, fee and number of places are only in `WORKSHOPS` in `server/routes/workshops.js`; `site/workshops.html` (via `js/site/workshops.js`), the workshop page and the cart load them from `GET /api/workshops(/:id)` (the location is written in the HTML). A place is bought through the cart (mixed with products): the order holds it (`reserved`) while being paid, payment makes it `accepted` and sends the workshop e-mails, expiry or cancelling frees it. An order with only workshop places has delivery `radionica`, no date, and is `completed` as soon as it is paid (it can still be cancelled in the admin to refund). One name can hold one place per workshop round. A workshop id is stored in signups and the e-mail log: never change an id that already has signups. The admin board "Radionice" lanes: Aktivna (free places), Popunjena (all places taken; automatic), Završena (you mark it; "Vrati u aktivne" reopens it). A new workshop needs a new entry, a workshop page with a `data-workshop` button row, and a card on `site/workshops.html` with `data-workshop`, `data-workshop-title` and `data-workshop-places`.
 
 ## Going live (checklist)
 - HTTPS is needed (a host with automatic HTTPS, or Caddy / nginx + certbot in front of the app, or Cloudflare "Full (strict)") and a domain name. The admin login and card data must never travel over plain HTTP.
 - In `server/server.js` then add `app.set("trust proxy", 1)` (otherwise every visitor has the proxy's IP address and the admin login lockout and the contact limit hit everyone), redirect http to https, and send an HSTS header.
 - Keep `server/data.db` and `images/products/` on a persistent disk that survives redeploys, and back them up together (photos are not in git: `images/products/` is in `.gitignore`; gallery and design images are committed).
-- Replace the fake gateway in `server/payment.js` with a real provider (needs a registered business); with a real provider the card is typed on the provider's page, never on this server. Also needed: company details, terms and conditions and a return policy on the site.
+- Replace the fake gateway in `server/routes/payment.js` with a real provider (needs a registered business); with a real provider the card is typed on the provider's page, never on this server. Also needed: company details, terms and conditions and a return policy on the site.
 - Set `BUYER_EMAIL_FROM` (verified Resend domain), `RESEND_API_KEY`, `ORDER_NOTIFY_EMAIL` and a strong `ADMIN_PASSWORD` in the host's settings (never in git).
 
 ## Open items
-- Online payment is only a TEST gateway (`server/payment.js`); a real provider and a registered business are needed before going live. Its endpoints have no signature check, because the fake gateway lives in the same server.
+- Online payment is only a TEST gateway (`server/routes/payment.js`); a real provider and a registered business are needed before going live. Its endpoints have no signature check, because the fake gateway lives in the same server.
 - Buyer e-mails are not really sent until a domain is verified in Resend (`BUYER_EMAIL_FROM`).
 - The admin login needs HTTPS when the site goes online.
-- E-mails have the logo (`images/logo.png`, inline attachment) but no illustrations yet; the shared look is `emailLayout` in `server/email.js`.
+- E-mails have the logo (`images/logo.png`, inline attachment) but no illustrations yet; the shared look is `emailLayout` in `server/lib/email.js`.
 - Gallery photo alt text is generic ("Weddings, photo 3").
 
 ## Working rules

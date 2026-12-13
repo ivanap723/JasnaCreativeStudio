@@ -1,0 +1,269 @@
+/* Admin pages (orders, products, e-mails). */
+/* Tabs on the left, page content on the right. On phones the tabs go above the content, side by side. */
+.admin-layout { display: flex; flex-direction: column; gap: var(--space-md); }
+.admin-content { min-width: 0; flex: 1; }
+#admin-nav {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  font-family: var(--font-menu);
+  border-bottom: 1px solid var(--color-border);
+}
+.admin-tab {
+  flex: 0 0 auto;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.admin-tab:hover, .admin-tab:focus-visible { background: var(--color-surface); }
+.admin-tab[aria-current="page"] { background: var(--color-surface); border-bottom-color: var(--color-accent); font-weight: 600; }
+@media (min-width: 800px) {
+  .admin-layout { flex-direction: row; align-items: flex-start; gap: var(--space-lg); }
+  #admin-nav {
+    flex: 0 0 14rem;
+    flex-direction: column;
+    position: sticky;
+    top: var(--space-md);
+    overflow-x: visible;
+    border-bottom: 0;
+    border-right: 1px solid var(--color-border);
+  }
+  .admin-tab { border-bottom: 0; border-right: 3px solid transparent; white-space: normal; }
+  .admin-tab[aria-current="page"] { border-right-color: var(--color-accent); }
+}
+
+
+.admin-filter { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); white-space: nowrap; }   /* label text stays on one line; the box only drops below it on very narrow screens */
+.admin-filter select,
+.product-item input:not([type="checkbox"]):not([type="file"]),
+.product-item textarea {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+/* Clean sans-serif for the data lists, easier to scan than the decorative serif. */
+.admin-filter, .admin-list, .board, .product-list {
+  font-family: var(--font-menu);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.lane-title { font-family: var(--font-menu); font-size: 1.2rem; }
+
+/* Orders: kanban board across the whole page (one lane per status). */
+.container-wide { max-width: none; }                  /* the board uses the full width of the page */
+.board-hint { margin: 0 0 var(--space-md); }
+.order-filters { margin-bottom: var(--space-md); }
+.board { display: grid; gap: var(--space-md); grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 700px) { .board { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .board { grid-template-columns: repeat(4, 1fr); } }
+
+.lane {
+  min-width: 0;                                       /* lets long e-mails wrap instead of widening the lane */
+  padding: var(--space-sm);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+}
+.lane-title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 var(--space-sm); font-size: 1.2rem; }
+.lane-count { font-size: 0.9rem; color: var(--color-text-muted); }
+/* Each lane has its own gentle tint: Poručeno amber, Spremno green, Dostavljeno blue, Otkazano rose. */
+.lane-pending { background: rgba(240, 213, 138, 0.15); }
+.lane-pending .lane-title { color: #f0d58a; }
+.lane-ready { background: rgba(159, 217, 168, 0.15); }
+.lane-ready .lane-title { color: #9fd9a8; }
+.lane-completed { background: rgba(150, 190, 230, 0.15); }
+.lane-completed .lane-title { color: #a9c9ea; }
+.lane-cancelled { background: rgba(229, 154, 154, 0.15); }
+.lane-cancelled .lane-title { color: #e59a9a; }
+/* Workshop board (3 lanes). Aktivna green, Popunjena amber, Završena blue. */
+@media (min-width: 900px) { .board.board-three { grid-template-columns: repeat(3, 1fr); } }
+.lane-active { background: rgba(159, 217, 168, 0.15); }
+.lane-active .lane-title { color: #9fd9a8; }
+.lane-full { background: rgba(240, 213, 138, 0.15); }
+.lane-full .lane-title { color: #f0d58a; }
+.lane-finished { background: rgba(150, 190, 230, 0.15); }
+.lane-finished .lane-title { color: #a9c9ea; }
+.lane-drop { border-color: var(--color-accent); }    /* the lane the card can be dropped on */
+.lane-cards { display: grid; gap: var(--space-sm); }
+@media (min-width: 1100px) { .lane-cards { max-height: 75vh; overflow-y: auto; } }   /* each lane scrolls on its own */
+
+.order-card { display: flex; flex-direction: column; gap: var(--space-sm); overflow-wrap: anywhere; }
+.order-card[draggable="true"] { cursor: grab; }
+.order-card .card-title { margin: 0; font-family: var(--font-menu); font-size: 1.1rem; }
+.order-card .button-row { gap: var(--space-sm); margin-top: var(--space-sm); }
+.order-card .button { padding: var(--space-sm) var(--space-md); font-size: 0.95rem; }
+/* Order and workshop cards: the buttons are small and stay side by side (their text wraps inside if the lane is narrow). */
+.order-card .button-row { flex-wrap: nowrap; }
+.order-card .button-row > .button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.order-info { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-xs) var(--space-md); margin: 0; font-size: 0.95rem; }
+.order-info dt { color: var(--color-text-muted); }
+
+/* The card is a see-through tint of its status color (glass look), so it changes color when it moves to another lane. */
+.order-card {
+  color: var(--color-text);
+  -webkit-backdrop-filter: blur(6px);               /* Safari */
+  backdrop-filter: blur(6px);
+}
+.order-card-pending { background: rgba(240, 213, 138, 0.18); border-color: rgba(240, 213, 138, 0.55); }     /* Poručeno: amber */
+.order-card-ready { background: rgba(159, 217, 168, 0.18); border-color: rgba(159, 217, 168, 0.55); }       /* Spremno: green */
+.order-card-completed { background: rgba(150, 190, 230, 0.18); border-color: rgba(150, 190, 230, 0.55); }   /* Dostavljeno: blue */
+.workshop-card-active { background: rgba(159, 217, 168, 0.18); border-color: rgba(159, 217, 168, 0.55); }     /* Aktivna: green */
+.workshop-card-full { background: rgba(240, 213, 138, 0.18); border-color: rgba(240, 213, 138, 0.55); }        /* Popunjena: amber */
+.workshop-card-finished { background: rgba(150, 190, 230, 0.18); border-color: rgba(150, 190, 230, 0.55); }    /* Završena: blue */
+.order-card-cancelled { background: rgba(229, 154, 154, 0.18); border-color: rgba(229, 154, 154, 0.55); }   /* Otkazano: red */
+.order-info dd { margin: 0; }
+.order-info .button { margin: var(--space-xs) 0 var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); font-size: 0.85rem; }   /* "Ukloni mesto" */
+/* Workshop board: the people who applied (unfolded by "Pogledaj prijavljene osobe"). */
+.signup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); font-size: 0.95rem; }
+.signup-list li { padding-top: var(--space-sm); border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm); }
+.signup-info { min-width: 0; overflow-wrap: anywhere; }   /* long e-mails wrap instead of pushing the button out */
+/* Red button, same size as the other card buttons (overrides the pink .button colors). */
+.order-card .signup-remove {
+  flex: none;
+  min-height: 36px;                  /* same size as the other buttons on the cards */
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  line-height: 1.2;
+  background: linear-gradient(180deg, #f0b0b0 0%, #d96a6a 100%);
+  box-shadow: none;
+}
+.order-card .signup-remove:hover, .order-card .signup-remove:active { box-shadow: none; }
+/* Payment tag on the order cards (uses the small .order-status tag). */
+.pay-paid { color: #9fd9a8; }
+.pay-unpaid, .pay-cod { color: #f0d58a; }
+.pay-failed, .pay-expired { color: #e59a9a; }
+.pay-refunded { color: #a9c9ea; }
+.pay-none { color: var(--color-text-muted); }
+
+/* Email log */
+.admin-list { display: grid; gap: var(--space-md); grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+.order-status {                                     /* small tag; the e-mail log uses it for the result */
+  font-family: var(--font-menu);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  padding: 2px var(--space-sm);
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+}
+.admin-filters { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-lg); }
+.admin-filter input {
+  width: 8rem;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.admin-filter .wide-filter { width: 18rem; max-width: 100%; }   /* longer box for an e-mail address */
+.email-list { grid-template-columns: 1fr; }   /* one email per row */
+.email-card summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  cursor: pointer;
+}
+.email-time { color: var(--color-text-muted); }
+.email-kind { font-weight: 600; }
+.email-to { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.email-result-sent { color: #9fd9a8; }
+.email-result-mock { color: #f0d58a; }
+.email-result-failed { color: #e59a9a; }
+.email-subject, .email-error { margin: var(--space-md) 0 0; }
+.email-error { color: #e59a9a; }
+.email-body {
+  margin: var(--space-md) 0 0;
+  padding: var(--space-md);
+  white-space: pre-wrap;            /* keeps the line breaks of the email */
+  overflow-wrap: anywhere;
+  font: inherit;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius);
+}
+
+/* Products: a list, every product folds open to show its photo and fields. */
+.product-list { list-style: none; margin: 0 0 var(--space-lg); padding: 0; display: grid; gap: var(--space-sm); }
+.product-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.product-item summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+}
+.product-item[open] summary { border-bottom: 1px solid var(--color-border); }
+.product-thumb, .product-thumb-empty { width: 3.5rem; height: 3.5rem; border-radius: var(--radius); background: rgba(243, 239, 230, 0.08); }
+.product-thumb { object-fit: contain; }
+.product-summary-name { flex: 1 1 10rem; font-size: 1.2rem; font-weight: 600; }
+.product-tag { padding: 0 var(--space-sm); border: 1px solid var(--color-border); border-radius: 999px; font-size: 0.9rem; }
+.product-body { display: grid; gap: var(--space-md); padding: var(--space-md); }
+@media (min-width: 700px) { .product-body { grid-template-columns: 200px 1fr; } }
+.product-photo-box { display: grid; gap: var(--space-sm); align-content: start; }
+.product-photo-box img, .product-photo-empty {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: rgba(243, 239, 230, 0.08);
+}
+.product-photo-empty { display: grid; place-items: center; }
+.product-fields { display: grid; gap: var(--space-sm); }
+.product-fields label { display: grid; gap: var(--space-xs); }
+.product-fields .product-numbers { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.product-fields .product-numbers label { width: 8rem; }
+.product-fields textarea { min-height: 4rem; resize: vertical; }
+.product-fields label.product-visible { display: inline-flex; align-items: center; gap: var(--space-sm); cursor: pointer; }
+.product-visible input { width: 1.4rem; height: 1.4rem; accent-color: var(--color-accent); }
+.product-body .button-row { justify-content: flex-start; }
+
+/* Space between "Dodaj proizvod" and the first product. */
+.add-product-row { margin-bottom: var(--space-lg); }
+
+/* Sold out product (quantity 0): greyed out line with a tag. */
+.product-item.product-sold-out { background: var(--color-sold-out-row); }
+.product-item.product-sold-out > summary { opacity: 0.55; }
+.product-tag-sold-out { background: var(--color-tag); border-color: var(--color-text); font-weight: 600; }
+
+/* Help text that appears when the mouse rests on an admin button (js/admin/admin-hints.js). */
+.admin-hint {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(22rem, calc(100vw - 2 * var(--space-md)));
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  line-height: 1.35;
+  pointer-events: none;   /* never blocks the button below it */
+}
+.admin-hint[hidden] { display: none; }
+
+/* Workshop date field on the workshop cards. */
+.workshop-card input[type="date"] { max-width: 100%; }
+
+/* The order opened from a link on the analysis page. */
+.order-card-linked { outline: 2px solid var(--color-accent); outline-offset: 2px; }

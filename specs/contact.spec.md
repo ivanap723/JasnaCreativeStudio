@@ -1,4 +1,4 @@
-## Handoff Spec: Contact (`pages/contact.html`)
+## Handoff Spec: Contact (`pages/site/contact.html`)
 
 ### Overview
 Contact form (name, e-mail, message) plus the studio's address, e-mail and Instagram at the bottom center. Submit sends the message to the server (`POST /api/contact`), which e-mails it to the shop owner (`ORDER_NOTIFY_EMAIL`, green logo layout, Reply goes to the visitor). The e-mail is also written to the e-mail log and shown on the admin page "E-mailovi upita".
@@ -23,7 +23,7 @@ Contact form (name, e-mail, message) plus the studio's address, e-mail and Insta
 ### States and Interactions
 | Element | State | Behavior |
 |---------|-------|----------|
-| Form | Invalid submit | Browser message: "Upišite ime i prezime." or "Upišite ispravan email." (checks in `js/validation.js`); the server checks name, e-mail and a non-empty message (max 2000 characters) again |
+| Form | Invalid submit | Browser message: "Upišite ime i prezime." or "Upišite ispravan email." (checks in `js/shared/validation.js`); the server checks name, e-mail and a non-empty message (max 2000 characters) again |
 | Form | Valid submit | Button disabled while sending; then the form resets and the green pop-up "Hvala! Javićemo vam se uskoro." shows |
 | Form | Sending | Button disabled, "Šaljem poruku…" shown |
 | Form | Error | Red pop-up (e-mail could not be sent, server unreachable, or more than 5 messages in 10 minutes from one visitor); the typed text stays in the form |
