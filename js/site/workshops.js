@@ -8,9 +8,9 @@ document.querySelectorAll("[data-workshop]").forEach(async (card) => {
     card.querySelector("[data-workshop-title]").textContent = title;
     card.querySelector("[data-workshop-places]").textContent = places;
     card.querySelector("[data-workshop-price]").textContent = price;
-    card.querySelector("[data-workshop-date]").textContent = date ? date.split("-").reverse().join(".") + "." : "biće naknadno objavljen";
-    // Full or finished: "Obavesti me kada bude dostupno" under the button (js/shop/notify-popup.js).
-    if (status !== "active") card.insertAdjacentHTML("beforeend", notifyBoxHtml(`/api/workshops/${encodeURIComponent(card.dataset.workshop)}/notify`, "Poslaćemo vam obaveštenje čim radionica bude dostupna."));
+    // Full or finished: no date on the card, just "/".
+    const dateText = card.querySelector("[data-workshop-date]");
+    dateText.textContent = status !== "active" ? "/" : date ? date.split("-").reverse().join(".") + "." : "biće naknadno objavljen";
   } catch {
     card.hidden = true;   // server not reachable: no half-empty card
   }

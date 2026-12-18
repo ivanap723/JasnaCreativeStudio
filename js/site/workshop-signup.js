@@ -23,9 +23,9 @@ async function refreshWorkshop() {
   const response = await fetch(`/api/workshops/${workshopId}`);
   if (!response.ok) throw new Error();
   const { title, price, places, taken, status, date } = await response.json();
-  document.getElementById("workshop-title").textContent = title;
+  document.title = title;
   document.getElementById("workshop-price").textContent = price;
-  document.getElementById("workshop-date").textContent = date ? date.split("-").reverse().join(".") + "." : "biće naknadno objavljen";
+  document.getElementById("workshop-date").textContent = status !== "active" ? "/" : date ? date.split("-").reverse().join(".") + "." : "biće naknadno objavljen";   // not available: "/"
   if (status === "finished") {
     seats.textContent = "Radionica trenutno nije dostupna.";
   } else {
@@ -94,6 +94,7 @@ addPersonButton.addEventListener("click", () => {
   peopleBox.lastElementChild.elements.name.focus();
 });
 
+// "Ukloni osobu" under a person removes that person.
 peopleBox.addEventListener("click", (e) => {
   const remove = e.target.closest("[data-remove-person]");
   if (!remove) return;
@@ -103,6 +104,10 @@ peopleBox.addEventListener("click", (e) => {
 
 signupForm.addEventListener("submit", (e) => {
   e.preventDefault();
+  if (showsViewCart) {   // already added and nothing changed: the button only leads to the cart
+    location.href = "/pages/shop/cart.html";
+    return;
+  }
   const people = [...peopleBox.querySelectorAll(".person")].map((block) => ({
     name: block.elements.name.value.trim(), email: block.elements.email.value.trim(), phone: block.elements.phone.value.trim(),
   }));
@@ -126,5 +131,21 @@ signupForm.addEventListener("submit", (e) => {
     return;
   }
   showMessage("Dodato u korpu.", "ok");
-  addButton.textContent = "Sačuvaj izmene";
+  showViewCartButton();
 });
+
+// Right after "Dodaj u korpu" the button becomes "Pogledaj korpu" (it opens the cart). Changing anything in the form
+// (a field, another person, removing a person) makes it "Sačuvaj izmene" again, so the change is not lost.
+let showsViewCart = false;
+function showViewCartButton() {
+  showsViewCart = true;
+  addButton.textContent = "Pogledaj korpu";
+}
+function formChanged() {
+  if (!showsViewCart) return;
+  showsViewCart = false;
+  addButton.textContent = "Sačuvaj izmene";
+}
+signupForm.addEventListener("input", formChanged);
+addPersonButton.addEventListener("click", formChanged);
+peopleBox.addEventListener("click", (e) => { if (e.target.closest("[data-remove-person]")) formChanged(); });

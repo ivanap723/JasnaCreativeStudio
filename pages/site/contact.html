@@ -8,8 +8,9 @@
   <link rel="stylesheet" href="../../css/base/base.css">
   <link rel="stylesheet" href="../../css/base/layout.css">
   <style>
-    /* Form and Instagram preview side by side, on the left; they stack on narrow screens. */
-    .contact-layout { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: var(--space-lg); }
+    /* Form and Instagram preview side by side, centred; they stack on narrow screens. */
+    .contact-layout { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-lg); }
+    main > .text-highlight { text-align: center; }
     .contact-form { display: grid; gap: var(--space-md); flex: 1 1 300px; max-width: 500px; }
     .contact-form label { display: grid; gap: var(--space-xs); }
     .contact-form input, .contact-form textarea {
@@ -36,9 +37,6 @@
 </head>
 <body>
   <div id="site-header"></div>
-  <header class="page-header">
-    <h2 class="page-title page-title-display">Kontakt</h2>
-  </header>
   <main class="container">
     <p class="text-highlight">Ako imaš bilo kakve upite, slobodno nas kontaktiraj putem e-mail adrese ili naše Instagram stranice!</p>
     <div class="contact-layout">
@@ -59,6 +57,7 @@
     <p>Instagram: <a href="https://www.instagram.com/flower_studio_jasna/" target="_blank" rel="noopener">@flower_studio_jasna</a></p>
   </footer>
   <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/site-search.js"></script>
   <script src="../../js/shared/glitter.js"></script>
   <script src="../../js/shared/message.js"></script>
   <script src="../../js/shared/validation.js"></script>

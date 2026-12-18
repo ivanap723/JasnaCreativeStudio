@@ -6,7 +6,10 @@
   gap: var(--space-lg);
   align-items: start;
 }
-.workshop-info { min-width: 0; }
+.workshop-info { min-width: 0; text-align: center; }   /* the text is centred (the photos stay where they are) */
+.workshop-info .button-row { justify-content: center; }
+.workshop-info .signup-form { margin-left: auto; margin-right: auto; }   /* the participant form: centred, labels centred above their fields */
+.workshop-info .order-fields { margin-left: auto; margin-right: auto; }
 
 /* Sections of the information (decor consulting page): a cursive heading and text. */
 .info-section { margin-top: var(--space-lg); }
@@ -28,7 +31,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-md);
-  height: clamp(30rem, 75vh, 48rem);
+  height: max(30rem, calc(100vh - 2 * var(--space-lg)));   /* as tall as the window, so the photos reach the bottom of the screen */
+  height: max(30rem, calc(100dvh - 2 * var(--space-lg)));
 }
 .photo-column {
   overflow: hidden;

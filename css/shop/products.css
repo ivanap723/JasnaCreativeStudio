@@ -1,5 +1,6 @@
 /* Products page: wider, squarer cards with a big photo, tight text and a highlighted price; filter bar on top. */
-#product-list { list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+/* The card grid itself (320px cards, 4 per row, centred) is .card-grid in base.css, shared with Usluge and Radionice. */
+#product-list { list-style: none; margin: 0 auto; padding: 0; }
 
 #product-list .product-card { min-height: 0; padding: var(--space-sm) var(--space-sm) var(--space-md); text-align: center; }
 #product-list .product-photo { height: auto; aspect-ratio: 1 / 1; margin-bottom: var(--space-xs); }   /* big square photo */
@@ -21,13 +22,16 @@
 
 /* Filter bar: every control is the same size (equal columns, same height). */
 .product-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;          /* centred on the page */
   align-items: end;
   gap: var(--space-md);
   margin-bottom: var(--space-md);
 }
-.product-filters label { display: grid; gap: var(--space-xs); }
+.product-filters label { display: grid; gap: var(--space-xs); width: min(10rem, 100%); }
+.product-filters label.wide { width: min(13rem, 100%); }   /* Pretraga and Sortiranje: room for the placeholder / longest option */
+.product-filters label.inline { width: auto; }
 .product-filters label.inline { display: flex; align-items: center; gap: var(--space-sm); height: 44px; box-sizing: border-box; padding: 0 var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); cursor: pointer; }
 .product-filters input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--color-accent); }
 .product-filters input:not([type="checkbox"]), .product-filters select {

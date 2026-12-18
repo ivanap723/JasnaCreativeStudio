@@ -20,6 +20,7 @@ The goal of the code is to stay **simple and readable**, so the owner can keep e
 ## Features
 **For visitors**
 - Home page, photo gallery (carousels and a full-size viewer), services and workshops pages.
+- Menu search with suggestions while typing (matches the beginning of words, at least 2 letters) and a results page.
 - Products page with search; sold-out products are marked "Rasprodato".
 - Cart kept in the browser, holding products and workshop places, then one order and one payment for everything: buyer details, and for products pickup or delivery (with an address search) and a wanted date at least 48 hours ahead.
 - Card payment page (test mode) with a 5-minute countdown.

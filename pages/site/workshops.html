@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="../../css/base/base.css">
   <link rel="stylesheet" href="../../css/base/layout.css">
   <link rel="stylesheet" href="../../css/site/card-carousel.css">
-  <link rel="stylesheet" href="../../css/shop/notify.css">
   <style>
     /* Workshop cards are big and wide: one per row, on the left, with larger text. */
     .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; justify-items: start; }
@@ -23,11 +22,8 @@
 </head>
 <body>
   <div id="site-header"></div>
-  <header class="page-header">
-    <h2 class="page-title page-title-display">Radionice</h2>
-  </header>
   <main class="container">
-    <div class="grid">
+    <div class="grid card-grid card-grid-3">
       <section class="card product-card" data-workshop="novogodisnja-ikebana">
         <div class="card-carousel" data-folder="new-year" data-photos="4,21,15,11,8" data-alt="Novogodišnja ikebana, slika"></div>
         <h3 class="card-title" data-workshop-title></h3>
@@ -42,9 +38,9 @@
     </div>
   </main>
   <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/site-search.js"></script>
   <script src="../../js/shared/glitter.js"></script>
   <script src="../../js/shared/message.js"></script>
-  <script src="../../js/shop/notify-popup.js"></script>
   <script src="../../js/site/workshops.js"></script>
   <script src="../../js/site/card-carousel.js"></script>
 </body>

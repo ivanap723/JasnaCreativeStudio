@@ -244,3 +244,26 @@ body.photo-viewer-open { overflow: hidden; }
   border-radius: 999px;
   font-weight: 600;
 }
+
+/* Cards 320px wide (same height in a row, from .grid), at most 4 in a row, the whole block centred;
+   fewer per row on narrower screens. Use <ul|div class="grid card-grid"> (Proizvodi, Usluge, Radionice). */
+.card-grid {
+  margin: 0 auto;
+  max-width: calc(4 * 320px + 3 * var(--space-md));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 320px));
+  justify-content: center;
+}
+.card-grid .product-card { text-align: center; padding: var(--space-sm) var(--space-sm) var(--space-md); }
+.card-grid .card-carousel-track img { aspect-ratio: 4 / 3; }   /* a little smaller than the square product photos */
+.card-grid .product-card { min-height: 0; }
+.card-grid .card-carousel { margin-bottom: var(--space-md); }   /* space between the photo and the title */
+.card-grid .card-title { margin: 0 0 var(--space-xs); font-size: 1.5rem; }
+.card-grid .product-card p { margin: 0 0 var(--space-xs); }   /* tight text rows, like the products */
+/* Usluge and Radionice cards: exactly one height whatever the text (tall enough for the workshop card with its
+   title on two lines and four info lines); the button stays at the bottom. */
+.card-grid .product-card:has(.card-carousel) { height: 38rem; }
+/* The text under the title sits in the middle between the title and the button (auto margins share the free space). */
+.card-grid .product-card:has(.card-carousel) > :is(p, .workshop-card-info) { margin-top: auto; margin-bottom: auto; }
+.card-grid .product-card:has(.card-carousel) > .button { margin-top: 0; }
+/* Usluge and Radionice: at most 3 cards in a row (add next to .card-grid). */
+.card-grid-3 { max-width: calc(3 * 320px + 2 * var(--space-md)); }

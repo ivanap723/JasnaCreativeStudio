@@ -13,14 +13,18 @@
   <style>
     /* Space between the "Nazad na radionice" button and the participant form. */
     .signup-form { margin-top: var(--space-lg); }
+    /* More persons: space between the blocks ("Osoba 2" under the previous one). */
+    .person + .person { margin-top: var(--space-xl); }
+    /* "Ukloni osobu" under each added person, a little away from the Telefon field. */
+    .person .button-row:has([data-remove-person][hidden]) { display: none; }   /* nothing to show for the first person */
+    .person .button-row { margin-top: var(--space-md); }
+    /* "Dodaj još jednu osobu" and "Dodaj u korpu" in one line. */
+    .signup-form > .button-row { flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }   /* one line when there is room, wraps on phones */
     [data-remove-person][hidden] { display: none; }   /* .button would otherwise show it */
   </style>
 </head>
 <body>
   <div id="site-header"></div>
-  <header class="page-header">
-    <h2 class="page-title" id="workshop-title"></h2>
-  </header>
   <main class="container">
     <div class="workshop-layout">
       <div class="workshop-info">
@@ -52,6 +56,7 @@
     </div>
   </main>
   <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/site-search.js"></script>
   <script src="../../js/shared/glitter.js"></script>
   <script src="../../js/shared/message.js"></script>
   <script src="../../js/shop/cart.js"></script>

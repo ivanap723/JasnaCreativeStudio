@@ -3,11 +3,11 @@
 // To add photos: copy them into the folder, then raise `count`.
 // To add a carousel: add one line with a new folder.
 const CAROUSELS = [
-  { title: "Venčanja", folder: "weddings", count: 32 },
-  { title: "Buketi", folder: "bouquets", count: 6 },
   { title: "Novogodišnja dekoracija", folder: "new-year", count: 22 },
   { title: "Uskršnja dekoracija", folder: "easter", count: 6 },
   { title: "Dekoracija poslovnog prostora", folder: "offices", count: 13 },
+  { title: "Venčanja", folder: "weddings", count: 32 },
+  { title: "Buketi", folder: "bouquets", count: 6 },
 ];
 
 const SPEED = 30;                // pixels per second (slow)

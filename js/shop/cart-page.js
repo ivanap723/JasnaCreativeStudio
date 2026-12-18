@@ -38,11 +38,11 @@ function storedCart(lines) {
 function lineHtml({ product: p, workshop: w, quantity, people }) {
   if (w) {
     const names = people.map((person) =>
-      `<li>${escapeText(person.name)} · ${escapeText(person.email)} · ${escapeText(person.phone)}</li>`).join("");
+      `<li>${escapeText(person.name)}</li>`).join("");
     return `
       <li class="cart-line" data-workshop="${escapeText(w.id)}">
-        <span class="cart-line-name">${escapeText(w.title)}<small>Radionica · €${w.price} po osobi · broj osoba: ${quantity}</small>
-          <small>Datum: ${w.date ? w.date.split("-").reverse().join(".") + "." : "biće naknadno objavljen"}</small>
+        <span class="cart-line-title">${escapeText(w.title)}</span>
+        <span class="cart-line-name"><small>Radionica · €${w.price} po osobi · broj osoba: ${quantity}</small>
           <small><ul class="cart-people">${names}</ul></small></span>
         <span class="cart-line-sum price-tag">€${Math.round(w.price * quantity * 100) / 100}</span>
         <a class="button" href="/pages/site/workshop-signup.html?izmena">Izmeni</a>
@@ -51,8 +51,8 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
   }
   return `
       <li class="cart-line" data-id="${p.id}">
+        <span class="cart-line-title">${escapeText(p.name)}</span>
         ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom>` : ""}
-        <span class="cart-line-name">${escapeText(p.name)}<small>€${p.price} · dostupno: ${p.quantity}</small></span>
         <span class="cart-quantity">
           <button type="button" data-change="-1" aria-label="Manje">&minus;</button>
           <span aria-live="polite">${quantity}</span>

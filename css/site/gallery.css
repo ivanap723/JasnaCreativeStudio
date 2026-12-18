@@ -1,4 +1,5 @@
 /* Gallery page: stacked carousels that scroll slowly by themselves. */
+.carousels { padding-top: var(--space-lg); }   /* same space under the menu as every other page */
 .carousel { margin-bottom: var(--space-xl); }
 
 .carousel-title {
