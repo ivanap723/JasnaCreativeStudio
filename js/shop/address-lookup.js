@@ -43,7 +43,7 @@ function setupAddressLookup(field) {
         choice.type = "button";
         choice.className = "address-choice";
         choice.textContent = address;
-        choice.addEventListener("click", () => { input.value = address; results.replaceChildren(); });
+        choice.addEventListener("click", () => { input.value = address; input.dispatchEvent(new Event("input")); results.replaceChildren(); });
         return choice;
       }));
     } catch {

@@ -17,8 +17,14 @@ module.exports = {
   PAYMENT_CHECK_SECONDS: 30,
   PAYMENT_MAX_ATTEMPTS: 5,        // wrong or declined cards allowed per order; after that the payment is locked until the order expires
 
+  // Pictures of a workshop (the carousel on its card and the lane of pictures on its page): at least MIN, at most MAX.
+  WORKSHOP_MIN_PHOTOS: 4,
+  WORKSHOP_MAX_PHOTOS: 12,
+  PRODUCT_MAX_PHOTOS: 8,   // pictures of one product
+  SERVICE_MAX_PHOTOS: 12,   // pictures of one service (it needs at least 1 to be shown on the site)
+
   // Longest text accepted from a form (longer text is cut off).
-  MAX_LENGTH: { name: 100, email: 200, phone: 30, address: 200, message: 2000, productName: 100, productDescription: 500 },
+  MAX_LENGTH: { name: 100, email: 200, phone: 30, address: 200, message: 2000, productName: 100, productDescription: 500, workshopTitle: 100, workshopLocation: 100, workshopDescription: 2000, serviceTitle: 100, serviceSummary: 200, serviceDetails: 3000 },
 
   // Contact form protection: at most CONTACT_LIMIT messages per visitor (IP address) per CONTACT_WINDOW_MINUTES.
   CONTACT_LIMIT: 5,

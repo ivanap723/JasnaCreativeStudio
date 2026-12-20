@@ -20,7 +20,12 @@
       border: 1px solid var(--color-border);
       border-radius: var(--radius);
       font: inherit;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
+    /* The message box can only be made taller or shorter (never wider), within limits. */
+    .contact-form textarea { resize: vertical; min-height: 6rem; max-height: 20rem; }
     /* Instagram profile preview: full width on phones, at most 400px on larger screens. */
     .instagram-preview {
       display: block;

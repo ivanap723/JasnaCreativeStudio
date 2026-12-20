@@ -180,13 +180,14 @@ router.get("/api/admin/analytics/buyers", (req, res) => {
 });
 
 // The city of a delivery address typed as "Street 5, 21000 Novi Sad" (what "Pronađi adresu" writes; buyers may type anything):
-// the last part after a comma, without the postal code and the country. No comma = the city is not known.
+// the last part after a comma, without the postal code and the country. No comma, or a last part without letters = the city is not known.
 function cityOf(address) {
   const parts = String(address || "").split(",").map((part) => part.trim()).filter(Boolean);
   if (parts.length < 2) return "";
   let city = parts[parts.length - 1];
   if (/^(srbija|serbia)$/i.test(city) && parts.length > 2) city = parts[parts.length - 2];
-  return city.replace(/^\d{4,6}\s*/, "").trim();
+  city = city.replace(/^\d{4,6}\s*/, "").trim();
+  return /\p{L}/u.test(city) ? city : "";   // only digits (e.g. "Resavska 2, 152") is not a city
 }
 
 // GET /api/admin/analytics/cities -> how many sold orders with delivery went to each city (the most first); "" = city not recognised.

@@ -29,15 +29,13 @@
     <div class="workshop-layout">
       <div class="workshop-info">
         <div class="workshop-facts">
-          <p class="note-highlight">Lokacija: Zrenjanin</p>
+          <p class="note-highlight">Lokacija: <span id="workshop-location"></span></p>
           <p class="note-highlight">Kotizacija: <span id="workshop-price"></span>€</p>
           <p class="note-highlight">Datum: <span id="workshop-date"></span></p>
         </div>
         <p id="seats" class="note-highlight" role="status" hidden></p>
         <div id="notify-slot"></div>
-        <p>Na ovoj radionici naučićeš kako da napraviš svoju novogodišnju ikebanu od nule! Učićemo o samoj strukturi ikebane, o različitim elementima ikebane, kombinaciji boja i tekstura...i što je najvažnije, učićemo da budemo kreativni i da se zabavimo!</p>
-        <p>Radionica je namenjena za mali broj ljudi, kako bi atmosfera bila intimnija i opuštenija.</p>
-        <p>Sav materijal je obezbeđen.</p>
+        <div id="workshop-description"></div>
         <div class="button-row" data-workshop="novogodisnja-ikebana">
           <a class="button" href="/pages/site/workshops.html">Nazad na radionice</a>
         </div>
@@ -50,8 +48,8 @@
         </form>
         <p id="form-status" role="status"></p>
       </div>
-      <aside class="workshop-pictures">
-        <div class="photo-columns" data-folder="new-year" data-photos="4,21,15,11,8,3,6,9" data-alt="Novogodišnja ikebana, slika"></div>
+      <aside class="workshop-pictures" id="workshop-pictures">
+        <div class="photo-columns" id="workshop-photos" data-lanes="1"></div>
       </aside>
     </div>
   </main>

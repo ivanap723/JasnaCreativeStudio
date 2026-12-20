@@ -19,6 +19,35 @@
     <nav id="admin-nav" aria-label="Admin"></nav>
 
     <p id="admin-status" role="status"></p>
+    <div class="admin-filters">
+      <label class="admin-filter">Datum radionice od:
+        <input id="date-from-filter" type="date">
+      </label>
+      <label class="admin-filter">do:
+        <input id="date-to-filter" type="date">
+      </label>
+    </div>
+    <p id="filter-info" class="muted"></p>
+    <button class="button" type="button" id="add-workshop">Dodaj radionicu</button>
+    <form id="new-workshop-form" class="new-workshop-form admin-form" hidden><div class="admin-form-grid">
+      <div class="admin-form-text">
+        <label>Naziv radionice <input type="text" name="title" maxlength="100" required></label>
+        <label>Broj mesta <input type="number" name="places" min="1" max="100" step="1" inputmode="numeric" required></label>
+        <label>Cena po osobi (€) <input type="number" name="price" min="0.01" step="0.01" inputmode="decimal" required></label>
+        <label>Lokacija <input type="text" name="location" maxlength="100" required></label>
+        <label>Opis <textarea name="description" rows="5" maxlength="2000" required></textarea></label>
+      </div>
+      <section class="admin-form-photos">
+        <h4 class="photos-title">Slike (najmanje 4, do 12)</h4>
+        <p class="muted photos-note">Ove slike se prikazuju u karuselu na kartici radionice i na stranici radionice.</p>
+        <div class="admin-form-photos-box" id="new-photos-box"></div>
+      </section>
+      <div class="button-row admin-form-buttons">
+        <button class="button" type="submit">Sačuvaj radionicu</button>
+        <button class="button" type="button" id="cancel-new-workshop">Odustani</button>
+      </div>
+      <p class="muted">Nova radionica se dodaje u kolonu Završena. Da bi primala prijave, upišite datum i vratite je u aktivne.</p>
+    </div></form>
     <p class="muted board-hint">Radionica prelazi u kolonu Popunjena sama kada se popune sva mesta. Prevucite karticu u Završena (ili nazad u Aktivna) ili koristite dugme na kartici.</p>
     <div id="board" class="board board-three"></div>
   </main>

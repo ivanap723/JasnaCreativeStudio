@@ -190,7 +190,8 @@
 #buyer-charts { margin-top: var(--space-lg); }
 
 /* Pie charts (Kupci): the pie, then its legend. */
-.pie-chart { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-md) var(--space-lg); }
+.pie-chart { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; flex: 1; padding: var(--space-md) 0; gap: var(--space-md) var(--space-lg); }
+.chart-card:has(.pie-chart) { display: flex; flex-direction: column; }   /* the pie sits in the middle of the space under the title, also when the card is taller */
 .pie { width: 11rem; height: 11rem; flex: 0 0 auto; border-radius: 50%; border: 1px solid var(--color-border); }
 .pie-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
 .pie-swatch { display: inline-block; width: 0.9rem; height: 0.9rem; margin-right: var(--space-xs); border-radius: 50%; vertical-align: middle; }
@@ -198,4 +199,4 @@
 /* Tabs on the left, "Izvezi u Excel" on the right of the same row. */
 .analytics-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-sm) var(--space-md); margin: var(--space-md) 0; border-bottom: 1px solid var(--color-border); }
 .analytics-bar .analytics-tabs { margin: 0; border-bottom: 0; }
-.analytics-bar .button { width: auto; margin-bottom: var(--space-xs); padding: var(--space-xs) var(--space-md); min-height: 36px; font-size: 1rem; }
+.analytics-bar .button { width: auto; margin-bottom: var(--space-md);   /* clear of the line below (the button's 3D edge hangs under it) */ padding: var(--space-xs) var(--space-md); min-height: 36px; font-size: 1rem; }

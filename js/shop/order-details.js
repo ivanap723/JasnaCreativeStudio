@@ -129,6 +129,7 @@ async function addOrderDetails() {
   });
   form.addEventListener("reset", () => setTimeout(updateSubmitLabel));
   form.addEventListener("reset", () => setTimeout(updateAddress));
+  setupAddressCheck(addressInput);   // street + number + city (js/shared/validation.js)
   setupAddressLookup(addressField);   // "Pronađi adresu" button and matches (js/shop/address-lookup.js)
 
   // Name and phone checks (js/shared/validation.js, same rules as the server).

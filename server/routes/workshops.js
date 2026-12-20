@@ -1,17 +1,132 @@
 // Workshops: their data (title, fee, places) and the places taken. A place is bought through the cart like a product:
 // the order holds the place while it is being paid (reservePlace), payment confirms it, cancelling or not paying frees it.
 // The e-mails for a paid place are sent from server/routes/payment.js (see server/lib/workshop-email.js).
+const fs = require("node:fs");
+const path = require("node:path");
 const express = require("express");
 const db = require("../lib/db");
 const { cleanText, EMAIL_PATTERN } = require("../lib/validation");
 const { isOverNotifyLimit } = require("../lib/notify-limit");
-const { MAX_LENGTH } = require("../lib/config");
+const { MAX_LENGTH, WORKSHOP_MIN_PHOTOS, WORKSHOP_MAX_PHOTOS } = require("../lib/config");
 
 // Workshops open for signup. The id is stored with every signup and e-mail log entry; never change an id
-// that already has signups. The title, fee (price, in euros), places and picture (a file in images/gallery/, shown in the cart suggestions) are the only copy: the workshop pages and the cart load them from the server.
+// that already has signups. The title, fee (price, in euros), places, location and description are the only copy: the workshop pages and the cart load
+// them from the server. The pictures are in the table workshop_photos (managed on the admin page).
 const WORKSHOPS = {
-  "novogodisnja-ikebana": { title: "Napravi svoju novogodišnju ikebanu!", price: 25, places: 6, image: "new-year/4.jpg" },
+  "novogodisnja-ikebana": {
+    title: "Napravi svoju novogodišnju ikebanu!", price: 25, places: 6, location: "Zrenjanin",
+    description: [
+      "Na ovoj radionici naučićeš kako da napraviš svoju novogodišnju ikebanu od nule! Učićemo o samoj strukturi ikebane, o različitim elementima ikebane, kombinaciji boja i tekstura...i što je najvažnije, učićemo da budemo kreativni i da se zabavimo!",
+      "Radionica je namenjena za mali broj ljudi, kako bi atmosfera bila intimnija i opuštenija.",
+      "Sav materijal je obezbeđen.",
+    ].join("\n\n"),
+    firstPhotos: [4, 21, 15, 11, 8, 3, 6, 9].map((n) => `gallery/new-year/${n}.jpg`),   // the pictures it starts with (then managed on the admin page)
+  },
 };
+
+// Workshops added on the admin page (table custom_workshops) join the list when the server starts, and when one is added.
+// They have a location and a description of their own (the first workshop has them in its HTML pages).
+const IMAGE_FOLDER = path.join(__dirname, "..", "..", "images", "workshops");
+fs.mkdirSync(IMAGE_FOLDER, { recursive: true });
+const CUSTOM_IMAGE_NAME = /^w-\d+-[a-z0-9]+\.jpg$/;
+
+// The workshops written in the code above are copied into the table once, so they can be edited on the admin page like the others
+// (from then on the table is the copy that counts and the text above is only the starting point).
+const BUILT_IN = new Set(Object.keys(WORKSHOPS));
+const FIRST_PHOTOS = Object.fromEntries(Object.entries(WORKSHOPS).filter(([, w]) => w.firstPhotos).map(([id, w]) => [id, w.firstPhotos]));
+for (const [id, w] of Object.entries(WORKSHOPS)) {
+  db.prepare("INSERT OR IGNORE INTO custom_workshops (id, title, price, places, image, location, description) VALUES (?, ?, ?, ?, '', ?, ?)")
+    .run(id, w.title, w.price, w.places, w.location, w.description);
+}
+
+function rememberCustomWorkshop(row) {
+  WORKSHOPS[row.id] = { title: row.title, price: row.price, places: row.places, location: row.location, description: row.description, custom: !BUILT_IN.has(row.id) };
+}
+db.prepare("SELECT * FROM custom_workshops ORDER BY created_at, id").all().forEach(rememberCustomWorkshop);
+
+// Saves new text, price and places of a workshop (the admin's "Izmeni"). Its column (Aktivna, Popunjena, Završena) is not touched
+// by this: it is worked out from the signups as before.
+function updateWorkshop(id, { title, price, places, location, description }) {
+  db.prepare("UPDATE custom_workshops SET title = ?, price = ?, places = ?, location = ?, description = ? WHERE id = ?")
+    .run(title, price, places, location, description, id);
+  Object.assign(WORKSHOPS[id], { title, price, places, location, description });
+}
+
+// ---- The pictures of a workshop ----
+// A workshop that has none yet gets its first ones: the built-in workshop its gallery pictures, an added one its single old picture.
+const countPhotos = db.prepare("SELECT COUNT(*) AS n FROM workshop_photos WHERE workshop_id = ?");
+const insertPhoto = db.prepare("INSERT INTO workshop_photos (workshop_id, file, position) VALUES (?, ?, ?)");
+for (const row of db.prepare("SELECT id, image FROM custom_workshops").all()) {
+  if (countPhotos.get(row.id).n === 0 && row.image) insertPhoto.run(row.id, `workshops/${row.image}`, 1);
+}
+for (const [id, files] of Object.entries(FIRST_PHOTOS)) {
+  if (countPhotos.get(id).n === 0) files.forEach((file, i) => insertPhoto.run(id, file, i + 1));
+}
+
+// [{ id, file }] in the order shown.
+function photosOf(workshopId) {
+  return db.prepare("SELECT id, file FROM workshop_photos WHERE workshop_id = ? ORDER BY position, id").all(workshopId);
+}
+
+// Is this the name of a picture uploaded on the admin page (and is the file there)?
+function isUploadedImage(fileName) {
+  return typeof fileName === "string" && CUSTOM_IMAGE_NAME.test(fileName) && fs.existsSync(path.join(IMAGE_FOLDER, fileName));
+}
+
+// Adds an uploaded picture to the end of a workshop's pictures. Returns an error text, or null when it was added.
+function addWorkshopPhoto(workshopId, fileName) {
+  if (!isUploadedImage(fileName)) return "Slika nije pronađena. Dodajte je ponovo.";
+  const photos = photosOf(workshopId);
+  if (photos.length >= WORKSHOP_MAX_PHOTOS) return `Radionica može imati najviše ${WORKSHOP_MAX_PHOTOS} slika.`;
+  insertPhoto.run(workshopId, `workshops/${fileName}`, photos.length + 1);
+  return null;
+}
+
+// Removes one picture (never below the minimum). Returns an error text, or null when it was removed.
+function removeWorkshopPhoto(workshopId, photoId) {
+  const photos = photosOf(workshopId);
+  const photo = photos.find((p) => p.id === photoId);
+  if (!photo) return { error: "Slika ne postoji.", status: 404 };
+  if (photos.length <= WORKSHOP_MIN_PHOTOS) return { error: `Radionica mora imati najmanje ${WORKSHOP_MIN_PHOTOS} slike.`, status: 409 };
+  db.prepare("DELETE FROM workshop_photos WHERE id = ?").run(photo.id);
+  // Only uploaded files are deleted (the gallery pictures belong to the site), and only when no workshop still uses the file.
+  if (photo.file.startsWith("workshops/") && !db.prepare("SELECT 1 FROM workshop_photos WHERE file = ?").get(photo.file)) {
+    fs.rmSync(path.join(IMAGE_FOLDER, path.basename(photo.file)), { force: true });
+  }
+  return null;
+}
+
+// Saves an uploaded JPEG (shrunk in the browser) and returns its file name, or null when it is not a JPEG.
+function saveWorkshopImage(bytes) {
+  const isJpeg = Buffer.isBuffer(bytes) && bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8;
+  if (!isJpeg) return null;
+  const fileName = `w-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  fs.writeFileSync(path.join(IMAGE_FOLDER, fileName), bytes);
+  return fileName;
+}
+
+// Adds a workshop made on the admin page. It starts as finished ("Završena"): it is opened by setting its date and reopening it.
+// The id is made from the title (and a number when it is taken); it is stored with every signup, so it never changes.
+// images: the uploaded picture names (at least WORKSHOP_MIN_PHOTOS). Returns the id, or null when a picture is missing.
+function addCustomWorkshop({ title, price, places, images, location, description }) {
+  if (!images.every(isUploadedImage)) return null;
+  const base = title.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "radionica";
+  let id = base;
+  for (let n = 2; Object.hasOwn(WORKSHOPS, id); n++) id = `${base}-${n}`;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare("INSERT INTO custom_workshops (id, title, price, places, image, location, description) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .run(id, title, price, places, images[0], location, description);
+    images.forEach((file, i) => insertPhoto.run(id, `workshops/${file}`, i + 1));
+    db.prepare("INSERT INTO workshop_state (workshop_id, finished) VALUES (?, 1) ON CONFLICT(workshop_id) DO UPDATE SET finished = 1").run(id);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  rememberCustomWorkshop({ id, title, price, places, location, description });
+  return id;
+}
 
 const router = express.Router();
 
@@ -46,11 +161,13 @@ function roundDate(workshopId, round) {
   return row ? row.event_date : null;
 }
 
-// What the website shows about a workshop: { id, title, price, places, image, taken, status, date }
-// (status: "active", "full" or "finished"; date: of the current round, or null).
+// What the website shows about a workshop: { id, title, price, places, photos, image_url, taken, status, date, custom, location, description }
+// (status: "active", "full" or "finished"; date: of the current round, or null; photos: the picture addresses in the order shown,
+// image_url the first of them; custom: added on the admin page).
 function publicWorkshop(id) {
-  const { title, price, places, image } = WORKSHOPS[id];
-  return { id, title, price, places, image, taken: takenPlaces(id), status: workshopStatus(id), date: roundDate(id, currentRound(id)) };
+  const { title, price, places, custom = false, location = null, description = null } = WORKSHOPS[id];
+  const photos = photosOf(id).map((photo) => `/images/${photo.file}`);
+  return { id, title, price, places, photos, image_url: photos[0] || null, custom, location, description, taken: takenPlaces(id), status: workshopStatus(id), date: roundDate(id, currentRound(id)) };
 }
 
 // GET /api/workshops -> all workshops (the cart uses it).
@@ -110,4 +227,4 @@ function releasePlaces(orderId) {
   db.prepare("UPDATE workshop_signups SET status = 'cancelled' WHERE order_id = ? AND status IN ('reserved', 'accepted')").run(orderId);
 }
 
-module.exports = { router, sameNameKey, WORKSHOPS, currentRound, roundDate, takenPlaces, workshopStatus, PlaceError, reservePlace, confirmPlaces, releasePlaces };
+module.exports = { router, sameNameKey, WORKSHOPS, addCustomWorkshop, updateWorkshop, saveWorkshopImage, photosOf, addWorkshopPhoto, removeWorkshopPhoto, currentRound, roundDate, takenPlaces, workshopStatus, PlaceError, reservePlace, confirmPlaces, releasePlaces };

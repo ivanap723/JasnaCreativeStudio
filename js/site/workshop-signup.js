@@ -4,7 +4,8 @@
 // so this page is also where the data is edited (the cart's "Izmeni" button leads here).
 // The workshop is paid and booked through the cart (js/shop/cart-page.js, server/server.js).
 // The workshop id is the data-workshop attribute of the button row. Load cart.js, validation.js and message.js first.
-const workshopId = document.querySelector("[data-workshop]").dataset.workshop;
+// The first workshop is this page as it is; a workshop added on the admin page opens it as workshop-signup.html?radionica=<id>.
+const workshopId = new URLSearchParams(location.search).get("radionica") || document.querySelector("[data-workshop]").dataset.workshop;
 const signupForm = document.getElementById("signup-form");
 const peopleBox = document.getElementById("people");
 const addPersonButton = document.getElementById("add-person");
@@ -22,8 +23,9 @@ function sameNameKey(name) {
 async function refreshWorkshop() {
   const response = await fetch(`/api/workshops/${workshopId}`);
   if (!response.ok) throw new Error();
-  const { title, price, places, taken, status, date } = await response.json();
+  const { title, price, places, taken, status, date, location: place, description, photos } = await response.json();
   document.title = title;
+  showWorkshopDetails({ title, place, description, photos });
   document.getElementById("workshop-price").textContent = price;
   document.getElementById("workshop-date").textContent = status !== "active" ? "/" : date ? date.split("-").reverse().join(".") + "." : "biće naknadno objavljen";   // not available: "/"
   if (status === "finished") {
@@ -38,6 +40,23 @@ async function refreshWorkshop() {
   if (!canSignup) signupForm.hidden = true;   // full or finished: no form, but "Obavesti me kada bude dostupno" (js/shop/notify-popup.js)
   document.getElementById("notify-slot").innerHTML = canSignup ? "" : notifyBoxHtml(`/api/workshops/${encodeURIComponent(workshopId)}/notify`, "Poslaćemo vam obaveštenje čim radionica bude dostupna.");
   updatePersonButtons();
+}
+
+// The location, description (a blank line starts a new paragraph) and pictures of the workshop, all from the server.
+function showWorkshopDetails({ title, place, description, photos }) {
+  document.getElementById("workshop-location").textContent = place || "";
+  document.getElementById("workshop-description").replaceChildren(...String(description || "").split(/\n\s*\n/).filter((text) => text.trim()).map((text) => {
+    const paragraph = document.createElement("p");
+    paragraph.style.whiteSpace = "pre-line";
+    paragraph.textContent = text.trim();
+    return paragraph;
+  }));
+  const box = document.getElementById("workshop-photos");
+  document.getElementById("workshop-pictures").hidden = photos.length === 0;
+  if (box.dataset.ready || !photos.length) return;   // the pictures are drawn once
+  box.dataset.urls = JSON.stringify(photos);
+  box.dataset.alt = `${title}, slika`;
+  if (typeof setupPhotoColumns === "function") setupPhotoColumns(box);   // js/shared/photo-columns.js
 }
 
 // One block of fields for one person (filled in when editing).

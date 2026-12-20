@@ -12,7 +12,7 @@ function renderProducts(products) {
       (p) => `
       <li class="card product-card${p.available ? "" : " product-sold-out"}">
         ${p.available ? "" : '<span class="sold-out-tag">Rasprodato</span>'}
-        ${p.image ? `<img class="product-photo" data-zoom src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" loading="lazy">` : ""}
+        ${productPhotoHtml(p)}
         <h3 class="card-title">${escapeText(p.name)}</h3>
         <p class="muted">Opis: ${escapeText(p.description)}</p>
         <p class="product-price price-tag">€${p.price}</p>
@@ -25,6 +25,15 @@ function renderProducts(products) {
       </li>`
     )
     .join("");
+  if (typeof initCarousels === "function") initCarousels();   // js/site/card-carousel.js
+  list.querySelectorAll(".card-carousel-track img").forEach((img) => img.setAttribute("data-zoom", ""));
+}
+
+// One photo: the big photo (click to enlarge). Several: a slider (js/site/card-carousel.js) whose pictures can also be enlarged.
+function productPhotoHtml(p) {
+  const photos = p.photos || [];
+  if (photos.length > 1) return `<div class="card-carousel" data-urls="${escapeText(JSON.stringify(photos))}" data-alt="${escapeText(p.name)}, slika"></div>`;
+  return p.image ? `<img class="product-photo" data-zoom src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" loading="lazy">` : "";
 }
 
 // Names and descriptions are typed in the admin: never put them into HTML as they are.

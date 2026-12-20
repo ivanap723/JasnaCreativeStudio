@@ -45,7 +45,7 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
         <span class="cart-line-name"><small>Radionica · €${w.price} po osobi · broj osoba: ${quantity}</small>
           <small><ul class="cart-people">${names}</ul></small></span>
         <span class="cart-line-sum price-tag">€${Math.round(w.price * quantity * 100) / 100}</span>
-        <a class="button" href="/pages/site/workshop-signup.html?izmena">Izmeni</a>
+        <a class="button" href="/pages/site/workshop-signup.html?${w.custom ? `radionica=${encodeURIComponent(w.id)}&` : ""}izmena">Izmeni</a>
         <button class="button" type="button" data-remove>Ukloni</button>
       </li>`;
   }
@@ -54,7 +54,7 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
         <span class="cart-line-title">${escapeText(p.name)}</span>
         ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom>` : ""}
         <span class="cart-quantity">
-          <button type="button" data-change="-1" aria-label="Manje">&minus;</button>
+          <button type="button" data-change="-1" aria-label="Manje"${quantity <= 1 ? " disabled" : ""}>&minus;</button>
           <span aria-live="polite">${quantity}</span>
           <button type="button" data-change="1" aria-label="Više">+</button>
         </span>
@@ -80,10 +80,10 @@ function renderSuggestions() {
       </li>`).join("") +
     suggestedWorkshops.map((w) => `
       <li class="suggestion">
-        ${w.image ? `<img src="/images/gallery/${encodeURI(w.image)}" alt="${escapeText(w.title)}" data-zoom loading="lazy">` : ""}
+        ${w.image_url ? `<img src="${encodeURI(w.image_url)}" alt="${escapeText(w.title)}" data-zoom loading="lazy">` : ""}
         <strong>${escapeText(w.title)}</strong>
         <span class="suggestion-price price-tag">€${w.price}</span>
-        <a class="button" href="/pages/site/workshop-signup.html">Saznaj više</a>
+        <a class="button" href="/pages/site/workshop-signup.html${w.custom ? `?radionica=${encodeURIComponent(w.id)}` : ""}">Saznaj više</a>
       </li>`).join("");
   document.getElementById("cart-suggestions").hidden = Boolean(pending);   // an order is waiting for its payment: the cart is only looked at
 }
@@ -203,6 +203,7 @@ document.getElementById("cart-lines").addEventListener("click", (e) => {
   const current = (readCart().find((l) => l.id === id) || { quantity: 0 }).quantity;
   const change = e.target.closest("[data-change]");
   if (change) {
+    if (current + Number(change.dataset.change) < 1) return;   // at least 1: "Ukloni" removes the line
     const product = products.find((p) => p.id === id);
     if (product && current + Number(change.dataset.change) > product.quantity) {
       showMessage(`Na stanju ima samo ${product.quantity} kom.`, "warning");

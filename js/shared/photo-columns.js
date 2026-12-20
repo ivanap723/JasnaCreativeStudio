@@ -1,23 +1,32 @@
-// Two columns of photos side by side on the workshop page: like the gallery carousels the pictures glide slowly by
-// themselves, loop forever and fade out at the top and bottom, but the left column moves up and the right column down.
+// Columns of photos on the workshop pages: like the gallery carousels the pictures glide slowly by themselves, loop forever
+// and fade out at the top and bottom. With two columns (the default) the left one moves up and the right one down; the workshop
+// pages use ONE column (data-lanes="1").
 // Click a picture to see it enlarged (js/shared/photo-viewer.js).
-// Put <div class="photo-columns" data-folder="new-year" data-photos="4,21,15,11,8,3,6" data-alt="..."></div> on the page:
-// the photos are images/gallery/<folder>/<number>.jpg (they take turns: the 1st left, the 2nd right, ...). Styles: css/site/workshop-page.css.
+// Put <div class="photo-columns" data-folder="offices" data-photos="1,2,3" data-alt="..."></div> on the page:
+// the photos are images/gallery/<folder>/<number>.jpg (they take turns: the 1st left, the 2nd right, ...). Or give the picture
+// addresses directly: data-urls='["/images/workshops/a.jpg", ...]' (JSON), then call setupPhotoColumns(box) yourself.
+// Styles: css/site/workshop-page.css.
 const COLUMN_SPEED = 30;   // pixels per second (slow, same as the gallery)
 const COLUMN_reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-document.querySelectorAll(".photo-columns").forEach((box) => {
-  const photos = box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean);
-  const itemHtml = (n, i) =>
-    `<figure class="photo-column-item"><img data-zoom src="/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg" alt="${box.dataset.alt || ""} ${i + 1}" ${i < 4 ? "" : 'loading="lazy"'}></figure>`;
+function setupPhotoColumns(box) {
+  if (box.dataset.ready) return;
+  box.dataset.ready = "true";
+  const photos = box.dataset.urls
+    ? JSON.parse(box.dataset.urls)
+    : box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean)
+      .map((n) => `/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg`);
+  const lanes = box.dataset.lanes === "1" ? 1 : 2;
+  const itemHtml = (url, i) =>
+    `<figure class="photo-column-item"><img data-zoom src="${url.replace(/"/g, "&quot;")}" alt="${box.dataset.alt || ""} ${i + 1}" ${i < 4 ? "" : 'loading="lazy"'}></figure>`;
 
-  // The left column (index 0) moves up, the right one (index 1) down.
-  const columns = [0, 1].map((side) => {
+  // The first (left) column moves up, the second one down.
+  const columns = Array.from({ length: lanes }, (_, side) => {
     const column = document.createElement("div");
     column.className = "photo-column";
     column.innerHTML = '<div class="photo-column-track"></div>';
     box.append(column);
-    const setHtml = photos.map((n, i) => (i % 2 === side ? itemHtml(n, i) : "")).join("");
+    const setHtml = photos.map((url, i) => (i % lanes === side ? itemHtml(url, i) : "")).join("");
     return { track: column.firstElementChild, setHtml, direction: side === 0 ? -1 : 1, offset: 0, setHeight: 1 };
   });
 
@@ -46,4 +55,6 @@ document.querySelectorAll(".photo-columns").forEach((box) => {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-});
+}
+
+document.querySelectorAll(".photo-columns[data-photos]").forEach(setupPhotoColumns);

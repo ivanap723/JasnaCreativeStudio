@@ -265,5 +265,20 @@ body.photo-viewer-open { overflow: hidden; }
 /* The text under the title sits in the middle between the title and the button (auto margins share the free space). */
 .card-grid .product-card:has(.card-carousel) > :is(p, .workshop-card-info) { margin-top: auto; margin-bottom: auto; }
 .card-grid .product-card:has(.card-carousel) > .button { margin-top: 0; }
-/* Usluge and Radionice: at most 3 cards in a row (add next to .card-grid). */
-.card-grid-3 { max-width: calc(3 * 320px + 2 * var(--space-md)); }
+/* Long text never leaves the card: it wraps, and the title (and a service's description) is cut with "…". */
+.card-grid .product-card { min-width: 0; overflow-wrap: anywhere; }
+.card-grid .product-card .card-title,
+.card-grid .product-card:has(.card-carousel) > p,
+.card-grid .product-card .clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.card-grid .product-card:has(.card-carousel) > p { -webkit-line-clamp: 4; line-clamp: 4; }
+/* Usluge and Radionice: at most 3 cards in a row, a little wider than the product cards (add next to .card-grid). */
+.card-grid-3 {
+  max-width: calc(3 * 360px + 2 * var(--space-md));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 360px));
+}

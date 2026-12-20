@@ -15,6 +15,12 @@ server/data.db*
 # Product photos uploaded on the admin page: kept on the server, backed up together with the database
 images/products/
 
+# Workshop pictures uploaded on the admin page (same: kept on the server, backed up with the database)
+images/workshops/
+
+# Service pictures uploaded on the admin page (same)
+images/services/
+
 # Logs
 *.log
 npm-debug.log*

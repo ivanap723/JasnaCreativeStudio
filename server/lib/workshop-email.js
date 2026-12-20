@@ -98,4 +98,35 @@ async function sendCancellationEmail({ workshopId, workshop, person, refund = 0 
   }
 }
 
-module.exports = { sendWorkshopEmails, sendCancellationEmail };
+// ---- To the buyer (who paid by card) when ONE person of their order was removed and the price of that place is refunded ----
+async function sendBuyerPlaceRemovedEmail({ workshopId, workshop, buyer, person, refund }) {
+  const subject = "Mesto na radionici je otkazano, novac je vraćen";
+  const lines = [
+    `Zdravo ${buyer.name},`,
+    "",
+    `Prijava osobe ${person.name} za radionicu "${workshop.title}" iz vaše porudžbine #${buyer.orderId} je otkazana, a mesto je oslobođeno.`,
+    `Iznos od €${refund} vraćen je na karticu kojom je porudžbina plaćena (može proći nekoliko dana da se vidi na računu).`,
+    "",
+    "Ako imate bilo kakvo pitanje, samo odgovorite na ovaj mejl.",
+    "",
+    STUDIO_NAME,
+  ];
+  const text = lines.join("\n");
+  const html = emailLayout(lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""));
+  const entry = { workshopId, kind: "workshop_cancelled", recipient: buyer.email, subject, body: text };
+
+  const from = process.env.BUYER_EMAIL_FROM;
+  if (!from) {
+    logEmail({ ...entry, result: "mock" });   // pretend mode: only recorded in the log
+    return;
+  }
+  try {
+    await postToResend({ from, to: [buyer.email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html, attachments: [LOGO_ATTACHMENT] });
+    logEmail({ ...entry, result: "sent" });
+  } catch (err) {
+    logEmail({ ...entry, result: "failed", error: err.message });
+    console.error(`Workshop ${workshopId}: e-mail to the buyer not sent. ${err.message}`);
+  }
+}
+
+module.exports = { sendWorkshopEmails, sendCancellationEmail, sendBuyerPlaceRemovedEmail };

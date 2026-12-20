@@ -30,9 +30,13 @@ function addToCart(id) {
 
 // Sets the number of pieces of a product (0 removes it).
 function setCartQuantity(id, quantity) {
-  const cart = readCart().filter((l) => l.id !== id);
-  if (quantity > 0) cart.push({ id, quantity: Math.min(quantity, MAX_CART_QUANTITY) });
-  writeCart(cart);
+  const cart = readCart();
+  const line = cart.find((l) => l.id === id);
+  if (quantity <= 0) writeCart(cart.filter((l) => l.id !== id));
+  else if (line) {   // change in place so the line keeps its position
+    line.quantity = Math.min(quantity, MAX_CART_QUANTITY);
+    writeCart(cart);
+  } else writeCart([...cart, { id, quantity: Math.min(quantity, MAX_CART_QUANTITY) }]);
 }
 
 // Workshops: a workshop is in the cart once or not at all; its line holds the people who come

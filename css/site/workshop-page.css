@@ -34,6 +34,7 @@
   height: max(30rem, calc(100vh - 2 * var(--space-lg)));   /* as tall as the window, so the photos reach the bottom of the screen */
   height: max(30rem, calc(100dvh - 2 * var(--space-lg)));
 }
+.photo-columns[data-lanes="1"] { grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin: 0 auto; }   /* the workshop pages: one lane */
 .photo-column {
   overflow: hidden;
   padding: 0 var(--space-sm);   /* room for the hover glow */

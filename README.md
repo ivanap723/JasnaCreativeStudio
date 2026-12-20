@@ -92,6 +92,7 @@ Server files (`routes/` = the API, `lib/` = helpers, `server.js` at the top):
 | `payment.js` | Test payment gateway, payment status, cancelling unpaid orders |
 | `admin.js` | Admin login and the `/api/admin/*` routes |
 | `email.js`, `workshop-email.js` | E-mails and the e-mail log |
+| `services.js` | Services (title, short and long text, pictures) shown on the Usluge page, edited on the admin page "Usluge" |
 | `workshops.js` | Workshops (title, fee, places) and the helpers that hold, confirm and free a place |
 | `contact.js`, `validation.js` | Contact form and the shared input checks |
 

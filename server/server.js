@@ -4,7 +4,7 @@ const path = require("path");
 const db = require("./lib/db");
 const payment = require("./routes/payment");
 const { WORKSHOPS, PlaceError, reservePlace, confirmPlaces, sameNameKey } = require("./routes/workshops");
-const { cleanText, validateContact } = require("./lib/validation");
+const { cleanText, validateContact, ADDRESS_PATTERN, ADDRESS_ERROR } = require("./lib/validation");
 
 const { PORT, TIME_ZONE, MIN_PREPARATION_HOURS, MAX_ORDER_MONTHS, MAX_ITEM_QUANTITY, MAX_ORDER_ITEMS, MAX_LENGTH } = require("./lib/config");
 
@@ -80,6 +80,7 @@ function validateOrder(body) {
     if (delivery !== "preuzimanje" && delivery !== "dostava") return { error: "Izaberite preuzimanje ili dostavu." };
     address = delivery === "dostava" ? cleanText(body.address, MAX_LENGTH.address) : null;
     if (delivery === "dostava" && !address) return { error: "Upišite adresu za dostavu." };
+    if (delivery === "dostava" && !ADDRESS_PATTERN.test(address)) return { error: ADDRESS_ERROR };
 
     wanted_date = body.wanted_date;
     const isRealDate = /^\d{4}-\d{2}-\d{2}$/.test(wanted_date) && !Number.isNaN(Date.parse(wanted_date));
@@ -170,6 +171,7 @@ app.use(payment.router);
 
 // Workshop signups.
 app.use(require("./routes/workshops").router);
+app.use(require("./routes/services").router);
 
 // Contact form messages (sent to you by e-mail).
 app.use(require("./routes/contact").router);

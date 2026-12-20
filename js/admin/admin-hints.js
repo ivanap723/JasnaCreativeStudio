@@ -15,11 +15,18 @@ const HINTS = {
   // Other buttons
   "remove-workshop": "Uklanja samo ovo mesto na radionici: mesto se oslobađa, vraća se cena tog mesta, a osoba dobija e-mail. Ostale stavke ostaju; ako je ovo poslednja stavka, porudžbina se otkazuje.",
   "remove-signup": "Uklanja ovu osobu sa liste: mesto se oslobađa, vraća se cena tog mesta (ako je plaćeno karticom) i osoba dobija e-mail. Ako je to jedina stavka porudžbine, porudžbina se otkazuje.",
+  "add-workshop": "Otvara obrazac za novu radionicu. Nova radionica odmah ide u kolonu Završena dok je ne vratite u aktivne sa datumom.",
+  "remove-workshop-photo": "Uklanja ovu sliku sa radionice (radionica mora zadržati najmanje 4 slike).",
+  "edit-workshop": "Otvara obrazac za izmenu naziva, broja mesta, cene, lokacije i opisa radionice. Radionica ostaje u istoj koloni. Ovde se menjaju i slike.",
   "save-date": "Čuva datum ovog termina radionice. Datum se prikazuje na sajtu i u analizi podataka. Prazno polje briše datum.",
   toggle: "Otvara ili zatvara spisak osoba koje su kupile mesto na ovoj radionici.",
   save: "Čuva izmene ovog proizvoda (naziv, opis, cena, količina, vidljivost na sajtu).",
   delete: "Briše proizvod. Stare porudžbine zadržavaju njegov naziv. Ne može se poništiti.",
-  "remove-photo": "Uklanja sliku proizvoda; proizvod ostaje bez slike dok ne dodate novu.",
+  "remove-product-photo": "Uklanja ovu sliku proizvoda (proizvod može ostati i bez slike).",
+  "save-service": "Čuva naziv, opise i vidljivost ove usluge na sajtu (prikazana je samo ako ima bar jednu sliku).",
+  "delete-service": "Briše uslugu i njene slike sa sajta. Ne može se poništiti.",
+  "remove-service-photo": "Uklanja ovu sliku usluge (prikazana usluga mora zadržati bar jednu).",
+  "add-service": "Dodaje novu uslugu koja je sakrivena dok je ne popunite, dodate sliku i sačuvate.",
   "add-product": "Dodaje novi prazan proizvod koji popunjavate i čuvate.",
 };
 
@@ -28,6 +35,10 @@ function hintFor(button) {
   const d = button.dataset;
   if (d.removeWorkshop !== undefined) return "remove-workshop";
   if (d.removeSignup !== undefined) return "remove-signup";
+  if (d.editWorkshop !== undefined) return "edit-workshop";
+  if (d.removeWorkshopPhoto !== undefined) return "remove-workshop-photo";
+  if (d.removeServicePhoto !== undefined) return "remove-service-photo";
+  if (d.removeProductPhoto !== undefined) return "remove-product-photo";
   if (d.toggle !== undefined) return "toggle";
   if (d.saveDate !== undefined) return "save-date";
   if (d.action) return d.action;

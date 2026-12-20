@@ -41,6 +41,7 @@ function renderAdminNav() {
     ["admin-orders.html", "Porudžbine"],
     ["admin-workshops.html", "Radionice"],
     ["admin-products.html", "Proizvodi"],
+    ["admin-services.html", "Usluge"],
     ["admin-analytics.html", "Analiza podataka"],
     ["admin-emails.html", "E-mailovi porudžbina"],
     ["admin-workshop-emails.html", "E-mailovi radionica"],
@@ -57,3 +58,15 @@ function renderAdminNav() {
   nav.parentElement.classList.add("admin-layout");
 }
 renderAdminNav();
+
+const MAX_PHOTO_SIZE = 1200;   // longest side in pixels; bigger photos are shrunk before they are uploaded
+// Shrinks a photo to a JPEG (the phone's original can be several MB) and returns it as a Blob.
+async function photoToJpeg(file) {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const scale = Math.min(1, MAX_PHOTO_SIZE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error())), "image/jpeg", 0.85));
+}

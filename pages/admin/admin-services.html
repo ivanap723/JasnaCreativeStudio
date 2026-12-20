@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin: Usluge | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/admin/admin.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title">Usluge</h2>
+  </header>
+  <main class="container container-wide">
+    <nav id="admin-nav" aria-label="Admin"></nav>
+
+    <p class="muted">Ovde menjate usluge koje posetioci vide na stranici „Usluge“. Kratak opis je na kartici, a detaljan opis na stranici usluge (prazan red počinje novi pasus, a red koji počinje sa „# “ je naslov). Usluga se prikazuje na sajtu tek kada ima bar jednu sliku i kada je označena kao prikazana. Izmene se čuvaju dugmetom „Sačuvaj“, a slike se dodaju i uklanjaju odmah.</p>
+    <p id="admin-status" role="status"></p>
+
+    <div class="button-row add-product-row"><button id="add-service" class="button" type="button">Dodaj uslugu</button></div>
+    <ul id="service-list" class="product-list"></ul>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/site-search.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/admin/admin-common.js"></script>
+  <script src="../../js/admin/admin-hints.js"></script>
+  <script src="../../js/admin/admin-services.js"></script>
+</body>
+</html>

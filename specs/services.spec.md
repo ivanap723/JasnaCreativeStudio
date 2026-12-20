@@ -1,10 +1,10 @@
 ## Handoff Spec: Services (`pages/site/services.html`)
 
 ### Overview
-Lists what the studio offers. Currently one service: "Konsultacije o dekoru poslovnog prostora", which has its own page.
+Lists what the studio offers. The cards are drawn by `js/site/services.js` from `GET /api/services` (the services are added and edited on the admin page "Usluge"); each has its own page, `site/service.html?usluga=<id>`.
 
 ### Layout
-`.grid` with one `.card.product-card`: title (`<h3>`), short description (placeholder "Opis uskoro."), "Saznaj više" button at the bottom center.
+`.grid.card-grid.card-grid-3` with one `.card.product-card` per service: picture carousel, title (`<h3>`, at most 2 lines), short description (at most 4 lines), "Saznaj više" button at the bottom center.
 
 ### Design Tokens Used
 `--color-surface`, `--color-text-muted`, `--space-md`.
@@ -12,7 +12,7 @@ Lists what the studio offers. Currently one service: "Konsultacije o dekoru posl
 ### Components
 | Component | Notes |
 |-----------|-------|
-| Service card | Title, description, "Saznaj više" link to `site/service-decor-consulting.html` |
+| Service card | Title, description, "Saznaj više" link to `site/service.html?usluga=<id>` |
 
 ### States and Interactions
 "Saznaj više" opens the service page. No other interactions.
@@ -23,17 +23,17 @@ Grid reflows to 1 column on narrow screens.
 ### Edge Cases
 - Cards on the products, services and workshops pages are the same size: `.product-card` has `min-height: 22rem` and `.grid` rows are equally tall (`grid-auto-rows: 1fr`), both in `css/base/base.css`. A card with much more text than now would grow taller.
 - Descriptions: keep under ~120 characters so cards stay even.
-- Adding a service: copy the `<section class="card product-card">` and its own page.
+- Adding a service: admin page "Usluge" (no file to copy).
 
 ### Accessibility Notes
 Each card is a `<section>` with its own heading.
 
 ---
 
-## Handoff Spec: Service page (`pages/site/service-decor-consulting.html`)
+## Handoff Spec: Service page (`pages/site/service.html?usluga=<id>`)
 
 ### Overview
-Describes the decor consulting service for business premises. Same layout as the workshop page: information on the left, two columns of photos on the right.
+Describes one service (title, text and pictures come from the server; the text is edited on the admin page "Usluge"). Same layout as the workshop page: information on the left, two columns of photos on the right.
 
 ### Layout
 Page title (cursive, normal size). Left (`.workshop-info`): two highlights in one row ("Lokacija: vaš poslovni prostor", "Prvi korak: poziv ili mejl"), the intro in `.text-highlight`, then three sections (`.info-section`, cursive heading + text): "Kako počinju konsultacije" (phone call or e-mail first), "Sastanak uživo" (a meeting at the client's office) and "Zainteresovani ste?" with the buttons. Right: the photos of `images/gallery/offices` in two columns moving in opposite directions (`js/shared/photo-columns.js`, styles in `css/site/workshop-page.css`; click to enlarge). Below 900px the photos come first, above the text.

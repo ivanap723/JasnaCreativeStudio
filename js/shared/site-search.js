@@ -6,7 +6,7 @@ const PAGES = [
   { kind: "Stranica", title: "Početna", href: "/pages/index.html", text: "cveće aranžmani dekoracija studio" },
   { kind: "Stranica", title: "Galerija", href: "/pages/site/gallery.html", text: "fotografije venčanja buketi novogodišnja uskršnja dekoracija poslovnog prostora" },
   { kind: "Stranica", title: "Proizvodi", href: "/pages/shop/products.html", text: "proizvodi prodavnica kupovina" },
-  { kind: "Usluga", title: "Konsultacije o dekoru poslovnog prostora", href: "/pages/site/service-decor-consulting.html", text: "usluge usluga konsultacije dekor poslovni prostor kancelarije" },
+  { kind: "Usluga", title: "Konsultacije o dekoru poslovnog prostora", href: "/pages/site/services.html", text: "usluge usluga konsultacije dekor poslovni prostor kancelarije" },
   { kind: "Stranica", title: "Radionice", href: "/pages/site/workshops.html", text: "radionice radionica kurs" },
   { kind: "Stranica", title: "Kontakt", href: "/pages/site/contact.html", text: "kontakt poruka upit telefon e-mail adresa" },
   { kind: "Stranica", title: "Korpa", href: "/pages/shop/cart.html", text: "korpa porudžbina plaćanje" },
@@ -33,7 +33,7 @@ let searchItemsPromise = null;   // loaded once per page
 function loadSearchItems() {
   searchItemsPromise ??= Promise.all([loadJson("/api/products"), loadJson("/api/workshops")]).then(([products, workshops]) => [
     ...PAGES,
-    ...workshops.map((w) => ({ kind: "Radionica", title: w.title, href: "/pages/site/workshop-signup.html", text: "radionica" })),
+    ...workshops.map((w) => ({ kind: "Radionica", title: w.title, href: `/pages/site/workshop-signup.html${w.custom ? `?radionica=${encodeURIComponent(w.id)}` : ""}`, text: "radionica" })),
     ...products.map((p) => ({ kind: "Proizvod", title: p.name, href: `/pages/shop/products.html?q=${encodeURIComponent(p.name)}`, text: p.description })),
   ]);
   return searchItemsPromise;

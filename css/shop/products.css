@@ -3,7 +3,7 @@
 #product-list { list-style: none; margin: 0 auto; padding: 0; }
 
 #product-list .product-card { min-height: 0; padding: var(--space-sm) var(--space-sm) var(--space-md); text-align: center; }
-#product-list .product-photo { height: auto; aspect-ratio: 1 / 1; margin-bottom: var(--space-xs); }   /* big square photo */
+#product-list .product-photo { height: auto; aspect-ratio: 1 / 1; margin-bottom: var(--space-md); }   /* big square photo */
 #product-list .card-title { margin: 0 0 var(--space-xs); font-size: 1.5rem; }
 #product-list .product-card p { margin: 0 0 var(--space-xs); }   /* less space between the text rows */
 #product-list .product-card > .button { margin-top: auto; }
@@ -46,3 +46,4 @@
   font: inherit;
   color-scheme: dark;
 }
+#product-list .card-carousel-track img { aspect-ratio: 1 / 1; object-position: center; }   /* same big square as a single photo */

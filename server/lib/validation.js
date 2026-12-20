@@ -13,6 +13,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Serbian mobile number: 06x xxx xxxx or +381 6x xxx xxxx (spaces, dashes, slashes and brackets are ignored).
 const PHONE_PATTERN = /^(\+381|0)6\d{7,8}$/;
 
+// A delivery address: "Street 5, 21000 City" at least: a street with a number (or "bb"), a comma, then the city (postal code optional).
+const ADDRESS_PATTERN = /^(?=[^,]*\p{L})[^,]*(?:\d|\bbb\b)[^,]*(?:,[^,]*)*,\s*(?:\d{4,6}\s*)?\p{L}[^,]*$/iu;
+const ADDRESS_ERROR = "Adresa mora imati ulicu i broj, pa grad, npr. Temerinska 44, Novi Sad.";
+
 // Checks name, e-mail and phone. Returns { error } (in Serbian) or { name, email, phone } (cleaned).
 function validateContact(rawName, rawEmail, rawPhone) {
   const name = cleanText(rawName, MAX_LENGTH.name);
@@ -39,4 +43,4 @@ function validateMessage(rawName, rawEmail, rawMessage) {
   return { name, email, message };
 }
 
-module.exports = { cleanText, EMAIL_PATTERN, validateContact, validateMessage };
+module.exports = { ADDRESS_PATTERN, ADDRESS_ERROR, cleanText, EMAIL_PATTERN, validateContact, validateMessage };

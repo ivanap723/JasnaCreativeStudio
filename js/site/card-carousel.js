@@ -1,13 +1,27 @@
-// Photo slider inside a card. Put <div class="card-carousel" data-folder="new-year" data-photos="3,21,15,11,8" data-alt="..."></div>
-// in the card: the photos are images/gallery/<folder>/<number>.jpg. Arrows or swiping change the picture; it also moves
+// Photo slider inside a card. Put <div class="card-carousel" data-folder="offices" data-photos="1,9,10,13" data-alt="..."></div>
+// in the card: the photos are images/gallery/<folder>/<number>.jpg. Or give the picture addresses directly:
+// data-urls='["/images/workshops/a.jpg", ...]' (JSON; the workshop cards use this). Arrows or swiping change the picture; it also moves
 // on by itself every few seconds (not while the mouse is over it, and not when the visitor prefers reduced motion).
+// A card made later by a script calls initCarousels() after adding its carousel.
 const SLIDE_SECONDS = 4;
 
-document.querySelectorAll(".card-carousel").forEach((box) => {
-  const photos = box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean);
+// The picture addresses of a carousel box.
+function carouselPhotos(box) {
+  if (box.dataset.urls) return JSON.parse(box.dataset.urls);
+  return box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean)
+    .map((n) => `/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg`);
+}
+
+function initCarousels() {
+  document.querySelectorAll(".card-carousel:not([data-ready])").forEach(setupCarousel);
+}
+
+function setupCarousel(box) {
+  box.dataset.ready = "true";
+  const photos = carouselPhotos(box);
   box.innerHTML = `
-    <div class="card-carousel-track">${photos.map((n, i) =>
-      `<img src="/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg" alt="${box.dataset.alt || ""} ${i + 1}" loading="lazy">`).join("")}</div>
+    <div class="card-carousel-track">${photos.map((url, i) =>
+      `<img src="${url.replace(/"/g, "&quot;")}" alt="${box.dataset.alt || ""} ${i + 1}" loading="lazy">`).join("")}</div>
     <button class="card-carousel-arrow card-carousel-prev" type="button" aria-label="Prethodna slika">&#8249;</button>
     <button class="card-carousel-arrow card-carousel-next" type="button" aria-label="Sledeća slika">&#8250;</button>`;
   const track = box.querySelector(".card-carousel-track");
@@ -50,6 +64,11 @@ document.querySelectorAll(".card-carousel").forEach((box) => {
     box.addEventListener("mouseleave", () => { paused = false; });
     box.addEventListener("focusin", () => { paused = true; });
     box.addEventListener("focusout", () => { paused = false; });
-    setInterval(() => { if (!paused) go(1); }, SLIDE_SECONDS * 1000);
+    const timer = setInterval(() => {
+      if (!box.isConnected) clearInterval(timer);   // the page redrew its cards: this slider is gone
+      else if (!paused) go(1);
+    }, SLIDE_SECONDS * 1000);
   }
-});
+}
+
+initCarousels();

@@ -28,6 +28,15 @@ function setupPhoneCheck(phoneInput) {
   });
 }
 
+// Delivery address: a street with a number (or "bb"), a comma, then the city, e.g. "Temerinska 44, Novi Sad" (postal code optional).
+function setupAddressCheck(addressInput) {
+  addressInput.placeholder = "Ulica i broj, grad";
+  addressInput.addEventListener("input", () => {
+    const valid = /^(?=[^,]*\p{L})[^,]*(?:\d|\bbb\b)[^,]*(?:,[^,]*)*,\s*(?:\d{4,6}\s*)?\p{L}[^,]*$/iu.test(addressInput.value.trim());
+    addressInput.setCustomValidity(valid ? "" : "Adresa mora imati ulicu i broj, pa grad, npr. Temerinska 44, Novi Sad.");
+  });
+}
+
 // Name and phone together (order and workshop signup forms).
 function setupContactChecks(nameInput, phoneInput) {
   setupNameCheck(nameInput);

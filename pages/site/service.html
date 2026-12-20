@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Konsultacije o dekoru poslovnog prostora | Jasna Flower Studio</title>
+  <title>Usluga | Jasna Flower Studio</title>
   <link rel="stylesheet" href="../../css/base/tokens.css">
   <link rel="stylesheet" href="../../css/base/base.css">
   <link rel="stylesheet" href="../../css/base/layout.css">
@@ -14,21 +14,9 @@
   <main class="container">
     <div class="workshop-layout">
       <div class="workshop-info">
-        <div class="workshop-facts">
-          <p class="note-highlight">Lokacija: vaš poslovni prostor</p>
-          <p class="note-highlight">Prvi korak: poziv ili mejl</p>
-        </div>
-        <p class="text-highlight">Kontaktirajte nas kako bismo zajedno diskutovali o dekoru vašeg poslovnog prostora.</p>
-
-        <section class="info-section">
-          <h3>Kako počinju konsultacije</h3>
-          <p>Konsultacije započinju telefonskim pozivom ili mejlom, gde mi ukratko iznosite svoje ideje i želje, a mi vam dajemo savete i predloge.</p>
-        </section>
-
-        <section class="info-section">
-          <h3>Sastanak uživo</h3>
-          <p>Nakon toga, zakazujemo sastanak uživo u prostorima Vaše kancelarije, kako bismo napravili detaljniji plan i stekli realni utisak o prirodi prostora koji se dekoriše.</p>
-        </section>
+        <!-- The title, the text and the pictures of the service (?usluga=<id>) are drawn by js/site/service-page.js from GET /api/services/<id>. -->
+        <h2 class="page-title" id="service-title"></h2>
+        <div id="service-details"></div>
 
         <section class="info-section">
           <h3>Zainteresovani ste?</h3>
@@ -39,8 +27,8 @@
           </div>
         </section>
       </div>
-      <aside class="workshop-pictures">
-        <div class="photo-columns" data-folder="offices" data-photos="1,2,3,4,5,6,7,8,9,10,11,12,13" data-alt="Dekoracija poslovnog prostora, slika"></div>
+      <aside class="workshop-pictures" id="service-pictures" hidden>
+        <div class="photo-columns" id="service-photos"></div>
       </aside>
     </div>
   </main>
@@ -49,5 +37,6 @@
   <script src="../../js/shared/glitter.js"></script>
   <script src="../../js/shared/photo-viewer.js"></script>
   <script src="../../js/shared/photo-columns.js"></script>
+  <script src="../../js/site/service-page.js"></script>
 </body>
 </html>

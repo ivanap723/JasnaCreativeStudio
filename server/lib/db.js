@@ -95,6 +95,22 @@ db.exec(`
     quantity    INTEGER NOT NULL DEFAULT 10   -- units left; each order subtracts, 0 = shown as sold out
   );
 `);
+// The pictures of every product (admin page "Proizvodi"), in the order shown; the first one is also kept in products.image
+// (the cart and the order pages use that one). file: file name inside images/products/.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS product_photos (
+    id         INTEGER PRIMARY KEY,
+    product_id INTEGER NOT NULL,
+    file       TEXT NOT NULL,
+    position   INTEGER NOT NULL
+  );
+`);
+// A product that had its single photo before there were several: that photo becomes its first picture.
+db.exec(`
+  INSERT INTO product_photos (product_id, file, position)
+  SELECT id, image, 1 FROM products
+  WHERE image IS NOT NULL AND image != '' AND NOT EXISTS (SELECT 1 FROM product_photos WHERE product_id = products.id)
+`);
 // A database created before products were editable: orders remember which product they were for (to give the stock back).
 if (!db.prepare("PRAGMA table_info(orders)").all().some((column) => column.name === "product_id")) {
   db.exec("ALTER TABLE orders ADD COLUMN product_id INTEGER");
@@ -167,6 +183,51 @@ db.exec(`
     email       TEXT NOT NULL,
     created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,   -- UTC
     notified_at TEXT                                       -- UTC, NULL = still waiting
+  );
+`);
+
+// Workshops added on the admin page "Radionice" (the first one, in WORKSHOPS in server/routes/workshops.js, is written in the code).
+// They are loaded into WORKSHOPS when the server starts. image: file name inside images/workshops/.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS custom_workshops (
+    id          TEXT PRIMARY KEY,
+    title       TEXT NOT NULL,
+    price       REAL NOT NULL,                              -- euros per person
+    places      INTEGER NOT NULL,
+    image       TEXT NOT NULL,
+    location    TEXT NOT NULL,
+    description TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP     -- UTC
+  );
+`);
+
+// The pictures of every workshop (admin page "Radionice"), in the order they are shown. file: path inside images/,
+// e.g. "workshops/w-123.jpg" (uploaded) or "gallery/new-year/4.jpg" (committed with the site).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS workshop_photos (
+    id          INTEGER PRIMARY KEY,
+    workshop_id TEXT NOT NULL,
+    file        TEXT NOT NULL,
+    position    INTEGER NOT NULL
+  );
+`);
+
+// Services (admin page "Usluge"): the cards on the Usluge page and the page of each service. summary: the short text on the card,
+// details: the text on the service page. The pictures are in service_photos (file: path inside images/, like workshop_photos).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS services (
+    id         INTEGER PRIMARY KEY,
+    title      TEXT NOT NULL,
+    summary    TEXT NOT NULL DEFAULT '',
+    details    TEXT NOT NULL DEFAULT '',
+    visible    INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP     -- UTC
+  );
+  CREATE TABLE IF NOT EXISTS service_photos (
+    id         INTEGER PRIMARY KEY,
+    service_id INTEGER NOT NULL,
+    file       TEXT NOT NULL,
+    position   INTEGER NOT NULL
   );
 `);
 
