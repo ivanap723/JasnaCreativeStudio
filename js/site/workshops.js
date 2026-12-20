@@ -1,18 +1,14 @@
 // Workshops page: a card is drawn for every workshop from GET /api/workshops (the data is in server/routes/workshops.js, the
 // pictures and new workshops are managed on the admin page "Radionice"). The card shows a carousel of the workshop's pictures.
-function escapeText(text) {
-  return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 function cardHtml(w) {
   return `
-    <section class="card product-card" data-workshop="${escapeText(w.id)}">
-      <div class="card-carousel" data-urls="${escapeText(JSON.stringify(w.photos))}" data-alt="${escapeText(w.title)}, slika"></div>
+    <section class="card product-card" data-workshop="${escapeHtml(w.id)}">
+      <div class="card-carousel" data-urls="${escapeHtml(JSON.stringify(w.photos))}" data-alt="${escapeHtml(w.title)}, slika"></div>
       <h3 class="card-title" data-workshop-title></h3>
       <div class="workshop-card-info">
         <p class="muted">Broj mesta: <span data-workshop-places></span></p>
         <p class="muted">Datum: <span data-workshop-date></span></p>
-        <p class="muted clamp" title="${escapeText(w.location || "")}">Lokacija: ${escapeText(w.location || "")}</p>
+        <p class="muted clamp" title="${escapeHtml(w.location || "")}">Lokacija: ${escapeHtml(w.location || "")}</p>
       </div>
       <div class="card-foot"><p><strong>Kotizacija: <span class="price-tag"><span data-workshop-price></span>€</span></strong></p></div>
       <a class="button" href="/pages/site/workshop-signup.html?radionica=${encodeURIComponent(w.id)}">Saznaj više</a>

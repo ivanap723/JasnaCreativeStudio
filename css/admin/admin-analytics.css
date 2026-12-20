@@ -101,10 +101,10 @@
 .buyer-order-list { margin: 0; padding-left: 1.5rem; }
 .buyer-order-list li { padding: 0.15rem 0; }
 .buyer-order-list .order-status { margin-left: var(--space-sm); }
-.buyer-status-pending { color: #f0d58a; background: rgba(240, 213, 138, 0.18); }     /* same colors as the order board */
-.buyer-status-ready { color: #9fd9a8; background: rgba(159, 217, 168, 0.18); }
-.buyer-status-completed { color: #96bee6; background: rgba(150, 190, 230, 0.18); }
-.buyer-status-cancelled { color: #e59a9a; background: rgba(229, 154, 154, 0.18); }
+.buyer-status-pending { color: var(--color-status-pending); background: var(--color-tint-amber); }     /* same colors as the order board */
+.buyer-status-ready { color: var(--color-status-ready); background: var(--color-tint-green); }
+.buyer-status-completed { color: var(--color-status-done); background: var(--color-tint-blue); }
+.buyer-status-cancelled { color: var(--color-status-bad); background: var(--color-tint-red); }
 
 /* Prodaja tab: section titles centered between two lines. */
 #panel-sales .analytics-block h3 {
@@ -138,7 +138,7 @@
 .split-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-sm); }
 .split-legend .legend-dot { margin-right: var(--space-xs); }
 /* The amounts on top get a transparent highlight in the color of their part of the bar. */
-.split-total strong, .split-legend strong { padding: 0 var(--space-sm); border-radius: var(--radius); background: rgba(243, 239, 230, 0.12); }
+.split-total strong, .split-legend strong { padding: 0 var(--space-sm); border-radius: var(--radius); background: var(--color-tint-light); }
 .split-legend .hl-pink { background: var(--color-tint-rose); }
 .split-legend .hl-green { background: var(--color-tint-green); }
 /* Year filter on the left of the bar, on the bar's own row; the whole group is centered (stacked on narrow screens). */

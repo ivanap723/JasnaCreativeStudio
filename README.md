@@ -93,7 +93,8 @@ Server files (`routes/` = the API, `lib/` = helpers, `server.js` at the top):
 | `db.js` | Creates the SQLite tables and adds new columns to older databases |
 | `products.js` | Product list API and the helpers the admin uses |
 | `payment.js` | Test payment gateway, payment status, cancelling unpaid orders |
-| `admin.js` | Admin login and the `/api/admin/*` routes |
+| `admin/` | Admin login (`index.js`) and one file of `/api/admin/*` routes per module (orders, products, e-mails, workshops, services, gallery) |
+| `order-actions.js` (in `lib/`) | The order rules: status changes, giving stock and money back, removing one workshop place |
 | `email.js`, `workshop-email.js` | E-mails and the e-mail log |
 | `gallery.js` | Gallery albums and photos (database), edited on the admin page "Galerija" |
 | `services.js` | Services (title, short and long text, pictures) shown on the Usluge page, edited on the admin page "Usluge" |
@@ -166,7 +167,9 @@ The admin page "Analiza podataka" works straight from the orders; nothing extra 
 - **Photos:** only JPEG (checked by the first bytes), at most 5 MB, saved under a name chosen by the server; gallery, service and workshop uploads can only delete files they created.
 - **Alerts form:** "Obavesti me" is limited to 10 requests per visitor per 10 minutes, so it cannot be used to fill other people's inboxes.
 - **Pay in person:** with `ONLINE_PAYMENT` off the server ignores a card request, whatever the browser sends.
-- **Not yet done:** no CSRF token and no security headers (HSTS and similar); the counters behind the limits are kept in memory and start from zero after a restart.
+- **CSRF:** admin requests that change something are refused when the browser says they come from another website (`Sec-Fetch-Site` / `Origin`, in `server/routes/admin/index.js`).
+- **Security headers:** frame blocking, no content-type guessing, a limited referrer, and HSTS once the site runs on HTTPS (`server/server.js`).
+- **Not yet done:** no Content-Security-Policy; the counters behind the limits are kept in memory and start from zero after a restart.
 - **Secrets:** passwords and API keys are only in `.env`, which is not in git. The database and uploaded photos are not in git either.
 
 ## Design
@@ -191,4 +194,3 @@ The admin page "Analiza podataka" works straight from the orders; nothing extra 
 - Gallery photo descriptions (alt text) are generic.
 - The admin login needs HTTPS when the site is online.
 - There are no automated tests yet.
-- Admin routes for orders, workshops, products, services and gallery are in one file (`server/routes/admin.js`); splitting it per module would make modules easier to remove.

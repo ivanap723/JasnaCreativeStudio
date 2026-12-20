@@ -15,6 +15,7 @@ const { sendOrderEmail, sendOrderStatusEmail } = require("../lib/email");
 const { WORKSHOPS, roundDate, takenPlaces, confirmPlaces, releasePlaces } = require("./workshops");
 const { notifyRestocked } = require("../lib/restock");
 const { sendWorkshopEmails } = require("../lib/workshop-email");
+const { roundMoney } = require("../lib/money");
 const { PAYMENT_TIMEOUT_MINUTES, PAYMENT_CHECK_SECONDS, PAYMENT_MAX_ATTEMPTS } = require("../lib/config");
 
 // The only cards the fake gateway knows (same idea as the test cards of real providers).
@@ -55,7 +56,7 @@ function refundCard(order, amount) {
 // An order row plus its items and total (the shape the e-mails expect).
 function withItems(order) {
   const items = db.prepare("SELECT name, price, quantity, workshop_id FROM order_items WHERE order_id = ? ORDER BY id").all(order.id);
-  const total = Math.round(items.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100;
+  const total = roundMoney(items.reduce((sum, item) => sum + item.price * item.quantity, 0));
   return { ...order, items, total };
 }
 

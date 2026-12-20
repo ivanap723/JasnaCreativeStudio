@@ -250,7 +250,7 @@ function statusMessage(order, status) {
   return messages[status];
 }
 
-// The refund sentence of the "cancelled" e-mail. refund_now / refunded_before are set by the admin cancel (see server/routes/admin.js):
+// The refund sentence of the "cancelled" e-mail. refund_now / refunded_before are set by the admin cancel (see server/lib/order-actions.js):
 // when single workshop places were refunded before, only the rest is mentioned.
 function refundLine(order) {
   if (order.refund_now > 0 && order.refunded_before > 0) {

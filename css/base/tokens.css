@@ -12,12 +12,33 @@
   --color-text-muted: #b9c7bb;
   --color-accent: #e8b4b8;        /* blush pink: links, hover, focus */
   --color-border: rgba(243, 239, 230, 0.2);
+  --color-accent-light: #f6d3d6;  /* top of the pink 3D button */
+  --color-accent-dark: #d99ba0;   /* bottom of the pink 3D button */
+  --color-button-edge: #b97f85;   /* the solid 3D edge under a pink button */
+  --color-danger-light: #f0b0b0;  /* top of the red (remove) button */
+  --color-danger-dark: #d96a6a;   /* bottom of the red (remove) button */
+
+  /* Status colors: orders, workshop lanes, payment and e-mail results (admin) */
+  --color-status-pending: #f0d58a;   /* waiting: amber */
+  --color-status-ready: #9fd9a8;     /* good: green */
+  --color-status-done: #a9c9ea;      /* finished: blue */
+  --color-status-bad: #e59a9a;       /* cancelled, failed: red */
+  --color-message-ok-bg: #1f6b43;    /* pop-up messages (message.js) */
+  --color-message-error-bg: #8a2f2f;
+  --color-message-warning-bg: #7a6420;
 
   /* Gentle tints for highlights and table rows (admin analysis), and the solid colors of the same hues for chart bars */
   --color-tint-green: rgba(159, 217, 168, 0.14);
   --color-tint-amber: rgba(240, 213, 138, 0.16);
   --color-tint-blue: rgba(150, 190, 230, 0.14);
   --color-tint-rose: rgba(232, 180, 184, 0.2);
+  --color-tint-green-strong: rgba(159, 217, 168, 0.25);
+  --color-tint-red: rgba(229, 154, 154, 0.18);
+  --color-edge-amber: rgba(240, 213, 138, 0.55);   /* borders of the order and workshop cards */
+  --color-edge-green: rgba(159, 217, 168, 0.55);
+  --color-edge-blue: rgba(150, 190, 230, 0.55);
+  --color-edge-red: rgba(229, 154, 154, 0.55);
+  --color-tint-light: rgba(243, 239, 230, 0.12);   /* a faint cream wash (labels, thumbnails) */
   --color-chart-green: #9fd9a8;
   --color-chart-amber: #f0d58a;
   --color-chart-blue: #96bee6;

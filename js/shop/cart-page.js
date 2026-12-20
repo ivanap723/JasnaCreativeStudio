@@ -7,10 +7,6 @@ let products = [];
 let workshops = [];
 let pending = null;   // an order waiting for its card payment: { reference, url, order_id, total, deadline }
 
-function escapeText(text) {
-  return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 // Cart lines joined with their product or workshop: { product, quantity } or { workshop, quantity: number of people, people }.
 // Lines whose product was deleted, hidden or sold out (or bought down to fewer pieces: the amount is lowered), or whose workshop is full or finished, are dropped.
 function cartLines() {
@@ -38,27 +34,27 @@ function storedCart(lines) {
 function lineHtml({ product: p, workshop: w, quantity, people }) {
   if (w) {
     const names = people.map((person) =>
-      `<li>${escapeText(person.name)}</li>`).join("");
+      `<li>${escapeHtml(person.name)}</li>`).join("");
     return `
-      <li class="cart-line" data-workshop="${escapeText(w.id)}">
-        <span class="cart-line-title"><a class="cart-line-link" href="/pages/site/workshop-signup.html?radionica=${encodeURIComponent(w.id)}">${escapeText(w.title)}</a></span>
+      <li class="cart-line" data-workshop="${escapeHtml(w.id)}">
+        <span class="cart-line-title"><a class="cart-line-link" href="/pages/site/workshop-signup.html?radionica=${encodeURIComponent(w.id)}">${escapeHtml(w.title)}</a></span>
         <span class="cart-line-name"><small>Radionica · €${w.price} po osobi · broj osoba: ${quantity}</small>
           <small><ul class="cart-people">${names}</ul></small></span>
-        <span class="cart-line-sum price-tag">€${Math.round(w.price * quantity * 100) / 100}</span>
+        <span class="cart-line-sum price-tag">€${roundMoney(w.price * quantity)}</span>
         <a class="button" href="/pages/site/workshop-signup.html?${w.custom ? `radionica=${encodeURIComponent(w.id)}&` : ""}izmena">Izmeni</a>
         <button class="button" type="button" data-remove>Ukloni</button>
       </li>`;
   }
   return `
       <li class="cart-line" data-id="${p.id}">
-        <span class="cart-line-title"><a class="cart-line-link" href="/pages/shop/product.html?id=${p.id}">${escapeText(p.name)}</a></span>
-        ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom>` : ""}
+        <span class="cart-line-title"><a class="cart-line-link" href="/pages/shop/product.html?id=${p.id}">${escapeHtml(p.name)}</a></span>
+        ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeHtml(p.name)}" data-zoom>` : ""}
         <span class="cart-quantity">
           <button type="button" data-change="-1" aria-label="Manje"${quantity <= 1 ? " disabled" : ""}>&minus;</button>
           <span aria-live="polite">${quantity}</span>
           <button type="button" data-change="1" aria-label="Više">+</button>
         </span>
-        <span class="cart-line-sum price-tag">€${Math.round(p.price * quantity * 100) / 100}</span>
+        <span class="cart-line-sum price-tag">€${roundMoney(p.price * quantity)}</span>
         <button class="button" type="button" data-remove>Ukloni</button>
       </li>`;
 }
@@ -73,15 +69,15 @@ function renderSuggestions() {
   list.innerHTML =
     suggestedProducts.map((p) => `
       <li class="suggestion">
-        ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom loading="lazy">` : ""}
-        <strong>${escapeText(p.name)}</strong>
+        ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeHtml(p.name)}" data-zoom loading="lazy">` : ""}
+        <strong>${escapeHtml(p.name)}</strong>
         <span class="suggestion-price price-tag">€${p.price}</span>
         <button class="button" type="button" data-suggest-add="${p.id}">Dodaj u korpu</button>
       </li>`).join("") +
     suggestedWorkshops.map((w) => `
       <li class="suggestion">
-        ${w.image_url ? `<img src="${encodeURI(w.image_url)}" alt="${escapeText(w.title)}" data-zoom loading="lazy">` : ""}
-        <strong>${escapeText(w.title)}</strong>
+        ${w.image_url ? `<img src="${encodeURI(w.image_url)}" alt="${escapeHtml(w.title)}" data-zoom loading="lazy">` : ""}
+        <strong>${escapeHtml(w.title)}</strong>
         <span class="suggestion-price price-tag">€${w.price}</span>
         <a class="button" href="/pages/site/workshop-signup.html${w.custom ? `?radionica=${encodeURIComponent(w.id)}` : ""}">Saznaj više</a>
       </li>`).join("");
@@ -115,7 +111,7 @@ function renderCart() {
   renderSuggestions();
   document.getElementById("cart-lines").innerHTML = lines.map(lineHtml).join("");
   const total = lines.reduce((sum, { product, workshop, quantity }) => sum + (workshop ? workshop.price * quantity : product.price * quantity), 0);
-  document.getElementById("cart-total").textContent = `€${Math.round(total * 100) / 100}`;
+  document.getElementById("cart-total").textContent = `€${roundMoney(total)}`;
 }
 
 // Asks the server how the order that waits for payment is doing (its reference is kept in this browser).

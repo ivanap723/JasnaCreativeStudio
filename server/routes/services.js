@@ -5,6 +5,7 @@ const path = require("node:path");
 const express = require("express");
 const db = require("../lib/db");
 const { MAX_LENGTH, SERVICE_MAX_PHOTOS } = require("../lib/config");
+const { saveJpeg, deleteFile } = require("../lib/uploads");
 
 const IMAGE_FOLDER = path.join(__dirname, "..", "..", "images", "services");
 fs.mkdirSync(IMAGE_FOLDER, { recursive: true });
@@ -57,20 +58,11 @@ function validateService(body) {
   return { service: { title, summary, details, visible: body.visible ? 1 : 0 } };
 }
 
-// Saves an uploaded JPEG (shrunk in the browser) and returns its file name, or null when it is not a JPEG.
-function saveServiceImage(bytes) {
-  const isJpeg = Buffer.isBuffer(bytes) && bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8;
-  if (!isJpeg) return null;
-  const fileName = `s-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-  fs.writeFileSync(path.join(IMAGE_FOLDER, fileName), bytes);
-  return fileName;
-}
-
 // Adds an uploaded picture to the end of a service's pictures. Returns { error, status } or { photo }.
 function addServicePhoto(serviceId, bytes) {
   const photos = photosOf(serviceId);
   if (photos.length >= SERVICE_MAX_PHOTOS) return { error: `Usluga može imati najviše ${SERVICE_MAX_PHOTOS} slika.`, status: 409 };
-  const fileName = saveServiceImage(bytes);
+  const fileName = saveJpeg(IMAGE_FOLDER, "s", bytes);
   if (!fileName) return { error: "Slika mora biti JPEG.", status: 400 };
   const id = Number(db.prepare("INSERT INTO service_photos (service_id, file, position) VALUES (?, ?, ?)")
     .run(serviceId, `services/${fileName}`, photos.length + 1).lastInsertRowid);
@@ -80,7 +72,7 @@ function addServicePhoto(serviceId, bytes) {
 // Deletes a picture file, only when it is one uploaded here (the gallery pictures belong to the site) and no service still uses it.
 function deleteServiceFile(file) {
   if (!file.startsWith("services/") || !UPLOADED_NAME.test(path.basename(file))) return;
-  if (!db.prepare("SELECT 1 FROM service_photos WHERE file = ?").get(file)) fs.rmSync(path.join(IMAGE_FOLDER, path.basename(file)), { force: true });
+  if (!db.prepare("SELECT 1 FROM service_photos WHERE file = ?").get(file)) deleteFile(IMAGE_FOLDER, file);
 }
 
 // Removes one picture. Returns an error { error, status } or null.

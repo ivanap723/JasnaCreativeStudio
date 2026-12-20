@@ -56,10 +56,6 @@ function findMatches(items, query) {
     .map((entry) => entry.item);
 }
 
-function escapeSearchText(text) {
-  return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 // Suggestions under the menu search box: shown while typing, arrow keys + Enter choose one, Esc closes.
 function setUpSuggestions() {
   const form = document.querySelector(".search-form");
@@ -91,8 +87,8 @@ function setUpSuggestions() {
     const shown = found.slice(0, MAX_SUGGESTIONS);
     if (!shown.length) { close(); return; }
     box.innerHTML = shown.map((item) => `
-      <li role="option" aria-selected="false"><a href="${escapeSearchText(item.href)}" tabindex="-1">
-        <span class="search-suggestion-kind">${escapeSearchText(item.kind)}</span> ${escapeSearchText(item.title)}
+      <li role="option" aria-selected="false"><a href="${escapeHtml(item.href)}" tabindex="-1">
+        <span class="search-suggestion-kind">${escapeHtml(item.kind)}</span> ${escapeHtml(item.title)}
       </a></li>`).join("");
     box.hidden = false;
     active = -1;

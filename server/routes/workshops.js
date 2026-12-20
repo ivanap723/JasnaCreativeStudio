@@ -8,6 +8,7 @@ const db = require("../lib/db");
 const { cleanText, EMAIL_PATTERN } = require("../lib/validation");
 const { isOverNotifyLimit } = require("../lib/notify-limit");
 const { MAX_LENGTH, WORKSHOP_MIN_PHOTOS, WORKSHOP_MAX_PHOTOS } = require("../lib/config");
+const { saveJpeg, deleteFile } = require("../lib/uploads");
 
 // Workshops open for signup. The id is stored with every signup and e-mail log entry; never change an id
 // that already has signups. The title, fee (price, in euros), places, location and description are the only copy: the workshop pages and the cart load
@@ -91,18 +92,14 @@ function removeWorkshopPhoto(workshopId, photoId) {
   db.prepare("DELETE FROM workshop_photos WHERE id = ?").run(photo.id);
   // Only uploaded files are deleted (the gallery pictures belong to the site), and only when no workshop still uses the file.
   if (photo.file.startsWith("workshops/") && !db.prepare("SELECT 1 FROM workshop_photos WHERE file = ?").get(photo.file)) {
-    fs.rmSync(path.join(IMAGE_FOLDER, path.basename(photo.file)), { force: true });
+    deleteFile(IMAGE_FOLDER, photo.file);
   }
   return null;
 }
 
 // Saves an uploaded JPEG (shrunk in the browser) and returns its file name, or null when it is not a JPEG.
 function saveWorkshopImage(bytes) {
-  const isJpeg = Buffer.isBuffer(bytes) && bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8;
-  if (!isJpeg) return null;
-  const fileName = `w-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-  fs.writeFileSync(path.join(IMAGE_FOLDER, fileName), bytes);
-  return fileName;
+  return saveJpeg(IMAGE_FOLDER, "w", bytes);
 }
 
 // Adds a workshop made on the admin page. It starts as finished ("Završena"): it is opened by setting its date and reopening it.

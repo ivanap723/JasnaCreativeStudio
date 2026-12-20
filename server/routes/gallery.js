@@ -5,6 +5,7 @@ const path = require("node:path");
 const express = require("express");
 const db = require("../lib/db");
 const { GALLERY_MAX_PHOTOS } = require("../lib/config");
+const { saveJpeg, deleteFile } = require("../lib/uploads");
 
 const UPLOAD_FOLDER_NAME = "gallery-uploads";   // inside images/; the old photos stay in images/gallery/<folder>/ (committed)
 const IMAGE_FOLDER = path.join(__dirname, "..", "..", "images", UPLOAD_FOLDER_NAME);
@@ -47,20 +48,11 @@ router.get("/api/gallery", (req, res) => {
   res.json(allAlbums().filter((album) => album.photos.length > 0).map((album) => ({ id: album.id, title: album.title, photos: album.photos.map((photo) => photo.url) })));
 });
 
-// Saves an uploaded JPEG (shrunk in the browser) and returns its file name, or null when it is not a JPEG.
-function saveGalleryImage(bytes) {
-  const isJpeg = Buffer.isBuffer(bytes) && bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8;
-  if (!isJpeg) return null;
-  const fileName = `g-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-  fs.writeFileSync(path.join(IMAGE_FOLDER, fileName), bytes);
-  return fileName;
-}
-
 // Adds an uploaded picture to the end of an album. Returns { error, status } or { photo }.
 function addGalleryPhoto(albumId, bytes) {
   const photos = photosOf(albumId);
   if (photos.length >= GALLERY_MAX_PHOTOS) return { error: `Album može imati najviše ${GALLERY_MAX_PHOTOS} slika.`, status: 409 };
-  const fileName = saveGalleryImage(bytes);
+  const fileName = saveJpeg(IMAGE_FOLDER, "g", bytes);
   if (!fileName) return { error: "Slika mora biti JPEG.", status: 400 };
   const id = Number(db.prepare("INSERT INTO gallery_photos (album_id, file, position) VALUES (?, ?, ?)")
     .run(albumId, `${UPLOAD_FOLDER_NAME}/${fileName}`, photos.length + 1).lastInsertRowid);
@@ -74,7 +66,7 @@ function removeGalleryPhoto(albumId, photoId) {
   if (!photo) return { error: "Slika ne postoji.", status: 404 };
   db.prepare("DELETE FROM gallery_photos WHERE id = ?").run(photo.id);
   if (photo.file.startsWith(`${UPLOAD_FOLDER_NAME}/`) && UPLOADED_NAME.test(path.basename(photo.file))) {
-    fs.rmSync(path.join(IMAGE_FOLDER, path.basename(photo.file)), { force: true });
+    deleteFile(IMAGE_FOLDER, photo.file);
   }
   return null;
 }

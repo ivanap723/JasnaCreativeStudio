@@ -4,12 +4,24 @@ const path = require("path");
 const db = require("./lib/db");
 const payment = require("./routes/payment");
 const { WORKSHOPS, PlaceError, reservePlace, confirmPlaces, sameNameKey } = require("./routes/workshops");
-const { cleanText, validateContact, ADDRESS_PATTERN, ADDRESS_ERROR } = require("./lib/validation");
+const { cleanText, isRealDate, validateContact, ADDRESS_PATTERN, ADDRESS_ERROR } = require("./lib/validation");
+const { inTransaction } = require("./lib/transaction");
 
 const { PORT, ONLINE_PAYMENT, TIME_ZONE, MIN_PREPARATION_HOURS, MAX_ORDER_MONTHS, MAX_ITEM_QUANTITY, MAX_ORDER_ITEMS, MAX_LENGTH } = require("./lib/config");
 
 const app = express();
 app.use(express.json());   // lets routes read JSON sent by the browser as req.body
+
+// Security headers: instructions the browser follows for every answer of this server.
+app.use((req, res, next) => {
+  res.set("X-Frame-Options", "DENY");                                   // no other website may show our pages in a frame (clickjacking)
+  res.set("X-Content-Type-Options", "nosniff");                         // the browser trusts the file type we send and does not guess
+  res.set("Referrer-Policy", "strict-origin-when-cross-origin");        // other sites only learn our address, not the page (or its secret link)
+  // HSTS: "use only HTTPS for this site from now on". Sent only on an HTTPS request (browsers ignore it on plain HTTP anyway),
+  // so it starts working by itself once the site is live with HTTPS and `trust proxy` (see "Going live" in CLAUDE.md).
+  if (req.secure) res.set("Strict-Transport-Security", "max-age=31536000");
+  next();
+});
 
 // Earliest allowed date as yyyy-mm-dd, in Serbian time (the 'sv-SE' format happens to be yyyy-mm-dd).
 function earliestOrderDate() {
@@ -83,8 +95,7 @@ function validateOrder(body) {
     if (delivery === "dostava" && !ADDRESS_PATTERN.test(address)) return { error: ADDRESS_ERROR };
 
     wanted_date = body.wanted_date;
-    const isRealDate = /^\d{4}-\d{2}-\d{2}$/.test(wanted_date) && !Number.isNaN(Date.parse(wanted_date));
-    if (!isRealDate) return { error: "Izaberite datum." };
+    if (!isRealDate(wanted_date)) return { error: "Izaberite datum." };
     if (new Date(`${wanted_date}T00:00:00Z`).getUTCDay() === 0) return { error: "Nedeljom ne radimo. Izaberite drugi datum." };
     if (wanted_date < earliestOrderDate()) return { error: `Izaberite datum koji je najmanje ${MIN_PREPARATION_HOURS} sati od danas.` };
     if (wanted_date > latestOrderDate()) return { error: `Izaberite datum najviše ${MAX_ORDER_MONTHS} meseca unapred.` };
@@ -100,14 +111,10 @@ function validateOrder(body) {
   };
 }
 
-// POST /api/orders -> saves a new order with status 'pending' and payment 'unpaid', and answers with the payment page address.
-// The e-mails are sent only after the payment succeeded (server/routes/payment.js).
-app.post("/api/orders", (req, res) => {
-  const { error, order } = validateOrder(req.body ?? {});
-  if (error) return res.status(400).json({ error });
-
-  // Save the order and use up the stock as ONE unit of work (a transaction): either everything
-  // happens or nothing does, so an order can never be saved without its stock being subtracted.
+// Saves a validated order and uses up the stock as ONE unit of work (a transaction): either everything
+// happens or nothing does, so an order can never be saved without its stock being subtracted.
+// Returns the new order number; throws OutOfStockError or PlaceError (the order is then not saved at all).
+function saveOrder(order, paymentReference) {
   const useStock = db.prepare(
     "UPDATE products SET quantity = quantity - ? WHERE id = ? AND visible = 1 AND quantity >= ?"
   );
@@ -118,18 +125,15 @@ app.post("/api/orders", (req, res) => {
   );
   const insertItem = db.prepare("INSERT INTO order_items (order_id, product_id, workshop_id, name, price, quantity) VALUES (?, ?, ?, ?, ?, ?)");
 
-  const { reference, url } = payment.createPayment();
-  let id;
-  db.exec("BEGIN IMMEDIATE");   // take the write lock right away, so nobody else changes stock in between
-  try {
+  return inTransaction(() => {   // a thrown error undoes every subtraction made so far
     for (const item of order.items) {
       if (!item.product_id) continue;   // a workshop place: no stock
       // changes === 0 means: product gone, hidden, or not enough left (checked again, right now).
       if (useStock.run(item.quantity, item.product_id, item.quantity).changes === 0) throw new OutOfStockError();
     }
     const result = insertOrder.run(order.product, order.buyer_name, order.buyer_email,
-      order.buyer_phone, order.delivery, order.address, order.wanted_date, order.payment_method === "cod" ? "cod" : "unpaid", reference);
-    id = Number(result.lastInsertRowid);
+      order.buyer_phone, order.delivery, order.address, order.wanted_date, order.payment_method === "cod" ? "cod" : "unpaid", paymentReference);
+    const id = Number(result.lastInsertRowid);
     // Order numbers can be reused after an order row was deleted by hand: never inherit its old items.
     db.prepare("DELETE FROM order_items WHERE order_id = ?").run(id);
     for (const item of order.items) {
@@ -143,9 +147,21 @@ app.post("/api/orders", (req, res) => {
       confirmPlaces(id);
       if (order.delivery === "radionica") db.prepare("UPDATE orders SET status = 'completed' WHERE id = ?").run(id);
     }
-    db.exec("COMMIT");
+    return id;
+  });
+}
+
+// POST /api/orders -> saves a new order with status 'pending' and payment 'unpaid', and answers with the payment page address.
+// The e-mails are sent only after the payment succeeded (server/routes/payment.js).
+app.post("/api/orders", (req, res) => {
+  const { error, order } = validateOrder(req.body ?? {});
+  if (error) return res.status(400).json({ error });
+
+  const { reference, url } = payment.createPayment();
+  let id;
+  try {
+    id = saveOrder(order, reference);
   } catch (err) {
-    db.exec("ROLLBACK");   // undo every subtraction made so far
     if (err instanceof OutOfStockError) {
       return res.status(409).json({ error: "Neki proizvod iz korpe je upravo rasprodat. Osvežite korpu." });
     }

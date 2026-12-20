@@ -1,5 +1,5 @@
 // Admin page "Analiza podataka": read-only numbers worked out from the orders, order lines and workshop signups.
-// Nothing is stored here; every request counts again. Mounted inside the admin router (server/routes/admin.js), so the login is required.
+// Nothing is stored here; every request counts again. Mounted inside the admin router (server/routes/admin/index.js), so the login is required.
 //
 // What counts as what:
 //   sale       = an order that is not cancelled and was paid by card, is paid on the spot ("cod"), or is an old order without online payment.
@@ -11,13 +11,13 @@ const express = require("express");
 const db = require("../lib/db");
 const { WORKSHOPS, currentRound, roundDate, workshopStatus } = require("./workshops");
 const { TIME_ZONE } = require("../lib/config");
+const { roundMoney } = require("../lib/money");
 
 const router = express.Router();
 
 const isSale = (order) => order.status !== "cancelled" && ["paid", "cod", "none"].includes(order.payment_status);
 const isCancelled = (order) => order.status === "cancelled" && order.payment_status !== "expired";
 const isUnpaid = (order) => order.status === "cancelled" && order.payment_status === "expired";
-const round2 = (number) => Math.round(number * 100) / 100;
 
 // The day an order was placed, "2026-12-13", in Serbian time (the database keeps UTC): sales belong to the day the owner sees.
 function localDay(utcText) {
@@ -107,14 +107,14 @@ router.get("/api/admin/analytics/sales", (req, res) => {
     .map((row) => ({ workshop_id: row.workshop_id, name: WORKSHOPS[row.workshop_id].title, asked: row.asked, waiting: row.waiting, status: workshopStatus(row.workshop_id) }))
     .sort((a, b) => b.asked - a.asked || a.name.localeCompare(b.name, "sr"));
 
-  const sorted = (group) => [...group.values()].map((e) => ({ ...e, revenue: round2(e.revenue) }))
+  const sorted = (group) => [...group.values()].map((e) => ({ ...e, revenue: roundMoney(e.revenue) }))
     .sort((a, b) => b.sold - a.sold || a.name.localeCompare(b.name, "sr"));
   const productList = sorted(products).map((p) => {
     const now = p.product_id ? stock.get(p.product_id) : null;
     return { ...p, in_stock: now ? now.quantity : null, deleted: !now };
   });
   const workshopList = sorted(workshops).map((w) => ({ ...w, name: WORKSHOPS[w.id] ? WORKSHOPS[w.id].title : w.name }));
-  const totals = (list) => ({ pieces: list.reduce((n, e) => n + e.sold, 0), revenue: round2(list.reduce((n, e) => n + e.revenue, 0)) });
+  const totals = (list) => ({ pieces: list.reduce((n, e) => n + e.sold, 0), revenue: roundMoney(list.reduce((n, e) => n + e.revenue, 0)) });
 
   // Paid places per round of every workshop (newest round first).
   const paidIn = db.prepare("SELECT COUNT(*) AS n FROM workshop_signups WHERE workshop_id = ? AND round = ? AND status = 'accepted'");
@@ -130,7 +130,7 @@ router.get("/api/admin/analytics/sales", (req, res) => {
     workshops: { totals: totals(workshopList), list: workshopList, rounds, asked: askedWorkshops },
     per_day: month ? daysOfMonth(year, Number(month), days) : [],
     per_month: [...months.entries()].sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, m]) => ({ month, products: round2(m.products), workshops: round2(m.workshops) })),
+      .map(([month, m]) => ({ month, products: roundMoney(m.products), workshops: roundMoney(m.workshops) })),
   });
 });
 
@@ -139,7 +139,7 @@ function daysOfMonth(year, month, days) {
   const count = new Date(Number(year), month, 0).getDate();
   return Array.from({ length: count }, (_, i) => {
     const row = days.get(`${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`);
-    return { day: i + 1, products: round2(row ? row.products : 0), workshops: round2(row ? row.workshops : 0) };
+    return { day: i + 1, products: roundMoney(row ? row.products : 0), workshops: roundMoney(row ? row.workshops : 0) };
   });
 }
 
@@ -175,7 +175,7 @@ router.get("/api/admin/analytics/buyers", (req, res) => {
     }
   }
   res.json([...buyers.values()].map((b) => ({
-    ...b, spent: round2(b.spent), cancelled_value: round2(b.cancelled_value), refunded: round2(b.refunded),
+    ...b, spent: roundMoney(b.spent), cancelled_value: roundMoney(b.cancelled_value), refunded: roundMoney(b.refunded),
   })));
 });
 

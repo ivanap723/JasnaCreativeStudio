@@ -7,6 +7,8 @@ const db = require("../lib/db");
 const { MAX_STOCK_QUANTITY, MAX_LENGTH, PRODUCT_MAX_PHOTOS } = require("../lib/config");
 const { cleanText, EMAIL_PATTERN } = require("../lib/validation");
 const { isOverNotifyLimit } = require("../lib/notify-limit");
+const { roundMoney } = require("../lib/money");
+const { saveJpeg, deleteFile } = require("../lib/uploads");
 
 const IMAGE_FOLDER = path.join(__dirname, "..", "..", "images", "products");
 fs.mkdirSync(IMAGE_FOLDER, { recursive: true });
@@ -62,7 +64,7 @@ function validateProduct(body) {
 
   if (typeof body.visible !== "boolean") return { error: "visible mora biti true ili false." };
 
-  return { product: { name, price: Math.round(price * 100) / 100, dimensions, description, quantity, visible: body.visible ? 1 : 0 } };
+  return { product: { name, price: roundMoney(price), dimensions, description, quantity, visible: body.visible ? 1 : 0 } };
 }
 
 // [{ id, file, url }] the pictures of a product in the order shown.
@@ -77,25 +79,11 @@ function syncFirstPhoto(productId) {
   db.prepare("UPDATE products SET image = ? WHERE id = ?").run(first ? first.file : null, productId);
 }
 
-// Deletes a photo file (only inside images/products/; the name comes from our own database).
-function deleteImageFile(fileName) {
-  if (fileName) fs.rmSync(path.join(IMAGE_FOLDER, path.basename(fileName)), { force: true });
-}
-
-// Saves an uploaded JPEG (the admin page shrinks every photo to a JPEG first) and returns its file name, or null when it is not a JPEG.
-function saveImageFile(productId, bytes) {
-  const isJpeg = Buffer.isBuffer(bytes) && bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8;
-  if (!isJpeg) return null;
-  const fileName = `${productId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`;   // a new name each time, so browsers do not show an old photo
-  fs.writeFileSync(path.join(IMAGE_FOLDER, fileName), bytes);
-  return fileName;
-}
-
 // Adds an uploaded picture to the end of a product's pictures. Returns { error, status } or { photo }.
 function addProductPhoto(productId, bytes) {
   const photos = photosOf(productId);
   if (photos.length >= PRODUCT_MAX_PHOTOS) return { error: `Proizvod može imati najviše ${PRODUCT_MAX_PHOTOS} slika.`, status: 409 };
-  const fileName = saveImageFile(productId, bytes);
+  const fileName = saveJpeg(IMAGE_FOLDER, productId, bytes);
   if (!fileName) return { error: "Slika mora biti JPEG.", status: 400 };
   const id = Number(db.prepare("INSERT INTO product_photos (product_id, file, position) VALUES (?, ?, ?)").run(productId, fileName, photos.length + 1).lastInsertRowid);
   syncFirstPhoto(productId);
@@ -107,14 +95,14 @@ function removeProductPhoto(productId, photoId) {
   const photo = db.prepare("SELECT id, file FROM product_photos WHERE id = ? AND product_id = ?").get(photoId, productId);
   if (!photo) return { error: "Slika ne postoji.", status: 404 };
   db.prepare("DELETE FROM product_photos WHERE id = ?").run(photo.id);
-  deleteImageFile(photo.file);
+  deleteFile(IMAGE_FOLDER, photo.file);
   syncFirstPhoto(productId);
   return null;
 }
 
 // Removes all pictures of a product (it was deleted).
 function removeAllProductPhotos(productId) {
-  db.prepare("SELECT file FROM product_photos WHERE product_id = ?").all(productId).forEach((photo) => deleteImageFile(photo.file));
+  db.prepare("SELECT file FROM product_photos WHERE product_id = ?").all(productId).forEach((photo) => deleteFile(IMAGE_FOLDER, photo.file));
   db.prepare("DELETE FROM product_photos WHERE product_id = ?").run(productId);
 }
 

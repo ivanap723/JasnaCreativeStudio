@@ -1,15 +1,5 @@
-// Shared by the admin pages: safe text, server calls, and the little admin navigation.
+// Shared by the admin pages: server calls, and the little admin navigation.
 // The browser sends the admin login automatically (the server asked for it when the page opened).
-
-// Text typed by buyers must never be put into HTML as it is.
-function escapeHtml(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 // The server stores times in UTC ("2026-11-27 07:53:49"); show them in Serbian time.
 function formatUtcTime(utcText) {

@@ -5,7 +5,7 @@
 const LANE_LABELS = { active: "Aktivna", full: "Popunjena", finished: "Završena" };
 const LANES = ["active", "full", "finished"];   // left to right
 
-// Buttons per lane: [new status, button text]. Mirrors the status change rules in server/routes/admin.js.
+// Buttons per lane: [new status, button text]. Mirrors the status change rules in server/routes/admin/workshops.js.
 const WORKSHOP_ACTIONS = {
   active: [["finished", "Označi kao završenu"]],
   full: [["finished", "Označi kao završenu"]],
@@ -176,7 +176,7 @@ async function changeStatus(id, newStatus) {
   loadWorkshops().catch(() => {});
 }
 
-// Removes one person who cancelled: her place is freed and she is e-mailed (server/routes/admin.js).
+// Removes one person who cancelled: her place is freed and she is e-mailed (server/lib/order-actions.js).
 async function removeSignup(id, name) {
   if (!confirm(`Ukloniti osobu ${name} sa liste? Dobiće email da je prijava otkazana, a ako je porudžbina plaćena karticom, vraća se kotizacija za tu osobu.`)) return;
   showAdminMessage("Čuvanje…", "info");

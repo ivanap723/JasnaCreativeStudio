@@ -8,7 +8,7 @@ function formatDate(isoDate) {
   return isoDate.split("-").reverse().join(".") + ".";
 }
 function euro(value) {
-  return `€${Math.round(value * 100) / 100}`;
+  return `€${roundMoney(value)}`;
 }
 // Lower case without accents (č = c, đ = d), so "cvece" finds "Cveće".
 function plain(text) {
@@ -177,7 +177,7 @@ let perDay = [];     // the money per day of the chosen month (empty when no mon
 // One chart column from a { products, workshops } row (or none = 0). kind: "all" (two colors in one column), "products" or "workshops".
 function salesColumn(label, row, kind, selected, key) {
   const value = row ? (kind === "all" ? row.products + row.workshops : row[kind]) : 0;
-  const column = { label, value: Math.round(value * 100) / 100, selected, key };
+  const column = { label, value: roundMoney(value), selected, key };
   if (kind === "all") column.parts = [{ value: row ? row.products : 0, tone: "", name: "Proizvodi" }, { value: row ? row.workshops : 0, tone: "green", name: "Radionice" }];
   return column;
 }
@@ -458,10 +458,10 @@ function extraSheets(tab) {
       ...MONTH_FULL.map((name, i) => {
         const row = perMonth.find((m) => m.month === `${year}-${String(i + 1).padStart(2, "0")}`);
         const products = row ? row.products : 0, workshops = row ? row.workshops : 0;
-        return [name, products, workshops, Math.round((products + workshops) * 100) / 100];
+        return [name, products, workshops, roundMoney(products + workshops)];
       })] }];
     if (salesMonth.value) sheets.push({ name: `Po danima ${MONTH_FULL[Number(salesMonth.value) - 1]}`, rows: [["Dan", "Proizvodi (€)", "Radionice (€)", "Ukupno (€)"],
-      ...perDay.map((d) => [d.day, d.products, d.workshops, Math.round((d.products + d.workshops) * 100) / 100])] });
+      ...perDay.map((d) => [d.day, d.products, d.workshops, roundMoney(d.products + d.workshops)])] });
     return sheets;
   }
   if (tab === "buyers" && buyerWays) {

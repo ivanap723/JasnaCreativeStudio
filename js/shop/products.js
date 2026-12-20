@@ -13,8 +13,8 @@ function renderProducts(products) {
       <li class="card product-card${p.available ? "" : " product-sold-out"}">
         ${p.available ? "" : '<span class="sold-out-tag">Rasprodato</span>'}
         ${productPhotoHtml(p)}
-        <h3 class="card-title"><a class="product-link" href="/pages/shop/product.html?id=${p.id}">${escapeText(p.name)}</a></h3>
-        <p class="muted product-dimensions">Dimenzije: ${escapeText(p.dimensions)}</p>
+        <h3 class="card-title"><a class="product-link" href="/pages/shop/product.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
+        <p class="muted product-dimensions">Dimenzije: ${escapeHtml(p.dimensions)}</p>
         <div class="card-foot">
           <p class="muted">Dostupno: ${p.quantity}</p>
           <p class="product-price price-tag">€${p.price}</p>
@@ -34,15 +34,11 @@ function renderProducts(products) {
 // One photo: the big photo (click to enlarge). Several: a slider (js/site/card-carousel.js) whose pictures can also be enlarged.
 function productPhotoHtml(p) {
   const photos = p.photos || [];
-  if (photos.length > 1) return `<div class="card-carousel" data-urls="${escapeText(JSON.stringify(photos))}" data-alt="${escapeText(p.name)}, slika"></div>`;
-  return p.image ? `<img class="product-photo" data-zoom src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" loading="lazy">` : "";
+  if (photos.length > 1) return `<div class="card-carousel" data-urls="${escapeHtml(JSON.stringify(photos))}" data-alt="${escapeHtml(p.name)}, slika"></div>`;
+  return p.image ? `<img class="product-photo" data-zoom src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">` : "";
 }
 
 // Names and descriptions are typed in the admin: never put them into HTML as they are.
-function escapeText(text) {
-  return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 // "Dodaj u korpu" puts one piece of the product in the cart.
 document.getElementById("product-list").addEventListener("click", (e) => {
   const button = e.target.closest("button[data-add]");

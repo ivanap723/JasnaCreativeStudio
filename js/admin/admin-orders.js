@@ -8,7 +8,7 @@ const PAYMENT_LABELS = {
 };
 const LANES = ["pending", "ready", "completed", "cancelled"];   // left to right
 
-// Buttons shown for each status: [new status, button text]. Mirrors ALLOWED_STATUS_CHANGES in server/routes/admin.js.
+// Buttons shown for each status: [new status, button text]. Mirrors ALLOWED_STATUS_CHANGES in server/lib/order-actions.js.
 const STATUS_ACTIONS = {
   pending: [["ready", "Označi kao spremnu"], ["cancelled", "Otkaži"]],
   ready: [["completed", "Označi kao dostavljenu"], ["pending", "Vrati u poručene"], ["cancelled", "Otkaži"]],
@@ -41,9 +41,9 @@ function formatDate(isoDate) {
 }
 
 // One line of the order: the amount in bold, the name (a workshop has a tag), and the line total at the right edge.
-// A removed workshop place is crossed out and greyed; an open one has a button to remove it (server/routes/admin.js).
+// A removed workshop place is crossed out and greyed; an open one has a button to remove it (server/lib/order-actions.js).
 function itemHtml(item, order) {
-  const money = (value) => `€${Math.round(value * 100) / 100}`;
+  const money = (value) => `€${roundMoney(value)}`;
   const line = (cancelled) => `<span class="item-line${cancelled ? " item-cancelled" : ""}">
     <span class="item-name"><strong>${item.quantity} ×</strong> ${item.workshop_id ? '<span class="item-tag">Radionica</span> ' : ""}${cancelled ? "<s>" : ""}${escapeHtml(item.name)}${cancelled ? "</s> (otkazano)" : ""}</span>
     <span class="item-price">${cancelled ? "<s>" : ""}${money(item.quantity * item.price)}${cancelled ? "</s>" : ""}</span></span>`;
@@ -60,7 +60,7 @@ function orderHtml(order) {
   const rows = [
     order.items.length ? ["Stavke", `<ul class="order-items">${order.items.map((item) => `<li>${itemHtml(item, order)}</li>`).join("")}</ul>`] : null,
     // The sum sits under the item prices (same right edge), then the payment status and, if any, the refund.
-    order.items.length ? ["Ukupno za plaćanje", `<span class="item-line"><span></span><span class="item-price">€${Math.round(order.total * 100) / 100}</span></span>`] : null,
+    order.items.length ? ["Ukupno za plaćanje", `<span class="item-line"><span></span><span class="item-price">€${roundMoney(order.total)}</span></span>`] : null,
     ["Plaćanje", `<div class="cell-center"><span class="order-status pay-${order.payment_status}">${escapeHtml(PAYMENT_LABELS[order.payment_status] || order.payment_status)}</span></div>`],
     order.refunded_amount > 0 ? ["Vraćeno na karticu", `<span class="item-line"><span></span><span class="item-price">€${order.refunded_amount}</span></span>`] : null,
     // What you need to prepare the order sits right under the items.

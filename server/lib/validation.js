@@ -17,6 +17,11 @@ const PHONE_PATTERN = /^(\+381|0)6\d{7,8}$/;
 const ADDRESS_PATTERN = /^(?=[^,]*\p{L})[^,]*(?:\d|\bbb\b)[^,]*(?:,[^,]*)*,\s*(?:\d{4,6}\s*)?\p{L}[^,]*$/iu;
 const ADDRESS_ERROR = "Adresa mora imati ulicu i broj, pa grad, npr. Temerinska 44, Novi Sad.";
 
+// "2027-01-15" is a real calendar date (so "2027-02-30" is refused).
+function isRealDate(text) {
+  return typeof text === "string" && /^\d{4}-\d{2}-\d{2}$/.test(text) && new Date(`${text}T00:00:00Z`).toISOString().slice(0, 10) === text;
+}
+
 // Checks name, e-mail and phone. Returns { error } (in Serbian) or { name, email, phone } (cleaned).
 function validateContact(rawName, rawEmail, rawPhone) {
   const name = cleanText(rawName, MAX_LENGTH.name);
@@ -43,4 +48,4 @@ function validateMessage(rawName, rawEmail, rawMessage) {
   return { name, email, message };
 }
 
-module.exports = { ADDRESS_PATTERN, ADDRESS_ERROR, cleanText, EMAIL_PATTERN, validateContact, validateMessage };
+module.exports = { ADDRESS_PATTERN, ADDRESS_ERROR, cleanText, isRealDate, EMAIL_PATTERN, validateContact, validateMessage };
