@@ -9,7 +9,7 @@ async function showProduct() {
     return;
   }
   const p = await response.json();
-  document.title = `${p.name} | Jasna Flower Studio`;
+  document.title = `${p.name} | ${SITE.name}`;
   document.getElementById("product-title").textContent = p.name;
   const dimensions = document.getElementById("product-dimensions");
   dimensions.textContent = p.dimensions ? `Dimenzije: ${p.dimensions}` : "";

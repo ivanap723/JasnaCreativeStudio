@@ -229,6 +229,10 @@
 .workshop-photo-list img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 .workshop-photo-list .button { padding: var(--space-xs) var(--space-sm); font-size: 0.85rem; min-height: 0; }
 .workshop-photo-list .button:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-form .gallery-photos .workshop-photo-list { gap: var(--space-md); }   /* space between the rows of gallery photos */
+.admin-form .gallery-photos .workshop-photo-list li { gap: var(--space-sm); }   /* space between a photo and its buttons */
+.gallery-photo-buttons { display: flex; gap: var(--space-xs); }   /* arrows and "Ukloni" under a gallery photo */
+.gallery-photo-buttons .button { flex: 1; padding-inline: var(--space-xs); }
 /* "Dodaj radionicu" form on the workshops board: one column, never wider than the page. */
 .new-workshop-form { display: grid; gap: var(--space-md); max-width: 100%; margin: var(--space-md) 0; }   /* as wide as the page, never wider */
 .new-workshop-form[hidden] { display: none; }

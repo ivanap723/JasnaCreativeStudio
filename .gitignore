@@ -36,3 +36,6 @@ Thumbs.db
 
 # Vite cache
 .vite/
+
+# Gallery photos uploaded on the admin page (same; the original photos in images/gallery/ are committed)
+images/gallery-uploads/

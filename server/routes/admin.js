@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const db = require("../lib/db");
 const { sendOrderStatusEmail } = require("../lib/email");
 const { validateProduct, photosOf: productPhotos, addProductPhoto, removeProductPhoto, removeAllProductPhotos } = require("./products");
+const { allAlbums, photosOf: galleryPhotos, addGalleryPhoto, removeGalleryPhoto, orderGalleryPhotos } = require("./gallery");
 const { validateService, photosOf: servicePhotos, addServicePhoto, removeServicePhoto, removeService } = require("./services");
 const { notifyRestocked } = require("../lib/restock");
 const { sendCancellationEmail, sendBuyerPlaceRemovedEmail } = require("../lib/workshop-email");
@@ -534,6 +535,40 @@ router.delete("/api/admin/services/:id/photos/:photoId", (req, res) => {
   if (!service) return res.status(404).json({ error: "Usluga ne postoji." });
   if (service.visible === 1 && servicePhotos(id).length <= 1) return res.status(409).json({ error: "Prikazana usluga mora imati bar jednu sliku. Prvo je sakrijte." });
   const failure = removeServicePhoto(id, Number(req.params.photoId));
+  if (failure) return res.status(failure.status).json({ error: failure.error });
+  res.json({ id });
+});
+
+// ---- Gallery (admin page "Galerija") ----
+
+// GET /api/admin/gallery -> all albums with their photos.
+router.get("/api/admin/gallery", (req, res) => {
+  res.json(allAlbums());
+});
+
+// POST /api/admin/gallery/2/photos  (the body is the JPEG file itself) -> adds a photo to the album, answers { photo: { id, url } }.
+router.post("/api/admin/gallery/:id/photos", express.raw({ type: "image/jpeg", limit: "5mb" }), (req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare("SELECT 1 FROM gallery_albums WHERE id = ?").get(id)) return res.status(404).json({ error: "Album ne postoji." });
+  const { error, status, photo } = addGalleryPhoto(id, req.body);
+  if (error) return res.status(status).json({ error });
+  res.status(201).json({ photo });
+});
+
+// PUT /api/admin/gallery/2/order  { ids: [photo ids in the new order] }
+router.put("/api/admin/gallery/:id/order", (req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare("SELECT 1 FROM gallery_albums WHERE id = ?").get(id)) return res.status(404).json({ error: "Album ne postoji." });
+  const failure = orderGalleryPhotos(id, (req.body ?? {}).ids);
+  if (failure) return res.status(failure.status).json({ error: failure.error });
+  res.json({ photos: galleryPhotos(id) });
+});
+
+// DELETE /api/admin/gallery/2/photos/7 -> takes a photo out of the album.
+router.delete("/api/admin/gallery/:id/photos/:photoId", (req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare("SELECT 1 FROM gallery_albums WHERE id = ?").get(id)) return res.status(404).json({ error: "Album ne postoji." });
+  const failure = removeGalleryPhoto(id, Number(req.params.photoId));
   if (failure) return res.status(failure.status).json({ error: failure.error });
   res.json({ id });
 });

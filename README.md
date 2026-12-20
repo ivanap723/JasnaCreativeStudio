@@ -75,7 +75,7 @@ All settings you may want to change (port, 48 h minimum, payment time limit, lim
 pages/     index.html, site/ (gallery, services, workshops, contact), shop/ (products, cart, payment, search), admin/ (password protected)
 css/       base/ (tokens.css: colors, fonts, sizes, change the look here first; base.css, layout.css), shop/, site/, admin/
 js/        one small script per job, in shared/ (every page), shop/ (products, cart, payment), site/ (gallery, contact, workshops), admin/
-images/    gallery/, arrangement.png, logo.png, products/ (uploaded photos)
+images/    gallery/, arrangement.png, logo.png, products/ and gallery-uploads/ (uploaded photos)
 server/    server.js (Express app), routes/ (the API), lib/ (database, settings, e-mails, checks), data.db (not committed)
 specs/     one design handoff spec per page
 CLAUDE.md  detailed notes on every file and rule (for the owner and AI assistants)
@@ -92,6 +92,7 @@ Server files (`routes/` = the API, `lib/` = helpers, `server.js` at the top):
 | `payment.js` | Test payment gateway, payment status, cancelling unpaid orders |
 | `admin.js` | Admin login and the `/api/admin/*` routes |
 | `email.js`, `workshop-email.js` | E-mails and the e-mail log |
+| `gallery.js` | Gallery albums and photos (database), edited on the admin page "Galerija" |
 | `services.js` | Services (title, short and long text, pictures) shown on the Usluge page, edited on the admin page "Usluge" |
 | `workshops.js` | Workshops (title, fee, places) and the helpers that hold, confirm and free a place |
 | `contact.js`, `validation.js` | Contact form and the shared input checks |

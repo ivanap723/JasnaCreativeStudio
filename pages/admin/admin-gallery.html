@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin: Galerija</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/admin/admin.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <header class="page-header">
+    <h2 class="page-title">Galerija</h2>
+  </header>
+  <main class="container container-wide">
+    <nav id="admin-nav" aria-label="Admin"></nav>
+
+    <p class="muted">Ovde birate koje slike posetioci vide u svakom albumu na stranici „Galerija“. Slike se dodaju, uklanjaju i premeštaju (strelicama) odmah, bez dugmeta „Sačuvaj“. Album bez slika se ne prikazuje na sajtu. Uklanjanjem slike iz albuma prvobitne slike sajta ostaju sačuvane na serveru, a slike koje ste vi dodali se brišu.</p>
+    <p id="admin-status" role="status"></p>
+
+    <ul id="album-list" class="product-list"></ul>
+  </main>
+  <script src="../../js/shared/site-config.js"></script>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/site-search.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/admin/admin-common.js"></script>
+  <script src="../../js/admin/admin-gallery.js"></script>
+</body>
+</html>

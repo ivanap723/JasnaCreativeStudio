@@ -1,23 +1,11 @@
-// Gallery page: builds one carousel per entry in CAROUSELS.
-// Photos live in images/gallery/<folder>/1.jpg, 2.jpg, ... <count>.jpg.
-// To add photos: copy them into the folder, then raise `count`.
-// To add a carousel: add one line with a new folder.
-const CAROUSELS = [
-  { title: "Novogodišnja dekoracija", folder: "new-year", count: 22 },
-  { title: "Uskršnja dekoracija", folder: "easter", count: 6 },
-  { title: "Dekoracija poslovnog prostora", folder: "offices", count: 13 },
-  { title: "Venčanja", folder: "weddings", count: 32 },
-  { title: "Buketi", folder: "bouquets", count: 6 },
-];
+// Gallery page: builds one carousel per album from GET /api/gallery ({ title, photos: [picture addresses] }).
+// The albums and which photos they show are edited on the admin page "Galerija".
 
 const SPEED = 30;                // pixels per second (slow)
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function itemsFor(carousel) {
-  return Array.from({ length: carousel.count }, (_, i) => ({
-    src: `/images/gallery/${carousel.folder}/${i + 1}.jpg`,
-    alt: `${carousel.title}, photo ${i + 1}`,
-  }));
+function itemsFor(album) {
+  return album.photos.map((src, i) => ({ src, alt: `${album.title}, photo ${i + 1}` }));
 }
 
 function renderItem(item, index) {
@@ -151,4 +139,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") showPhoto(photoIndex + 1);
 });
 
-CAROUSELS.forEach(renderCarousel);
+fetch("/api/gallery")
+  .then((response) => response.json())
+  .then((albums) => albums.forEach(renderCarousel))
+  .catch(() => { carouselsEl.textContent = "Galerija trenutno nije dostupna."; });

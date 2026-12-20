@@ -236,4 +236,20 @@ db.exec(`
   );
 `);
 
+// Gallery (admin page "Galerija"): the albums (carousels) on the Galerija page and their photos in order.
+// file: path inside images/ (old photos "gallery/<folder>/N.jpg", uploaded ones "gallery-uploads/g-....jpg").
+db.exec(`
+  CREATE TABLE IF NOT EXISTS gallery_albums (
+    id       INTEGER PRIMARY KEY,
+    title    TEXT NOT NULL,
+    position INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS gallery_photos (
+    id       INTEGER PRIMARY KEY,
+    album_id INTEGER NOT NULL,
+    file     TEXT NOT NULL,
+    position INTEGER NOT NULL
+  );
+`);
+
 module.exports = db;

@@ -173,6 +173,7 @@ app.use(payment.router);
 // Workshop signups.
 app.use(require("./routes/workshops").router);
 app.use(require("./routes/services").router);
+app.use(require("./routes/gallery").router);
 
 // Contact form messages (sent to you by e-mail).
 app.use(require("./routes/contact").router);

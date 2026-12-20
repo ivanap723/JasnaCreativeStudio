@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kontakt | Jasna Flower Studio</title>
+  <title>Kontakt</title>
   <link rel="stylesheet" href="../../css/base/tokens.css">
   <link rel="stylesheet" href="../../css/base/base.css">
   <link rel="stylesheet" href="../../css/base/layout.css">
@@ -53,14 +53,15 @@
       <p id="form-status" role="status"></p>
     </form>
     <!-- Preview of the Instagram profile, made by Instagram itself (the link below the page works even if it does not load). -->
-    <iframe class="instagram-preview" src="https://www.instagram.com/flower_studio_jasna/embed/" title="Instagram: flower_studio_jasna" loading="lazy"></iframe>
+    <iframe class="instagram-preview" data-site-instagram-embed loading="lazy"></iframe>
     </div>
   </main>
   <footer class="contact-info">
-    <p>Adresa: Ulica 123, Zrenjanin</p>
-    <p>Email adresa: <a href="mailto:jasnaflowershop@email.com">jasnaflowershop@email.com</a></p>
-    <p>Instagram: <a href="https://www.instagram.com/flower_studio_jasna/" target="_blank" rel="noopener">@flower_studio_jasna</a></p>
+    <p>Adresa: <span data-site="address"></span></p>
+    <p>Email adresa: <a data-site-href="mailto" data-site="email"></a></p>
+    <p>Instagram: <a data-site-href="instagram" data-site="instagram" target="_blank" rel="noopener"></a></p>
   </footer>
+  <script src="../../js/shared/site-config.js"></script>
   <script src="../../js/shared/layout.js"></script>
   <script src="../../js/shared/site-search.js"></script>
   <script src="../../js/shared/glitter.js"></script>

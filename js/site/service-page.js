@@ -35,7 +35,7 @@ async function showService() {
     const response = await fetch(`/api/services/${encodeURIComponent(id)}`);
     if (!response.ok) throw new Error();
     const service = await response.json();
-    document.title = `${service.title} | Jasna Flower Studio`;
+    document.title = `${service.title} | ${SITE.name}`;
     title.textContent = service.title;
     showDetails(service.details || "");
     const photos = document.getElementById("service-photos");

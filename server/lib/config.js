@@ -21,6 +21,7 @@ module.exports = {
   WORKSHOP_MIN_PHOTOS: 4,
   WORKSHOP_MAX_PHOTOS: 12,
   PRODUCT_MAX_PHOTOS: 8,   // pictures of one product
+  GALLERY_MAX_PHOTOS: 60,   // pictures in one gallery album
   SERVICE_MAX_PHOTOS: 12,   // pictures of one service (it needs at least 1 to be shown on the site)
 
   // Longest text accepted from a form (longer text is cut off).
@@ -36,7 +37,7 @@ module.exports = {
   ADMIN_LOGIN_BLOCK_MINUTES: 15,
 
   // E-mails.
-  STUDIO_NAME: "Jasna Flower Studio",
+  STUDIO_NAME: require("../../js/shared/site-config").name,   // the studio's identity is in js/shared/site-config.js
   EMAIL_BG_COLOR: "#0f2a1d",   // same as --color-bg in css/base/tokens.css
   EMAIL_TEXT_COLOR: "#ffffff",
   EMAIL_LINK_COLOR: "#e8b4b8",  // same as the pink accent in css/base/tokens.css
