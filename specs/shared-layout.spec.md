@@ -24,7 +24,7 @@ Every page shows the site title, then a full-width menu bar, then page content. 
 ### Components
 | Component | Props | Notes |
 |-----------|-------|-------|
-| Site title | `SITE_NAME` | Text "Jasna Flower Studio", `<h1>` |
+| Site title | `SITE_NAME` | Text "Jasna Creative Studio", `<h1>` |
 | Menu link | `label`, `href` | Defined in `MENU_ITEMS`; Početna, Galerija, Proizvodi, Usluge, Radionice, Kontakt, Korpa (with a counter of the pieces in the cart; all pages are in `pages/`, so links are relative) |
 | Search form | none | GET to `shop/products.html?q=term`; field is prefilled with current `q`; placeholder "Pretraga…", button "Pretraži" |
 

@@ -1,4 +1,4 @@
-# Jasna Flower Studio
+# Jasna Creative Studio
 
 Portfolio and online store for a flower studio. Visitors browse the gallery and services, put products in a cart, order and pay (currently a **test** payment), buy places in workshops and write to the studio. The owner runs everything from a password-protected admin area.
 
@@ -78,7 +78,7 @@ All settings you may want to change (port, 48 h minimum, payment time limit, lim
 pages/     index.html, site/ (gallery, services, workshops, contact), shop/ (products, cart, payment, search), admin/ (password protected)
 css/       base/ (tokens.css: colors, fonts, sizes, change the look here first; base.css, layout.css), shop/, site/, admin/
 js/        one small script per job, in shared/ (every page), shop/ (products, cart, payment), site/ (gallery, contact, workshops), admin/
-images/    gallery/, arrangement.png, logo.png, products/ and gallery-uploads/ (uploaded photos)
+images/    gallery/, crochet-corner.png, logo.png, products/ and gallery-uploads/ (uploaded photos)
 server/    server.js (Express app), routes/ (the API), lib/ (database, settings, e-mails, checks), data.db (not committed)
 specs/     one design handoff spec per page
 CLAUDE.md  detailed notes on every file and rule (for the owner and AI assistants)
@@ -173,7 +173,7 @@ The admin page "Analiza podataka" works straight from the orders; nothing extra 
 - **Secrets:** passwords and API keys are only in `.env`, which is not in git. The database and uploaded photos are not in git either.
 
 ## Design
-- Dark green background on every page, cursive headings, elegant serif body text.
+- Peach-cream background on every page, flowing cursive headings, soft rounded body text, illustrated pink buttons.
 - Colors, fonts, sizes and spacing are tokens in `css/base/tokens.css`; other CSS uses them instead of hard-coded values.
 - Responsive for phones, tablets and desktops; works in current Chrome, Firefox, Safari and Edge.
 - Animations (glitter that follows the cursor, the shining title) respect `prefers-reduced-motion`.

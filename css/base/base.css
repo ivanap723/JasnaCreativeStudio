@@ -20,7 +20,7 @@ body {
   line-height: 1.6;
 }
 
-a { color: var(--color-accent); }
+a { color: var(--color-link); }
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
@@ -64,43 +64,38 @@ a { color: var(--color-accent); }
   grid-auto-rows: 1fr;              /* cards in one grid are equally tall, even when their text is longer */
 }
 
-/* 3D button: gradient face + solid "edge" shadow underneath. */
+/* Illustrated button: flat soft-pink fill, a hand-drawn looking outline (slightly uneven corners) and a hard offset
+   shadow, like a sticker. It lifts a little on hover and sinks into its shadow when pressed. */
 .button {
   display: inline-block;
   padding: var(--space-sm) var(--space-lg);
-  background: linear-gradient(180deg, var(--color-accent-light) 0%, var(--color-accent) 50%, var(--color-accent-dark) 100%);
-  color: var(--color-bg);
-  border: 0;
-  border-radius: var(--radius);
+  background: var(--color-accent-light);
+  color: var(--color-text);
+  border: 2px solid var(--color-text);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;   /* uneven corners: looks drawn by hand */
   font: inherit;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.03em;
   text-decoration: none;
   cursor: pointer;
   min-height: 44px;                 /* comfortable tap size on phones */
   -webkit-appearance: none;         /* same look in Safari */
   appearance: none;
-  box-shadow:
-    0 4px 0 var(--color-button-edge),                          /* 3D edge */
-    0 8px 14px rgba(0, 0, 0, 0.35),           /* drop shadow */
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);   /* top highlight */
-  transition: transform var(--transition), box-shadow var(--transition), text-shadow var(--transition);
+  box-shadow: 3px 4px 0 var(--color-button-edge);             /* hard offset shadow */
+  transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition);
 }
 
-/* Hover: shiny glow, same idea as the menu links. */
+/* Hover: a deeper pink and a small lift. */
 .button:hover {
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 14px rgba(255, 255, 255, 0.7);
-  box-shadow:
-    0 4px 0 var(--color-button-edge),
-    0 8px 14px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 0 18px rgba(255, 255, 255, 0.45);       /* outer glow */
+  background: var(--color-accent-dark);
+  transform: translate(-1px, -2px);
+  box-shadow: 4px 6px 0 var(--color-button-edge);
 }
 
-/* Pressed: button sinks into its edge. */
+/* Pressed: the button sinks into its shadow. */
 .button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--color-button-edge), 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transform: translate(3px, 4px);
+  box-shadow: 0 0 0 var(--color-button-edge);
 }
 
 /* Space between buttons placed side by side. */
@@ -160,8 +155,8 @@ body.photo-viewer-open { overflow: hidden; }
 .price-tag {
   display: inline-block;
   padding: 0 var(--space-md);
-  background: var(--color-tint-green);
-  border: 1px solid var(--color-chart-green);
+  background: var(--color-price-bg);
+  border: 1px solid var(--color-price-border);
   border-radius: 999px;
   color: var(--color-text);
   font-weight: 700;
@@ -217,7 +212,7 @@ body.photo-viewer-open { overflow: hidden; }
 .note-highlight {
   margin: 0;
   padding: var(--space-sm) var(--space-md);
-  background: rgba(232, 180, 184, 0.12);            /* faint tint of --color-accent */
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);   /* faint tint of --color-accent */
   border-left: 3px solid var(--color-accent);
   border-radius: var(--radius);
   font-weight: 600;
@@ -307,7 +302,7 @@ body.photo-viewer-open { overflow: hidden; }
 /* "Go back" links ("Nazad na proizvode" ...): not buttons, a left arrow and the text, in the upper left corner of the page content.
    Put <nav class="back-links"> with one or more <a class="back-link"> first in <main> (or first in a section that replaces the page). */
 .back-links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); margin: 0 0 var(--space-md); }
-.back-link { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--color-accent); text-decoration: none; font-size: var(--font-size-lg); }
+.back-link { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--color-link); text-decoration: none; font-size: var(--font-size-lg); }
 .back-link::before { content: "\2190"; font-size: 1.3em; line-height: 1; transition: transform var(--transition); }
 .back-link:hover, .back-link:focus-visible { color: var(--color-text); text-decoration: underline; }
 .back-link:hover::before, .back-link:focus-visible::before { transform: translateX(-0.2em); }

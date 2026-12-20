@@ -1,10 +1,10 @@
-/* Home page only: the arrangement, tilted, in the lower LEFT corner. */
+/* Home page only: the crochet photo (background removed) in the lower LEFT corner, its CENTER exactly in the corner,
+   so only a quarter of it is visible. */
 .home {
-  /* Picture height = 84% of its width; width follows the window but never gets taller than ~77% of it. */
-  --bouquet-width: min(64vw, 92vh);
-  --bouquet-offset: calc(var(--bouquet-width) * -0.08);   /* pushes the picture slightly off the left and bottom edges */
-  /* Cutout PNG sits on the green background, so it looks like part of the page. */
-  background: var(--color-bg) url("/images/arrangement.png") no-repeat left calc(var(--bouquet-offset) - 2in) bottom var(--bouquet-offset) / var(--bouquet-width) auto;
+  /* Picture height is about its width; width follows the window but never gets taller than the window. */
+  --bouquet-width: min(56vw, 84vh);
+  --bouquet-offset: calc(var(--bouquet-width) * -0.4);   /* 40% of the picture off the left and bottom edges (0.5 = centre in the corner) */
+  background: var(--color-bg) url("/images/crochet-corner.png") no-repeat left var(--bouquet-offset) bottom var(--bouquet-offset) / var(--bouquet-width) auto;
 }
 
 /* Closing line stays on one line; its size follows the window width so it always fits. */
@@ -30,7 +30,7 @@
   .home-text {
     width: auto;
     margin: 0;
-    /* leave room for the picture (image height = 84% of its width) */
-    padding-bottom: calc(var(--bouquet-width) * 0.84);
+    /* leave room for the visible part of the picture (60% of its height) */
+    padding-bottom: calc(var(--bouquet-width) * 0.6);
   }
 }

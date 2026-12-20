@@ -1,60 +1,65 @@
 /* Design tokens: change a value here and it updates the whole site. */
 /* All fonts are loaded here, so the pages don't need their own font links. */
-@import url("https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Nunito:wght@400;600;700&family=Quicksand:wght@400;500;600&family=Comfortaa:wght@400;600&display=swap");
 
 :root {
   /* Colors */
-  --color-bg: #0f2a1d;            /* dark green page background */
-  --color-surface: #163a28;       /* cards, inputs */
-  --color-sold-out-row: #1d4a32;  /* a sold out product's line in the admin list: a little lighter than --color-surface */
-  --color-tag: #28603f;           /* "Rasprodato" tag: a slightly lighter green */
-  --color-text: #f3efe6;          /* main text (cream) */
-  --color-text-muted: #b9c7bb;
-  --color-accent: #e8b4b8;        /* blush pink: links, hover, focus */
-  --color-border: rgba(243, 239, 230, 0.2);
+  --color-bg: #f6f1e6;            /* peach-cream page background */
+  --color-surface: #F5EADC;       /* cards, inputs: a little darker than the page background */
+  --color-sold-out-row: #DCD2C6;  /* a sold out product's line in the admin list: a little lighter than --color-surface */
+  --color-text: #632626;          /* main text (dark red) */
+  --color-text-muted: #741d29;
+  --color-accent: #9d5353;        /* blush pink: links, hover, focus */
+  --color-price-bg: rgba(166, 124, 82, 0.18);   /* price pill fill: a soft warm tan */
+  --color-price-border: #a67c52;                /* price pill border: tan / bronze */
+  --color-nav: #bf6a7c;           /* the menu bar: links, underline and edge lines (rose pink, to match the buttons) */
+  --color-link:#9d5353;          /* links and menu items */
+  --color-title: #632626;         /* the site title: its colour */
+  --color-title-shine: #d8a48f;   /* ... and the colour of the sparkles around it */
+  --color-border:rgba(243, 239, 230, 0.2);
   --color-accent-light: #f6d3d6;  /* top of the pink 3D button */
   --color-accent-dark: #d99ba0;   /* bottom of the pink 3D button */
   --color-button-edge: #b97f85;   /* the solid 3D edge under a pink button */
   --color-danger-light: #f0b0b0;  /* top of the red (remove) button */
-  --color-danger-dark: #d96a6a;   /* bottom of the red (remove) button */
+  --color-danger-dark: #9d5353;   /* bottom of the red (remove) button */
 
   /* Status colors: orders, workshop lanes, payment and e-mail results (admin) */
-  --color-status-pending: #f0d58a;   /* waiting: amber */
-  --color-status-ready: #9fd9a8;     /* good: green */
-  --color-status-done: #a9c9ea;      /* finished: blue */
-  --color-status-bad: #e59a9a;       /* cancelled, failed: red */
+  --color-status-pending: #a85a1c;   /* waiting: dim orange (dark enough to read on the light page) */
+  --color-status-ready: #3b7a48;     /* good: green */
+  --color-status-done: #3a679a;      /* finished: blue */
+  --color-status-bad: #a33f3f;       /* cancelled, failed: red */
   --color-message-ok-bg: #1f6b43;    /* pop-up messages (message.js) */
   --color-message-error-bg: #8a2f2f;
   --color-message-warning-bg: #7a6420;
 
   /* Gentle tints for highlights and table rows (admin analysis), and the solid colors of the same hues for chart bars */
   --color-tint-green: rgba(159, 217, 168, 0.14);
-  --color-tint-amber: rgba(240, 213, 138, 0.16);
+  --color-tint-amber: rgba(214, 132, 62, 0.2);    /* dim orange */
   --color-tint-blue: rgba(150, 190, 230, 0.14);
   --color-tint-rose: rgba(232, 180, 184, 0.2);
-  --color-tint-green-strong: rgba(159, 217, 168, 0.25);
   --color-tint-red: rgba(229, 154, 154, 0.18);
-  --color-edge-amber: rgba(240, 213, 138, 0.55);   /* borders of the order and workshop cards */
+  --color-edge-amber: rgba(200, 118, 50, 0.55);   /* borders of the order and workshop cards */
   --color-edge-green: rgba(159, 217, 168, 0.55);
   --color-edge-blue: rgba(150, 190, 230, 0.55);
   --color-edge-red: rgba(229, 154, 154, 0.55);
   --color-tint-light: rgba(243, 239, 230, 0.12);   /* a faint cream wash (labels, thumbnails) */
-  --color-chart-green: #9fd9a8;
-  --color-chart-amber: #f0d58a;
-  --color-chart-blue: #96bee6;
+  --color-chart-green: #5f9a6a;
+  --color-chart-amber: #d98a3d;
+  --color-chart-blue: #5b86bb;
 
   /* Typography */
-  --font-heading: "Pinyon Script", "Brush Script MT", cursive;
-  --font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-menu: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --font-heading: "Dancing Script", "Segoe Script", cursive;         /* flowing, feminine and relaxed */
+  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;          /* soft, rounded and friendly */
+  --font-menu: "Quicksand", "Segoe UI", system-ui, sans-serif;
+  --font-nav: "Comfortaa", "Quicksand", "Segoe UI", system-ui, sans-serif;   /* the menu links: round and playful */
   --font-size-menu: 1.15rem;
   --letter-spacing-menu: 0.2em;
-  --font-size-base: 1.4rem;                    /* body text (serif looks small, so larger) */
+  --font-size-base: 1.15rem;                   /* body text */
   --font-size-lg: 1.25rem;
   --font-size-highlight: 2rem;                 /* emphasized lines of text */
   --font-size-xl: clamp(2.75rem, 8vw, 4rem);   /* page titles */
   --font-size-display: clamp(5.5rem, 16vw, 8rem);   /* biggest script size */
-  --font-size-title: var(--font-size-display);      /* site title "Jasna Flower Studio" */
+  --font-size-title: var(--font-size-display);      /* site title "Jasna Creative Studio" */
 
   /* Spacing */
   --space-xs: 0.25rem;
@@ -71,7 +76,7 @@
 /* Tablets and phones: smaller text sizes (everything else follows these tokens). */
 @media (max-width: 768px) {
   :root {
-    --font-size-base: 1.25rem;
+    --font-size-base: 1.1rem;
     --font-size-highlight: 1.6rem;
     --font-size-menu: 1rem;
     --letter-spacing-menu: 0.12em;
@@ -80,7 +85,7 @@
 
 @media (max-width: 480px) {
   :root {
-    --font-size-base: 1.15rem;
+    --font-size-base: 1.05rem;
     --font-size-highlight: 1.4rem;
     --font-size-display: 3.75rem;   /* keeps the long site title to about 2 lines on phones */
     --font-size-menu: 0.9rem;

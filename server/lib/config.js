@@ -13,7 +13,7 @@ module.exports = {
 
   // Online payment switch. false: the buyer cannot pay by card; every order is paid in person / on delivery ("cod"), the server
   // ignores a card request, and the payment page is never used. true: the buyer chooses between card and paying in person.
-  ONLINE_PAYMENT: true,
+  ONLINE_PAYMENT: false,
 
   // Online payment (TEST gateway, see server/routes/payment.js). An order that is not paid within
   // PAYMENT_TIMEOUT_MINUTES is cancelled by itself and its stock is given back. The server looks for such orders every PAYMENT_CHECK_SECONDS.

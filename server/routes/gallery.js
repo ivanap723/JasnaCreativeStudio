@@ -17,8 +17,8 @@ const FIRST_ALBUMS = [
   { title: "Novogodišnja dekoracija", folder: "new-year", count: 22 },
   { title: "Uskršnja dekoracija", folder: "easter", count: 6 },
   { title: "Dekoracija poslovnog prostora", folder: "offices", count: 13 },
-  { title: "Venčanja", folder: "weddings", count: 32 },
-  { title: "Buketi", folder: "bouquets", count: 6 },
+  { title: "Heklani tepisi", folder: "", count: 0 },     // no starting photos: they are uploaded on the admin page "Galerija"
+  { title: "Heklane korpice", folder: "", count: 0 },
 ];
 if (db.prepare("SELECT COUNT(*) AS n FROM gallery_albums").get().n === 0) {
   FIRST_ALBUMS.forEach((album, albumIndex) => {

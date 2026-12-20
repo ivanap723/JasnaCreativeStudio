@@ -185,7 +185,7 @@ async function sendOrderEmail(order, id) {
 // Sending to buyers needs a verified domain. Until you have one, leave BUYER_EMAIL_FROM out of .env:
 // the email is then only PRETENDED: it appears in the email log (result "mock") and nothing is sent.
 // Once your domain is verified in Resend, add to .env, for example:
-//   BUYER_EMAIL_FROM=Jasna Flower Studio <narudzbine@yourdomain.rs>
+//   BUYER_EMAIL_FROM=Jasna Creative Studio <narudzbine@yourdomain.rs>
 // and the same code sends real emails.
 
 // The wording of each email: { subject, lines }. Edit the texts here.

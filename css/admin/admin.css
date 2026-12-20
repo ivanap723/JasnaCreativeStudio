@@ -1,4 +1,12 @@
 /* Admin pages (orders, products, e-mails). */
+
+/* Admin pages: the lines around sections, cards, photo boxes and fields are a visible dark red-brown (on tokens.css they are a faint
+   cream, which cannot be seen on the light page). The public pages keep the value from tokens.css. */
+:root {
+  --color-text: #3d1212;          /* darker text on the admin pages (tokens.css has the public value) */
+  --color-text-muted: #55201f;
+  --color-border: color-mix(in srgb, var(--color-text) 40%, transparent);
+}
 /* Tabs on the left, page content on the right. On phones the tabs go above the content, side by side. */
 .admin-layout { display: flex; flex-direction: column; gap: var(--space-md); }
 .admin-content { min-width: 0; flex: 1; }
@@ -50,10 +58,11 @@
 /* Clean sans-serif for the data lists, easier to scan than the decorative serif. */
 .admin-filter, .admin-list, .board, .product-list {
   font-family: var(--font-menu);
+  font-weight: 600;
   font-size: 1rem;
   line-height: 1.5;
 }
-.lane-title { font-family: var(--font-menu); font-size: 1.2rem; }
+.lane-title { font-family: var(--font-menu); font-size: 1.2rem; font-weight: 700; }
 
 /* Orders: kanban board across the whole page (one lane per status). */
 .container-wide { max-width: none; }                  /* the board uses the full width of the page */
@@ -70,7 +79,7 @@
   border-radius: var(--radius);
 }
 .lane-title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 var(--space-sm); font-size: 1.2rem; }
-.lane-count { font-size: 0.9rem; color: var(--color-text-muted); }
+.lane-count { font-size: 0.9rem; font-weight: 700; color: var(--color-text); }
 /* Each lane has its own gentle tint: Poručeno amber, Spremno green, Dostavljeno blue, Otkazano rose. */
 .lane-pending { background: var(--color-tint-amber); }
 .lane-pending .lane-title { color: var(--color-status-pending); }
@@ -94,7 +103,7 @@
 
 .order-card { display: flex; flex-direction: column; gap: var(--space-sm); overflow-wrap: anywhere; }
 .order-card[draggable="true"] { cursor: grab; }
-.order-card .card-title { margin: 0; font-family: var(--font-menu); font-size: 1.1rem; }
+.order-card .card-title { margin: 0; font-family: var(--font-menu); font-size: 1.1rem; font-weight: 700; }
 .order-card .order-due { margin: 0; font-size: 1.05rem; }   /* the date the order is wanted for, under the title */
 /* The order number: a pink pill, so it stands out from the product names. */
 .order-number {
@@ -123,7 +132,7 @@
 }
 
 .order-info { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-xs) var(--space-md); margin: 0; font-size: 0.95rem; }
-.order-info dt { color: var(--color-text-muted); }
+.order-info dt { color: var(--color-text); font-weight: 700; }
 
 /* The card is a see-through tint of its status color (glass look), so it changes color when it moves to another lane. */
 .order-card {
@@ -158,7 +167,7 @@
 .item-line { display: flex; justify-content: space-between; gap: var(--space-sm); }
 .item-name { min-width: 0; }
 .item-price { flex: none; font-weight: 600; }
-.item-tag { padding: 0 var(--space-xs); border: 1px solid var(--color-accent); border-radius: var(--radius); font-size: 0.8rem; }
+.item-tag { padding: 0 var(--space-xs); background: color-mix(in srgb, var(--color-nav) 25%, transparent); border: 1px solid var(--color-nav); border-radius: var(--radius); font-size: 0.8rem; font-weight: 700; }
 .cell-center { display: flex; justify-content: center; }   /* a value centered in its column (the payment tag) */
 .item-cancelled { opacity: 0.55; }
 /* Each person: the name, then a small "Ukloni mesto" beside it (never below), only as big as its text. */
@@ -173,7 +182,7 @@
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.3;
-  box-shadow: 0 2px 0 var(--color-button-edge), inset 0 1px 0 rgba(255, 255, 255, 0.6);   /* a thinner 3D edge to match the smaller size */
+  box-shadow: 2px 2px 0 var(--color-button-edge);   /* a smaller shadow to match the smaller size */
 }
 .order-info .cart-people .button:active { transform: translateY(1px); }
 .order-info .button { margin: var(--space-xs) 0 var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); font-size: 0.85rem; }   /* "Ukloni mesto" */
@@ -190,6 +199,7 @@
   letter-spacing: 0;
   line-height: 1.2;
   background: linear-gradient(180deg, var(--color-danger-light) 0%, var(--color-danger-dark) 100%);
+  color: var(--color-bg);
   box-shadow: none;
 }
 .order-card .signup-remove:hover, .order-card .signup-remove:active { box-shadow: none; }
@@ -198,7 +208,7 @@
 .pay-unpaid, .pay-cod { color: var(--color-status-pending); }
 .pay-failed, .pay-expired { color: var(--color-status-bad); }
 .pay-refunded { color: var(--color-status-done); }
-.pay-none { color: var(--color-text-muted); }
+.pay-none { color: var(--color-text); }
 
 /* Email log */
 .admin-list { display: grid; gap: var(--space-md); grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
@@ -206,7 +216,9 @@
   font-family: var(--font-menu);
   font-size: 0.8rem;
   letter-spacing: 0.05em;
+  font-weight: 700;
   padding: 2px var(--space-sm);
+  background: color-mix(in srgb, currentColor 16%, transparent);
   border: 1px solid currentColor;
   border-radius: var(--radius);
 }
@@ -305,7 +317,7 @@
 /* Sold out product (quantity 0): greyed out line with a tag. */
 .product-item.product-sold-out { background: var(--color-sold-out-row); }
 .product-item.product-sold-out > summary { opacity: 0.55; }
-.product-tag-sold-out { background: var(--color-tag); border-color: var(--color-text); font-weight: 600; }
+.product-tag-sold-out { background: color-mix(in srgb, #86537f 20%, transparent); border-color: #86537f; color: var(--color-text); font-weight: 600; }   /* sold out: soft plum purple */
 
 /* Help text that appears when the mouse rests on an admin button (js/admin/admin-hints.js). */
 .admin-hint {
@@ -355,7 +367,7 @@
 .photos-title { margin: 0; font-family: var(--font-menu); font-size: 1rem; font-weight: normal; }   /* same look as the labels of the text fields */
 .admin-form-photos .workshop-photos { margin-top: 0; }
 /* Buttons in the form (like "Dodaj uslugu"); "Dodaj slike" only as wide as its text. */
-.admin-form .button { font-size: 1rem; }   /* Montserrat is wider than the serif, so a smaller size looks the same */
+.admin-form .button { font-size: 1rem; }   /* a slightly smaller size than the page text fits the forms better */
 .admin-form .workshop-photos { gap: var(--space-md); }   /* space between "Dodaj slike" and the pictures */
 .admin-form .workshop-photos > label.button { justify-self: center; width: fit-content; line-height: normal; text-align: center; }   /* "Dodaj slike" in the middle */
 /* Form buttons inside a card (Izmeni): normal size like "Dodaj slike", not the small card buttons. */
@@ -364,10 +376,9 @@
 /* "Ukloni" under each picture: as wide as the picture. */
 .admin-form .workshop-photo-list .button { width: 100%; min-height: 0; padding: var(--space-xs) var(--space-sm); font-size: 0.95rem; }
 
-/* Every product and service row says whether visitors can see it: green "Vidljiv/Vidljiva", pink "Sakriven/Sakrivena". */
-.product-tag-visible, .product-tag-hidden { padding: 2px var(--space-md); font-size: 1.05rem; font-weight: 600; }
-.product-tag-visible { background: var(--color-tint-green-strong); border-color: var(--color-status-ready); color: var(--color-status-ready); }
-.product-tag-hidden { background: var(--color-tint-rose); border-color: var(--color-accent); color: var(--color-accent); }
+/* The tags of the admin rows (Vidljiv, the photo count of an album) share one look: warm tan like the prices; Sakriven is pink. */
+.product-tag-visible, .product-tag-count, .product-tag-hidden { padding: 2px var(--space-md); font-size: 1.05rem; font-weight: 600; background: var(--color-price-bg); border-color: var(--color-price-border); color: var(--color-text); }
+.product-tag-hidden { background: color-mix(in srgb, var(--color-nav) 20%, transparent); border-color: var(--color-nav); }   /* hidden: soft pink, like the menu and the buttons */
 .photos-note { margin: 0; font-size: 1.1rem; }
 
 /* Every button on the admin pages uses the menu font. */

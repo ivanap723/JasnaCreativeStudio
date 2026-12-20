@@ -1,11 +1,11 @@
-# Jasna Flower Studio
+# Jasna Creative Studio
 
 Portfolio and online store for a flower studio: a plain HTML/CSS/JS front end plus a small Node + SQLite back end for products, orders, admin and e-mails. No build step.
 Run `npm start` and open http://localhost:3000 to view it (it forwards to `pages/index.html`).
 
 ## Goals
 - Readable, simple, easy-to-maintain code: the owner plans to extend it (cart, payment, more pages).
-- Dark green background on every page, cursive headings, elegant serif body text.
+- Peach-cream background on every page (colours in `css/base/tokens.css`), flowing cursive headings (Dancing Script), soft rounded body text (Nunito), illustrated pink buttons.
 - Responsive: phones, tablets, desktop.
 - The site is in Serbian (Latin script). Use Serbian for everything visitors and the admin see.
 
@@ -40,7 +40,7 @@ The project is built to be a BLUEPRINT for similar shops. It is modular by folde
 Every page must load `js/shared/site-config.js` and then `js/shared/text-utils.js` before `layout.js`.
 
 ### Per-site settings (what to change for another studio)
-`site-config.js`, `tokens.css`, e-mail colours and `ONLINE_PAYMENT` in `config.js`, `images/logo.png`, `images/arrangement.png`, the Serbian texts in the HTML pages, `.env`. Content (products, services, workshops, gallery photos) is entered on the admin pages, not in code. The gallery's first albums and the first workshop are starting data inside `routes/gallery.js` and `routes/workshops.js` (copied into the database once); replace or delete them for a new site.
+`site-config.js`, `tokens.css`, e-mail colours and `ONLINE_PAYMENT` in `config.js`, `images/logo.png`, `images/crochet-corner.png` (home page picture), the Serbian texts in the HTML pages, `.env`. Content (products, services, workshops, gallery photos) is entered on the admin pages, not in code. The gallery's first albums and the first workshop are starting data inside `routes/gallery.js` and `routes/workshops.js` (copied into the database once); replace or delete them for a new site.
 
 ### Dependencies that make removal harder
 - Workshops cannot exist without Shop: a place is an `order_items` line and is paid with the cart.
@@ -85,7 +85,7 @@ Every page must load `js/shared/site-config.js` and then `js/shared/text-utils.j
 - `js/admin/admin-analytics.js` (the three tabs, loaded when opened) and `js/admin/admin-charts.js` (bar, column and pie charts in plain HTML/CSS, no library). `js/admin/xlsx-export.js` writes an Excel file (`downloadXlsx`, no library); the button "Izvezi u Excel" exports the open tab: its tables as filtered and sorted on screen, plus the numbers behind the charts.
 - `js/admin/admin-hints.js`: on the orders, workshops and products admin pages, a button hovered with the mouse for 3 s shows a help text about what it will do (`HINTS`; styled `.admin-hint` in `css/admin/admin.css`). A new admin button needs a line there.
 - `js/admin/admin-common.js` (also `formatUtcTime`), `js/admin/admin-orders.js`, `js/admin/admin-workshops.js`, `js/admin/admin-products.js`, `js/admin/admin-services.js`, `js/admin/admin-emails.js`: the admin pages (`admin-emails.js` serves the three e-mail pages, chosen by `<body data-email-scope>`).
-- `images/gallery/<folder>/1.jpg ... N.jpg`: gallery photos. `images/arrangement.png`: home page picture (cutout, no background). `images/products/`: product photos (uploaded from the admin page; do not edit by hand).
+- `images/gallery/<folder>/1.jpg ... N.jpg`: gallery photos. `images/crochet-corner.png`: home page picture (cutout, no background, half of it outside the lower left corner). `images/products/`: product photos (uploaded from the admin page; do not edit by hand).
 - `specs/*.spec.md`: one design handoff spec per page, plus `shared-layout.spec.md` and `admin.spec.md`.
 
 ### Server (`server/`)
@@ -162,7 +162,7 @@ Every page must load `js/shared/site-config.js` and then `js/shared/text-utils.j
 - Check after going live: open the site over HTTPS and look at the response headers (browser developer tools, Network tab) for `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`. If HSTS is missing, `trust proxy` is not working. Do not enable HSTS on a site whose HTTPS is still being set up: browsers remember it for a year.
 - The proxy must pass the original `Host` header on (most do), because the CSRF check in `server/routes/admin/index.js` compares `Origin` with `Host` for browsers that do not send `Sec-Fetch-Site`. Click one admin action after going live to confirm it still works.
 - Add a Content-Security-Policy header (list of where scripts, styles, images, fonts and frames may load from). It needs exceptions for Google Fonts, the Instagram embed, Nominatim address search and the inline styles of the charts. First send it as `Content-Security-Policy-Report-Only` (logs problems, breaks nothing), click through every public and admin page, fix what it reports, then switch to the real header.
-- Keep `server/data.db` and ALL photo folders on a persistent disk that survives redeploys, and back them up together: `images/products/`, `images/workshops/`, `images/services/` and `images/gallery-uploads/` (uploaded in the admin, in `.gitignore`) AND `images/gallery/` (the 79 original gallery photos). The albums, service pictures and the first workshop point at the originals through the database, so they are now content, not code: before deploying, decide where they live (committed copy is fine while the repo is the only host; on a host with an ephemeral disk move them to the persistent disk like the uploads) and include them in the backups. For a second site from this blueprint do NOT copy them: delete `images/gallery/` and the starter lists in `server/routes/gallery.js` (`FIRST_ALBUMS`), `services.js` (the first service) and `workshops.js` (`WORKSHOPS`), so it starts empty.
+- Keep `server/data.db` and ALL photo folders on a persistent disk that survives redeploys, and back them up together: `images/products/`, `images/workshops/`, `images/services/` and `images/gallery-uploads/` (uploaded in the admin, in `.gitignore`) AND `images/gallery/` (the original photos of the three first albums). The albums, service pictures and the first workshop point at the originals through the database, so they are now content, not code: before deploying, decide where they live (committed copy is fine while the repo is the only host; on a host with an ephemeral disk move them to the persistent disk like the uploads) and include them in the backups. For a second site from this blueprint do NOT copy them: delete `images/gallery/` and the starter lists in `server/routes/gallery.js` (`FIRST_ALBUMS`), `services.js` (the first service) and `workshops.js` (`WORKSHOPS`), so it starts empty.
 - Decide `ONLINE_PAYMENT` in `server/lib/config.js` (`true` only with a real provider in `payment.js`; `false` = every order is paid in person).
 - Replace the fake gateway in `server/routes/payment.js` with a real provider (needs a registered business); with a real provider the card is typed on the provider's page, never on this server. Also needed: company details, terms and conditions and a return policy on the site.
 - Set `BUYER_EMAIL_FROM` (verified Resend domain), `RESEND_API_KEY`, `ORDER_NOTIFY_EMAIL` and a strong `ADMIN_PASSWORD` in the host's settings (never in git).
