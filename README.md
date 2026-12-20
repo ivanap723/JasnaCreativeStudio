@@ -24,6 +24,7 @@ The goal of the code is to stay **simple and readable**, so the owner can keep e
 - Products page with search; sold-out products are marked "Rasprodato".
 - Cart kept in the browser, holding products and workshop places, then one order and one payment for everything: buyer details, and for products pickup or delivery (with an address search) and a wanted date at least 48 hours ahead.
 - Card payment page (test mode) with a 5-minute countdown.
+- Online payment is a switch (`ONLINE_PAYMENT` in `server/lib/config.js`). Off: every order is paid in person / on delivery and confirmed at once. On: the buyer chooses between card and paying in person.
 - "Obavesti me kada bude dostupno" on sold-out products and on full or finished workshops: visitors leave an e-mail and are told when it is available again; the requests are counted in the sales analysis ("Traženi proizvodi" and "Tražene radionice").
 - Workshops with a limited number of places, bought through the cart, and a contact form that e-mails the studio.
 
@@ -36,6 +37,8 @@ The goal of the code is to stay **simple and readable**, so the owner can keep e
 - Order filters: a text search, "contains this product or workshop" and the payment status.
 - Workshop board (Aktivna, Popunjena, Završena), with the list of people who bought a place (name, e-mail, phone).
 - Products: add, edit, hide, stock, photo upload (shrunk in the browser).
+- Workshops: add and edit (title, fee, places, location, description, pictures) and move them between the lanes.
+- Services and Gallery: add, edit and hide services with their pictures; choose which photos each gallery album shows (add, remove, reorder). No code changes are needed to change the content of the site.
 - E-mail logs: order e-mails, workshop e-mails, messages from the contact form.
 
 ## Technologies
@@ -96,12 +99,14 @@ Server files (`routes/` = the API, `lib/` = helpers, `server.js` at the top):
 | `services.js` | Services (title, short and long text, pictures) shown on the Usluge page, edited on the admin page "Usluge" |
 | `workshops.js` | Workshops (title, fee, places) and the helpers that hold, confirm and free a place |
 | `contact.js`, `validation.js` | Contact form and the shared input checks |
+| `analytics.js` | Read-only numbers for the admin page "Analiza podataka" |
+| `restock.js`, `notify-limit.js` | "Obavesti me kada bude dostupno": e-mails the people who asked, and limits the requests |
 
 ## How it works
 ### Orders
 1. The buyer fills the cart page. The server **checks everything again** (products, amounts, stock, details, date 48 h ahead). The browser is never trusted.
 2. In one database transaction the server saves the order as `pending` / payment `unpaid` and subtracts the stock, so an order can never exist without its stock being used. Name and price of each product are copied into `order_items`, so later edits do not change old orders.
-3. The buyer is sent to the payment page. After a successful payment the order is `paid` and the owner and the buyer get their e-mails.
+3. The buyer is sent to the payment page. After a successful payment the order is `paid` and the owner and the buyer get their e-mails. If the buyer pays in person / on delivery (or `ONLINE_PAYMENT` is `false`, then this is the only way), there is no payment page: the order is saved with payment `cod`, the e-mails go out at once, held workshop places are confirmed, and an order with only workshop places is finished immediately.
 4. The owner moves the order: `pending` <-> `ready` -> `completed`, or `cancelled` (gives the stock back, refunds a paid order). Each change e-mails the buyer.
 
 ### Payment (test mode)
@@ -114,6 +119,7 @@ Server files (`routes/` = the API, `lib/` = helpers, `server.js` at the top):
 | `paid` | Paid |
 | `expired` | Not paid within 5 minutes: order cancelled, stock returned |
 | `refunded` | A paid order was cancelled |
+| `cod` | Pay in person / on delivery (no payment page) |
 | `none` | Old orders from before online payment |
 
 An unpaid order cannot be marked as ready. Test cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined.
@@ -121,11 +127,32 @@ An unpaid order cannot be marked as ready. Test cards: `4242 4242 4242 4242` suc
 To use a real provider, replace `createPayment` and `chargeCard` in `server/routes/payment.js`.
 
 ### Workshops
-Title, fee and number of places live only in `WORKSHOPS` in `server/routes/workshops.js`. A place is bought through the cart like a product, and can be mixed with products in one order: the order **holds** the place while it is being paid (so two buyers cannot get the last one), payment confirms it and sends the workshop e-mails, and not paying within 5 minutes or cancelling the order frees it. An order with only workshop places has nothing to deliver, so it is finished as soon as it is paid (the owner can still cancel it to refund). One place can be removed from either admin page (the workshop board or the order card): it is freed, that order line is marked cancelled, only the price of that place is refunded (the total refunded can never exceed what was paid), and the person gets one e-mail. Removing the last line cancels the order; an order that also holds products stays open, and cancelling it later refunds only the rest and says so in the e-mail. Each workshop round has a date (set in the admin, shown on the site),; the admin page "Analiza podataka" lists every participant of every round. The admin can mark a workshop finished or reopen it, which starts a new round.
+Workshops are in the database (title, fee, places, location, description, pictures) and are added and edited on the admin page, so a new workshop needs no new file; the one workshop written in `server/routes/workshops.js` is only the starting data, copied into the table once. A place is bought through the cart like a product, and can be mixed with products in one order: the order **holds** the place while it is being paid (so two buyers cannot get the last one), payment confirms it and sends the workshop e-mails, and not paying within 5 minutes or cancelling the order frees it. An order with only workshop places has nothing to deliver, so it is finished as soon as it is paid (the owner can still cancel it to refund). One place can be removed from either admin page (the workshop board or the order card): it is freed, that order line is marked cancelled, only the price of that place is refunded (the total refunded can never exceed what was paid), and the person gets one e-mail. Removing the last line cancels the order; an order that also holds products stays open, and cancelling it later refunds only the rest and says so in the e-mail. Each workshop round has a date (set in the admin, shown on the site),; the admin page "Analiza podataka" lists every participant of every round. The admin can mark a workshop finished or reopen it, which starts a new round.
 
 ### Data
-- `server/data.db` (SQLite): products, orders and items, workshop signups and state, the e-mail log. Created automatically on the first start.
-- `images/products/`: product photos uploaded in the admin. The database stores only the file name, so **back up both together**.
+- `server/data.db` (SQLite): products, orders and items, workshops and their signups and rounds, services, gallery albums, the "tell me when available" requests and the e-mail log. Created automatically on the first start; an older database gets the missing tables and columns added by itself.
+- Uploaded photos: `images/products/`, `images/workshops/`, `images/services/` and `images/gallery-uploads/`. The database stores only the file names, so **back up the database and these folders together**. The original gallery photos in `images/gallery/` are part of the code (committed) and are never deleted from the admin.
+- The studio's identity (name, owner, address, e-mail, Instagram) is one file, `js/shared/site-config.js`, used by the pages and the server.
+
+### Shared and modular
+The project is a **blueprint**: a shared core plus feature modules that live in their own files, so a second shop can keep some and drop others.
+
+- **Shared core:** the identity file, design tokens, page layout and menu, the Express server and settings, the database setup, e-mails, the admin login and admin shell.
+- **Modules:** Gallery, Services, Contact, Shop (products, cart, orders), Online payment (a switch), Workshops, "Obavesti me" alerts and the Analysis page. Each has its own pages, scripts, server route file and tables; workshops need the shop (a place is bought through the cart), and the analysis and alerts read shop and workshop data.
+- **To add or remove a module** you edit only a few registration lines: the menu (`js/shared/layout.js`), the menu search (`js/shared/site-search.js`), the admin tabs (`js/admin/admin-common.js`), the routes in `server/server.js` and the tables in `server/lib/db.js`. The full file list per module and the checklist are in [CLAUDE.md](CLAUDE.md#architecture-what-is-shared-what-is-a-module).
+- **For another studio** change `site-config.js`, `css/base/tokens.css`, the e-mail colours and logo, the page texts and `.env`; the products, services, workshops and photos are entered in the admin.
+- **Online payment** is the one real switch: `ONLINE_PAYMENT` in `server/lib/config.js` (`false`: every order is paid in person and confirmed at once; `true`: the buyer also can pay by card).
+- Honest limit: this is modularity by file, not a plug-in loader, and the admin routes are still one router file.
+
+### Data analysis
+The admin page "Analiza podataka" works straight from the orders; nothing extra is stored, so the numbers always match the orders. A **sale** is an order that is not cancelled and is paid by card, paid in person or an old order; orders that expired unpaid are counted apart and cancelled orders are not sales. Money comes from the prices copied into each order, minus refunds, and days and months follow Serbian time. The tabs show workshop participants by round, revenue of products and workshops per year, month and day with best sellers, round fill rates and most wanted sold-out items, and buyers with their delivery cities and payment ways. Tables sort and filter, charts are plain HTML/CSS, and each tab exports to a real Excel file made in the browser.
+
+### Maintenance
+- All content is edited on the admin pages; each admin button explains itself after hovering for 3 seconds.
+- Every e-mail is logged (sent, mock or failed) and shown on three admin pages; nothing is deleted automatically.
+- A background check every 30 seconds cancels card orders not paid in time and returns the stock and workshop places.
+- To back up: copy `server/data.db` and the upload folders. Restart the server after changing code or `.env`.
+- Keep `README.md`, `CLAUDE.md` and `specs/` updated in the same change as the code.
 
 ## Protections
 - **Input is never trusted:** every form is validated again on the server (`server/lib/validation.js`, order checks in `server/server.js`); text is trimmed and cut to a maximum length.
@@ -136,7 +163,10 @@ Title, fee and number of places live only in `WORKSHOPS` in `server/routes/works
 - **Contact form:** at most 5 messages per visitor per 10 minutes.
 - **Stock safety:** orders and cancellations run in database transactions; stock cannot go below zero or be sold twice.
 - **Payment:** the secret reference in the payment page address is the only key and is not guessable (128 bits). The page shows only order number, total and status. Card data is never saved or logged. The link is not passed to other sites (`no-referrer`), payment answers are not cached (`no-store`), and after 5 wrong or declined cards the payment is locked until the order expires.
-- **Photos:** only JPEG, at most 5 MB, saved under a name chosen by the server.
+- **Photos:** only JPEG (checked by the first bytes), at most 5 MB, saved under a name chosen by the server; gallery, service and workshop uploads can only delete files they created.
+- **Alerts form:** "Obavesti me" is limited to 10 requests per visitor per 10 minutes, so it cannot be used to fill other people's inboxes.
+- **Pay in person:** with `ONLINE_PAYMENT` off the server ignores a card request, whatever the browser sends.
+- **Not yet done:** no CSRF token and no security headers (HSTS and similar); the counters behind the limits are kept in memory and start from zero after a restart.
 - **Secrets:** passwords and API keys are only in `.env`, which is not in git. The database and uploaded photos are not in git either.
 
 ## Design
@@ -148,7 +178,8 @@ Title, fee and number of places live only in `WORKSHOPS` in `server/routes/works
 
 ## Going live
 - **HTTPS** is required (a host with automatic HTTPS, Caddy or nginx with certbot in front of the app, or Cloudflare "Full (strict)"), and a domain name. Then set `app.set("trust proxy", 1)` in `server/server.js`, redirect http to https and add an HSTS header. Without `trust proxy`, every visitor looks like the proxy and the login lockout would hit everyone.
-- Keep `server/data.db` and `images/products/` on a **persistent disk** and back them up together.
+- Keep `server/data.db` and **all photo folders** on a **persistent disk** and back them up together: `images/products/`, `images/workshops/`, `images/services/`, `images/gallery-uploads/` and also `images/gallery/` (the original gallery photos, which the database albums, a service and the first workshop point at). Decide where those originals live before deploying. A second site made from this blueprint should not copy them and starts empty.
+- Decide `ONLINE_PAYMENT` in `server/lib/config.js`: `true` only with a real payment provider, `false` means every order is paid in person.
 - Set the `.env` values in the host's settings, never in git.
 - Replace the fake payment gateway with a real provider (needs a registered business), and add company details, terms and a return policy to the site.
 - Verify a domain in Resend and set `BUYER_EMAIL_FROM`.
@@ -159,3 +190,5 @@ Title, fee and number of places live only in `WORKSHOPS` in `server/routes/works
 - A buyer who leaves the payment page cannot resume that payment (a payment link in the e-mail would fix it); an unpaid order is cancelled after 5 minutes.
 - Gallery photo descriptions (alt text) are generic.
 - The admin login needs HTTPS when the site is online.
+- There are no automated tests yet.
+- Admin routes for orders, workshops, products, services and gallery are in one file (`server/routes/admin.js`); splitting it per module would make modules easier to remove.

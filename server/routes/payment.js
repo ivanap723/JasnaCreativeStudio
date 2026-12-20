@@ -233,4 +233,4 @@ router.post("/api/payments/:reference/pay", (req, res) => {
   res.json({ payment_status: "paid" });
 });
 
-module.exports = { router, refundCard, sendPaidEmails, createPayment, startExpiryCheck, expireUnpaidOrders, TEST_CARDS };
+module.exports = { router, refundCard, sendPaidEmails, createPayment, startExpiryCheck };

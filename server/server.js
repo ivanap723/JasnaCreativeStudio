@@ -6,7 +6,7 @@ const payment = require("./routes/payment");
 const { WORKSHOPS, PlaceError, reservePlace, confirmPlaces, sameNameKey } = require("./routes/workshops");
 const { cleanText, validateContact, ADDRESS_PATTERN, ADDRESS_ERROR } = require("./lib/validation");
 
-const { PORT, TIME_ZONE, MIN_PREPARATION_HOURS, MAX_ORDER_MONTHS, MAX_ITEM_QUANTITY, MAX_ORDER_ITEMS, MAX_LENGTH } = require("./lib/config");
+const { PORT, ONLINE_PAYMENT, TIME_ZONE, MIN_PREPARATION_HOURS, MAX_ORDER_MONTHS, MAX_ITEM_QUANTITY, MAX_ORDER_ITEMS, MAX_LENGTH } = require("./lib/config");
 
 const app = express();
 app.use(express.json());   // lets routes read JSON sent by the browser as req.body
@@ -91,7 +91,7 @@ function validateOrder(body) {
   }
 
   // Card (default) or pay on delivery / in person (products and workshops alike).
-  const payment_method = body.payment_method === "cod" ? "cod" : "card";
+  const payment_method = !ONLINE_PAYMENT || body.payment_method === "cod" ? "cod" : "card";   // ONLINE_PAYMENT off: always in person
 
   return {
     // product: a short text for the order list and e-mail subjects, e.g. "2 × Venčić S, Ikebana M".
@@ -162,7 +162,7 @@ app.post("/api/orders", (req, res) => {
 });
 
 // GET /api/order-rules -> the limits the order forms show and check (same values the server enforces).
-app.get("/api/order-rules", (req, res) => res.json({ minPreparationHours: MIN_PREPARATION_HOURS, maxOrderMonths: MAX_ORDER_MONTHS }));
+app.get("/api/order-rules", (req, res) => res.json({ minPreparationHours: MIN_PREPARATION_HOURS, maxOrderMonths: MAX_ORDER_MONTHS, onlinePayment: ONLINE_PAYMENT }));
 
 // GET /api/products -> the product list for the products page (server/routes/products.js).
 app.use(require("./routes/products").router);

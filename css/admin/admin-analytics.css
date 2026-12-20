@@ -39,8 +39,6 @@
 .analytics-block h3 .hl-workshop { padding: 0; background: none; border: 0; }
 .analytics-block h4 { font-family: var(--font-menu); font-size: 1rem; margin: var(--space-md) 0 var(--space-xs); }
 .stat-row { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-md); }
-.stat { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-sm) var(--space-md); font-family: var(--font-menu); }
-.stat strong { display: block; font-size: 1.4rem; }
 
 /* Two charts side by side on wide screens, one under the other on narrow ones. */
 .chart-pair { display: grid; gap: var(--space-md); margin-bottom: var(--space-md); }

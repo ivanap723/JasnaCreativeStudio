@@ -7,10 +7,6 @@ const loaded = {};   // which tabs already have their data
 function formatDate(isoDate) {
   return isoDate.split("-").reverse().join(".") + ".";
 }
-// 2026-12 -> 12.2026
-function formatMonth(month) {
-  return month.split("-").reverse().join(".");
-}
 function euro(value) {
   return `€${Math.round(value * 100) / 100}`;
 }

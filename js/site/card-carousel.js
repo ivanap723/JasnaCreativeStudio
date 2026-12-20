@@ -1,16 +1,8 @@
-// Photo slider inside a card. Put <div class="card-carousel" data-folder="offices" data-photos="1,9,10,13" data-alt="..."></div>
-// in the card: the photos are images/gallery/<folder>/<number>.jpg. Or give the picture addresses directly:
-// data-urls='["/images/workshops/a.jpg", ...]' (JSON; the workshop cards use this). Arrows or swiping change the picture; it also moves
+// Photo slider inside a card. Put <div class="card-carousel" data-urls='["/images/workshops/a.jpg", ...]' data-alt="..."></div>
+// in the card (the picture addresses as JSON; the product, service and workshop cards use this). Arrows or swiping change the picture; it also moves
 // on by itself every few seconds (not while the mouse is over it, and not when the visitor prefers reduced motion).
 // A card made later by a script calls initCarousels() after adding its carousel.
 const SLIDE_SECONDS = 4;
-
-// The picture addresses of a carousel box.
-function carouselPhotos(box) {
-  if (box.dataset.urls) return JSON.parse(box.dataset.urls);
-  return box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean)
-    .map((n) => `/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg`);
-}
 
 function initCarousels() {
   document.querySelectorAll(".card-carousel:not([data-ready])").forEach(setupCarousel);
@@ -18,7 +10,7 @@ function initCarousels() {
 
 function setupCarousel(box) {
   box.dataset.ready = "true";
-  const photos = carouselPhotos(box);
+  const photos = JSON.parse(box.dataset.urls);
   box.innerHTML = `
     <div class="card-carousel-track">${photos.map((url, i) =>
       `<img src="${url.replace(/"/g, "&quot;")}" alt="${box.dataset.alt || ""} ${i + 1}" loading="lazy">`).join("")}</div>

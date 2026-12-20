@@ -2,9 +2,8 @@
 // and fade out at the top and bottom. With two columns (the default) the left one moves up and the right one down; the workshop
 // pages use ONE column (data-lanes="1").
 // Click a picture to see it enlarged (js/shared/photo-viewer.js).
-// Put <div class="photo-columns" data-folder="offices" data-photos="1,2,3" data-alt="..."></div> on the page:
-// the photos are images/gallery/<folder>/<number>.jpg (they take turns: the 1st left, the 2nd right, ...). Or give the picture
-// addresses directly: data-urls='["/images/workshops/a.jpg", ...]' (JSON), then call setupPhotoColumns(box) yourself.
+// Put <div class="photo-columns" data-alt="..."></div> on the page, set its data-urls='["/images/workshops/a.jpg", ...]' (JSON)
+// and call setupPhotoColumns(box) (the pictures take turns: the 1st left, the 2nd right, ...).
 // Styles: css/site/workshop-page.css.
 const COLUMN_SPEED = 30;   // pixels per second (slow, same as the gallery)
 const COLUMN_reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12,10 +11,7 @@ const COLUMN_reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)"
 function setupPhotoColumns(box) {
   if (box.dataset.ready) return;
   box.dataset.ready = "true";
-  const photos = box.dataset.urls
-    ? JSON.parse(box.dataset.urls)
-    : box.dataset.photos.split(",").map((n) => n.trim()).filter(Boolean)
-      .map((n) => `/images/gallery/${encodeURIComponent(box.dataset.folder)}/${encodeURIComponent(n)}.jpg`);
+  const photos = JSON.parse(box.dataset.urls);
   const lanes = box.dataset.lanes === "1" ? 1 : 2;
   const itemHtml = (url, i) =>
     `<figure class="photo-column-item"><img data-zoom src="${url.replace(/"/g, "&quot;")}" alt="${box.dataset.alt || ""} ${i + 1}" ${i < 4 ? "" : 'loading="lazy"'}></figure>`;
@@ -57,4 +53,3 @@ function setupPhotoColumns(box) {
   requestAnimationFrame(frame);
 }
 
-document.querySelectorAll(".photo-columns[data-photos]").forEach(setupPhotoColumns);

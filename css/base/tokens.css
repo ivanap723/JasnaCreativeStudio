@@ -45,7 +45,6 @@
   /* Misc */
   --radius: 8px;
   --transition: 200ms ease;
-  --content-width: 1100px;
 }
 
 /* Tablets and phones: smaller text sizes (everything else follows these tokens). */

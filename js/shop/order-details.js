@@ -37,7 +37,7 @@ function readOrderDetails(form) {
     buyer_email: form.elements.buyer_email.value,
     buyer_phone: form.elements.buyer_phone.value,
     delivery: delivery ? delivery.value : "",
-    payment_method: form.querySelector('input[name="payment_method"]:checked')?.value || "card",
+    payment_method: form.elements.payment_method.value || "card",   // the chosen radio button, or the hidden field when online payment is off
     address: form.elements.address.value,
     wanted_date: form.elements.wanted_date.value,
   };
@@ -65,7 +65,7 @@ async function sendOrder(order) {
 
 async function addOrderDetails() {
   const form = document.getElementById("order-form");
-  const { minPreparationHours, maxOrderMonths } = await loadOrderRules();
+  const { minPreparationHours, maxOrderMonths, onlinePayment } = await loadOrderRules();
   const minDate = earliestOrderDate(minPreparationHours);
   const maxDate = latestOrderDate(maxOrderMonths);
 
@@ -98,13 +98,16 @@ async function addOrderDetails() {
       </div>
     </fieldset>
 
+    ${onlinePayment ? `
     <fieldset class="order-question">
       <legend>Izaberite način plaćanja porudžbine:</legend>
       <div class="order-fields">
         <label class="choice"><input type="radio" name="payment_method" value="card" checked> Plati odmah karticom</label>
         <label class="choice"><input type="radio" name="payment_method" value="cod"> Plati pouzećem</label>
       </div>
-    </fieldset>`;
+    </fieldset>` : `
+    <input type="hidden" name="payment_method" value="cod">
+    <p class="note-highlight">Plaćanje je pouzećem: gotovinom pri preuzimanju ili dostavi, a radionice na licu mesta.</p>`}`;
   form.querySelector(".button-row").before(details);
 
   const addressField = details.querySelector("#address-field");
@@ -120,7 +123,7 @@ async function addOrderDetails() {
   // The submit button says what happens: pay on delivery has no payment step.
   const submitButton = document.getElementById("submit-order");
   function updateSubmitLabel() {
-    const cod = form.querySelector('input[name="payment_method"]:checked')?.value === "cod";
+    const cod = form.elements.payment_method.value === "cod";
     if (submitButton) submitButton.textContent = cod ? "Kreiraj porudžbinu" : "Idi na plaćanje";
   }
   form.addEventListener("change", (e) => {
