@@ -77,3 +77,10 @@
 .cart-suggestions .button-row { justify-content: center; }
 .order-thanks { max-width: 1200px; margin-left: auto; margin-right: auto; text-align: center; }
 .order-thanks .button-row { justify-content: center; }
+
+/* "Korpa je prazna." */
+#cart-empty { font-size: 1.8rem; }
+
+/* The product name in the cart opens the product page. */
+.cart-line-link { color: inherit; text-decoration: none; }
+.cart-line-link:hover, .cart-line-link:focus-visible { color: var(--color-accent); text-decoration: underline; }

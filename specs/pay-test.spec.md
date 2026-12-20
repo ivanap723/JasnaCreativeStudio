@@ -6,8 +6,8 @@ After "Idi na plaćanje" the buyer lands here (`?ref=<secret reference of the or
 ### Layout
 Big page title "Plaćanje". A dashed pink banner "PROBNO PLAĆANJE: ovo nije prava naplata…". Then, one of:
 1. **Pay box**: order number and total, the countdown "Preostalo vreme za plaćanje" (m:ss, 5 minutes from the order), the card form (Broj kartice, Važi do MM/GG, CVC), "Plati", and a box "Probne kartice" listing the two test cards.
-2. **Done**: "Hvala! Plaćanje je uspešno i vaša porudžbina je primljena." with "Nazad na proizvode".
-3. **Expired**: "Vreme za plaćanje je isteklo i porudžbina je otkazana…" with "Nazad na proizvode".
+2. **Done**: "Hvala! Plaćanje je uspešno i vaša porudžbina je primljena." with the back link "Nazad na proizvode" (upper left).
+3. **Expired**: "Vreme za plaćanje je isteklo i porudžbina je otkazana…" with the back link "Nazad na proizvode" (upper left).
 
 ### States and Interactions
 | Element | State | Behavior |

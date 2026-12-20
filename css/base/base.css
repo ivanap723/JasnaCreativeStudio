@@ -245,30 +245,48 @@ body.photo-viewer-open { overflow: hidden; }
   font-weight: 600;
 }
 
-/* Cards 320px wide (same height in a row, from .grid), at most 4 in a row, the whole block centred;
-   fewer per row on narrower screens. Use <ul|div class="grid card-grid"> (Proizvodi, Usluge, Radionice). */
+/* ===== CARD STANDARD (Proizvodi, Usluge, Radionice, and every card added later) =====
+   Markup of a card, top to bottom (all direct children of <li|section class="card product-card">):
+     1. the photo: <img class="product-photo"> or <div class="card-carousel">
+     2. <h3 class="card-title">: always at the top of the text, its own place for 2 rows (even if it has one), longer is cut with "…"
+     3. the other text: <p>s (and .workshop-card-info); they sit right under the title and are cut (4 rows) instead of leaving the card
+     4. <div class="card-foot">: the price (and what belongs to it, e.g. "Dostupno"); present only if the card has one. It is pinned
+        right above the button with a gap, so it is at the same height on every card.
+     5. the button (<a|button class="button"> or .notify-box)
+   Sizes: .card-grid = Proizvodi, 4 in a row, 320px cards, square photos. .card-grid.card-grid-3 = Usluge and Radionice, 3 in a row,
+   bigger 360px cards with one fixed height, 4:3 photos. Page CSS must not change any of this: change it here. */
 .card-grid {
   margin: 0 auto;
   max-width: calc(4 * 320px + 3 * var(--space-md));
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 320px));
   justify-content: center;
 }
-.card-grid .product-card { text-align: center; padding: var(--space-sm) var(--space-sm) var(--space-md); }
-.card-grid .card-carousel-track img { aspect-ratio: 4 / 3; }   /* a little smaller than the square product photos */
-.card-grid .product-card { min-height: 0; }
-.card-grid .card-carousel { margin-bottom: var(--space-md); }   /* space between the photo and the title */
-.card-grid .card-title { margin: 0 0 var(--space-xs); font-size: 1.5rem; }
-.card-grid .product-card p { margin: 0 0 var(--space-xs); }   /* tight text rows, like the products */
-/* Usluge and Radionice cards: exactly one height whatever the text (tall enough for the workshop card with its
-   title on two lines and four info lines); the button stays at the bottom. */
-.card-grid .product-card:has(.card-carousel) { height: 38rem; }
-/* The text under the title sits in the middle between the title and the button (auto margins share the free space). */
-.card-grid .product-card:has(.card-carousel) > :is(p, .workshop-card-info) { margin-top: auto; margin-bottom: auto; }
-.card-grid .product-card:has(.card-carousel) > .button { margin-top: 0; }
-/* Long text never leaves the card: it wraps, and the title (and a service's description) is cut with "…". */
-.card-grid .product-card { min-width: 0; overflow-wrap: anywhere; }
+.card-grid-3 {
+  max-width: calc(3 * 360px + 2 * var(--space-md));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 360px));
+}
+.card-grid-3 .product-card { height: 38rem; }   /* every Usluge / Radionice card is exactly this tall */
+
+.card-grid .product-card { min-width: 0; min-height: 0; padding: var(--space-sm) var(--space-sm) var(--space-md); text-align: center; overflow-wrap: anywhere; }
+
+/* 1. Photos: square in the 4-grid, 4:3 in the 3-grid; the same for one photo and for a slider. Space under them before the title. */
+.card-grid .product-photo { width: 100%; height: auto; aspect-ratio: 1 / 1; margin-bottom: var(--space-md); }
+.card-grid .card-carousel { margin-bottom: var(--space-md); }
+.card-grid .card-carousel-track img { aspect-ratio: 1 / 1; }
+.card-grid-3 .product-photo, .card-grid-3 .card-carousel-track img { aspect-ratio: 4 / 3; }
+
+/* 2. Title: room for exactly 2 rows (line-height 1.2), cut with "…" after that. */
+.card-grid .card-title { margin: 0 0 var(--space-xs); font-size: 1.5rem; min-height: 2.4em; }
+
+/* 3. The other text: right under the title, an Enter typed in the admin is a new row, at most 4 rows. */
+.card-grid .product-card > p { margin: 0 0 var(--space-xs); white-space: pre-line; }
+.card-grid .product-card > p, .card-grid .workshop-card-info { margin-bottom: var(--space-xs); }
+.card-grid .workshop-card-info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+.card-grid .workshop-card-info p { margin: 0; }
+
+/* Long text never leaves the card: titles are cut at 2 rows, texts at 4 (.clamp: 2). */
 .card-grid .product-card .card-title,
-.card-grid .product-card:has(.card-carousel) > p,
+.card-grid .product-card > p,
 .card-grid .product-card .clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -276,9 +294,21 @@ body.photo-viewer-open { overflow: hidden; }
   line-clamp: 2;
   overflow: hidden;
 }
-.card-grid .product-card:has(.card-carousel) > p { -webkit-line-clamp: 4; line-clamp: 4; }
-/* Usluge and Radionice: at most 3 cards in a row, a little wider than the product cards (add next to .card-grid). */
-.card-grid-3 {
-  max-width: calc(3 * 360px + 2 * var(--space-md));
-  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 360px));
-}
+.card-grid .product-card > p { -webkit-line-clamp: 4; line-clamp: 4; }
+
+/* 4. Price block: pinned right above the button, with a gap. */
+.card-grid .card-foot { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); margin: auto 0 var(--space-md); }
+.card-grid .card-foot p { margin: 0; }
+
+/* 5. The button: after the price block; without a price block it goes to the bottom itself. */
+.card-grid .product-card > :is(.button, .notify-box) { margin-top: auto; align-self: center; }
+.card-grid .card-foot + :is(.button, .notify-box) { margin-top: 0; }
+
+/* "Go back" links ("Nazad na proizvode" ...): not buttons, a left arrow and the text, in the upper left corner of the page content.
+   Put <nav class="back-links"> with one or more <a class="back-link"> first in <main> (or first in a section that replaces the page). */
+.back-links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); margin: 0 0 var(--space-md); }
+.back-link { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--color-accent); text-decoration: none; font-size: var(--font-size-lg); }
+.back-link::before { content: "\2190"; font-size: 1.3em; line-height: 1; transition: transform var(--transition); }
+.back-link:hover, .back-link:focus-visible { color: var(--color-text); text-decoration: underline; }
+.back-link:hover::before, .back-link:focus-visible::before { transform: translateX(-0.2em); }
+@media (prefers-reduced-motion: reduce) { .back-link::before { transition: none; } }

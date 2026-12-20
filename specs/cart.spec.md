@@ -8,7 +8,7 @@ Big page title "Korpa". Then:
 1. **Cart rows** (`.cart-line`): products: photo (if any; click to enlarge), name and unit price, amount with − / + buttons, line sum (green pill), "Ukloni". Workshop places: title, "Radionica · €25 · slobodnih mesta: N · samo jedno mesto po osobi", and "Datum: dd.mm.yyyy." (or "biće naknadno objavljen"), line sum, "Ukloni" (no amount: one place only).
 2. **Ukupno**: the total, right aligned.
 3. **Buyer details**, **pickup / delivery**, **date**: added by `js/shop/order-details.js`: Ime i prezime, Email, Telefon (required, also the participant's details for a workshop); "Lično preuzimanje" / "Dostava" (address, with the "Pronađi adresu" button, only for delivery); date at least 48 h ahead. Pickup / delivery and the date are for the products only: they are hidden (and not required) when the cart holds only workshop places.
-4. `.button-row`: "Nazad na proizvode" and "Idi na plaćanje", then the status message.
+4. `.button-row`: "Idi na plaćanje", then the status message.
 
 ### States and Interactions
 | Element | State | Behavior |

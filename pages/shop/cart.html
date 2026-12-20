@@ -13,16 +13,16 @@
 <body>
   <div id="site-header"></div>
   <main class="container">
-    <p id="cart-empty" class="muted" hidden>Korpa je prazna. <a href="/pages/shop/products.html">Pogledajte sve proizvode</a> · <a href="/pages/site/workshops.html">Pogledajte sve radionice</a></p>
+    <nav class="back-links">
+      <a class="back-link" href="/pages/shop/products.html">Nazad na proizvode</a>
+      <a class="back-link" href="/pages/site/workshops.html">Nazad na radionice</a>
+    </nav>
+    <p id="cart-empty" class="muted" hidden>Korpa je prazna.</p>
 
     <!-- Shown after an order that is paid in person (nothing to pay online). -->
     <section id="order-thanks" class="order-thanks" hidden>
       <h3 class="card-title">Hvala vam na porudžbini!</h3>
       <p>Vaša porudžbina je primljena. Poslali smo vam email sa svim detaljima i informacijama o plaćanju.</p>
-      <div class="button-row">
-        <a class="button" href="/pages/shop/products.html">Nazad na proizvode</a>
-        <a class="button" href="/pages/site/workshops.html">Nazad na radionice</a>
-      </div>
     </section>
 
     <!-- Shown when an order was placed but its card payment is not finished (js/shop/cart-page.js). -->
@@ -44,7 +44,6 @@
 
     <form id="order-form" class="order-form" hidden>
       <div class="button-row">
-        <a class="button" href="/pages/shop/products.html">Nazad na proizvode</a>
         <button class="button" type="submit" id="submit-order">Idi na plaćanje</button>
       </div>
       <p id="form-status" role="status"></p>

@@ -85,6 +85,7 @@ function validateOrder(body) {
     wanted_date = body.wanted_date;
     const isRealDate = /^\d{4}-\d{2}-\d{2}$/.test(wanted_date) && !Number.isNaN(Date.parse(wanted_date));
     if (!isRealDate) return { error: "Izaberite datum." };
+    if (new Date(`${wanted_date}T00:00:00Z`).getUTCDay() === 0) return { error: "Nedeljom ne radimo. Izaberite drugi datum." };
     if (wanted_date < earliestOrderDate()) return { error: `Izaberite datum koji je najmanje ${MIN_PREPARATION_HOURS} sati od danas.` };
     if (wanted_date > latestOrderDate()) return { error: `Izaberite datum najviše ${MAX_ORDER_MONTHS} meseca unapred.` };
   }

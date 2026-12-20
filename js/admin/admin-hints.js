@@ -20,7 +20,7 @@ const HINTS = {
   "edit-workshop": "Otvara obrazac za izmenu naziva, broja mesta, cene, lokacije i opisa radionice. Radionica ostaje u istoj koloni. Ovde se menjaju i slike.",
   "save-date": "Čuva datum ovog termina radionice. Datum se prikazuje na sajtu i u analizi podataka. Prazno polje briše datum.",
   toggle: "Otvara ili zatvara spisak osoba koje su kupile mesto na ovoj radionici.",
-  save: "Čuva izmene ovog proizvoda (naziv, opis, cena, količina, vidljivost na sajtu).",
+  save: "Čuva izmene ovog proizvoda (naziv, dimenzije, opis, cena, količina, vidljivost na sajtu).",
   delete: "Briše proizvod. Stare porudžbine zadržavaju njegov naziv. Ne može se poništiti.",
   "remove-product-photo": "Uklanja ovu sliku proizvoda (proizvod može ostati i bez slike).",
   "save-service": "Čuva naziv, opise i vidljivost ove usluge na sajtu (prikazana je samo ako ima bar jednu sliku).",

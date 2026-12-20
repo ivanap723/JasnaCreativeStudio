@@ -41,7 +41,7 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
       `<li>${escapeText(person.name)}</li>`).join("");
     return `
       <li class="cart-line" data-workshop="${escapeText(w.id)}">
-        <span class="cart-line-title">${escapeText(w.title)}</span>
+        <span class="cart-line-title"><a class="cart-line-link" href="/pages/site/workshop-signup.html?radionica=${encodeURIComponent(w.id)}">${escapeText(w.title)}</a></span>
         <span class="cart-line-name"><small>Radionica · €${w.price} po osobi · broj osoba: ${quantity}</small>
           <small><ul class="cart-people">${names}</ul></small></span>
         <span class="cart-line-sum price-tag">€${Math.round(w.price * quantity * 100) / 100}</span>
@@ -51,7 +51,7 @@ function lineHtml({ product: p, workshop: w, quantity, people }) {
   }
   return `
       <li class="cart-line" data-id="${p.id}">
-        <span class="cart-line-title">${escapeText(p.name)}</span>
+        <span class="cart-line-title"><a class="cart-line-link" href="/pages/shop/product.html?id=${p.id}">${escapeText(p.name)}</a></span>
         ${p.image ? `<img src="/images/products/${encodeURIComponent(p.image)}" alt="${escapeText(p.name)}" data-zoom>` : ""}
         <span class="cart-quantity">
           <button type="button" data-change="-1" aria-label="Manje"${quantity <= 1 ? " disabled" : ""}>&minus;</button>

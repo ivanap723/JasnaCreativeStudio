@@ -20,6 +20,9 @@
     <p id="pay-loading" class="muted">Učitavanje…</p>
 
     <section id="pay-box" hidden>
+      <nav class="back-links">
+        <a class="back-link" href="/pages/shop/cart.html">Nazad u korpu</a>
+      </nav>
       <p>Porudžbina #<span id="pay-order"></span> · Za plaćanje: <strong id="pay-total"></strong></p>
       <p class="pay-timer">Preostalo vreme za plaćanje: <strong id="pay-timer"></strong></p>
 
@@ -34,7 +37,6 @@
         </fieldset>
         <div class="button-row">
           <button class="button" type="submit">Plati</button>
-          <a class="button" href="/pages/shop/cart.html">Nazad u korpu</a>
         </div>
       </form>
 
@@ -47,17 +49,19 @@
     </section>
 
     <section id="pay-done" hidden>
+      <nav class="back-links">
+        <a class="back-link" href="/pages/shop/products.html">Nazad na proizvode</a>
+        <a class="back-link" href="/pages/site/workshops.html">Nazad na radionice</a>
+      </nav>
       <h3 class="card-title">Hvala vam na porudžbini!</h3>
       <p class="pay-result">Plaćanje je uspešno i vaša porudžbina je primljena. Poslali smo vam email sa svim detaljima.</p>
-      <div class="button-row">
-        <a class="button" href="/pages/shop/products.html">Nazad na proizvode</a>
-        <a class="button" href="/pages/site/workshops.html">Nazad na radionice</a>
-      </div>
     </section>
 
     <section id="pay-expired" hidden>
+      <nav class="back-links">
+        <a class="back-link" href="/pages/shop/products.html">Nazad na proizvode</a>
+      </nav>
       <p class="pay-result">Vreme za plaćanje je isteklo i porudžbina je otkazana. Proizvodi su vraćeni na stanje.</p>
-      <div class="button-row"><a class="button" href="/pages/shop/products.html">Nazad na proizvode</a></div>
     </section>
 
     <p id="form-status" role="status"></p>

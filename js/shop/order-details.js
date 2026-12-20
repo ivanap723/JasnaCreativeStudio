@@ -94,7 +94,7 @@ async function addOrderDetails() {
       <legend>Datum preuzimanja / dostave proizvoda:</legend>
       <div class="order-fields">
         <label><input type="date" name="wanted_date" min="${minDate}" max="${maxDate}" required></label>
-        <p class="note-highlight">Za pripremu narudžbine potrebno je najmanje ${minPreparationHours} sati. Datum može biti najviše ${maxOrderMonths} meseca unapred.</p>
+        <p class="note-highlight">Za pripremu narudžbine potrebno je najmanje ${minPreparationHours} sati. Datum može biti najviše ${maxOrderMonths} meseca unapred. Nedeljom ne radimo.</p>
       </div>
     </fieldset>
 
@@ -137,6 +137,15 @@ async function addOrderDetails() {
 
   showProductFields(cartHasProducts());   // js/shop/cart.js; the cart page repeats this after every change
   updateSubmitLabel();
+
+  // No Sundays (pickup and delivery): the date picker cannot grey out a weekday, so a Sunday is cleared with a message.
+  const isSunday = (iso) => new Date(`${iso}T00:00:00`).getDay() === 0;
+  form.elements.wanted_date.addEventListener("change", (e) => {
+    if (e.target.value && isSunday(e.target.value)) {
+      e.target.value = "";
+      showMessage("Nedeljom ne radimo. Izaberite drugi datum.", "error");
+    }
+  });
 
   // Safety net for browsers that do not enforce the date minimum themselves.
   form.addEventListener("submit", (e) => {

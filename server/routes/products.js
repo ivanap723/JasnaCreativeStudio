@@ -15,8 +15,15 @@ const router = express.Router();
 
 // GET /api/products -> the products shown on the website, with how many are left.
 router.get("/api/products", (req, res) => {
-  const rows = db.prepare("SELECT id, name, price, description, image, quantity FROM products WHERE visible = 1 ORDER BY id").all();
+  const rows = db.prepare("SELECT id, name, price, dimensions, description, image, quantity FROM products WHERE visible = 1 ORDER BY id").all();
   res.json(rows.map((product) => ({ ...product, photos: photosOf(product.id).map((photo) => photo.url), available: product.quantity >= 1 })));
+});
+
+// GET /api/products/3 -> one visible product (the product page, pages/shop/product.html).
+router.get("/api/products/:id", (req, res) => {
+  const product = db.prepare("SELECT id, name, price, dimensions, description, image, quantity FROM products WHERE id = ? AND visible = 1").get(Number(req.params.id));
+  if (!product) return res.status(404).json({ error: "Proizvod ne postoji." });
+  res.json({ ...product, photos: photosOf(product.id).map((photo) => photo.url), available: product.quantity >= 1 });
 });
 
 // POST /api/products/3/notify  { email } -> "Obavesti me kada bude dostupno": remembers the address, and server/lib/restock.js
@@ -44,6 +51,9 @@ function validateProduct(body) {
   const price = Number(body.price);
   if (!Number.isFinite(price) || price < 0 || price > 1000000) return { error: "Cena mora biti broj od 0 naviše." };
 
+  const dimensions = String(body.dimensions ?? "").trim();
+  if (dimensions.length > MAX_LENGTH.productDimensions) return { error: `Dimenzije mogu imati najviše ${MAX_LENGTH.productDimensions} znakova.` };
+
   const description = String(body.description ?? "").trim();
   if (description.length > MAX_LENGTH.productDescription) return { error: `Opis može imati najviše ${MAX_LENGTH.productDescription} znakova.` };
 
@@ -52,7 +62,7 @@ function validateProduct(body) {
 
   if (typeof body.visible !== "boolean") return { error: "visible mora biti true ili false." };
 
-  return { product: { name, price: Math.round(price * 100) / 100, description, quantity, visible: body.visible ? 1 : 0 } };
+  return { product: { name, price: Math.round(price * 100) / 100, dimensions, description, quantity, visible: body.visible ? 1 : 0 } };
 }
 
 // [{ id, file, url }] the pictures of a product in the order shown.

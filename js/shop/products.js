@@ -13,10 +13,12 @@ function renderProducts(products) {
       <li class="card product-card${p.available ? "" : " product-sold-out"}">
         ${p.available ? "" : '<span class="sold-out-tag">Rasprodato</span>'}
         ${productPhotoHtml(p)}
-        <h3 class="card-title">${escapeText(p.name)}</h3>
-        <p class="muted">Opis: ${escapeText(p.description)}</p>
-        <p class="product-price price-tag">€${p.price}</p>
-        <p class="muted">Dostupno: ${p.quantity}</p>
+        <h3 class="card-title"><a class="product-link" href="/pages/shop/product.html?id=${p.id}">${escapeText(p.name)}</a></h3>
+        <p class="muted product-dimensions">Dimenzije: ${escapeText(p.dimensions)}</p>
+        <div class="card-foot">
+          <p class="muted">Dostupno: ${p.quantity}</p>
+          <p class="product-price price-tag">€${p.price}</p>
+        </div>
         ${
           p.available
             ? `<button class="button" type="button" data-add="${p.id}">Dodaj u korpu</button>`
@@ -66,7 +68,7 @@ function filterProducts() {
   const sort = filterForm.elements.sort.value;
 
   const found = (PRODUCTS || []).filter((p) =>
-    (p.name + " " + p.description).toLowerCase().includes(query) &&
+    (p.name + " " + p.dimensions + " " + p.description).toLowerCase().includes(query) &&
     (Number.isNaN(maxPrice) || maxPrice < 0 || p.price <= maxPrice) &&
     (!onlyAvailable || p.available));
   if (sort === "price-asc") found.sort((a, b) => a.price - b.price);

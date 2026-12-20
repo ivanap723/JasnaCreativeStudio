@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proizvod | Jasna Flower Studio</title>
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/base.css">
+  <link rel="stylesheet" href="../../css/base/layout.css">
+  <link rel="stylesheet" href="../../css/shop/notify.css">
+  <link rel="stylesheet" href="../../css/shop/product-page.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <nav class="back-links">
+      <a class="back-link" href="/pages/shop/products.html">Nazad na proizvode</a>
+    </nav>
+    <p id="product-missing" class="muted" hidden>Proizvod nije pronađen.</p>
+    <div class="product-layout" id="product-layout" hidden>
+      <div class="product-info">
+        <h2 class="product-title" id="product-title"></h2>
+        <p class="muted product-text" id="product-dimensions"></p>
+        <p class="muted product-text" id="product-description"></p>
+        <p class="product-price price-tag" id="product-price"></p>
+        <p class="muted" id="product-quantity"></p>
+        <div id="product-action"></div>
+      </div>
+      <div class="product-gallery">
+        <img class="product-big" id="product-big" data-zoom alt="">
+        <div class="product-thumbs" id="product-thumbs"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../js/shared/layout.js"></script>
+  <script src="../../js/shared/site-search.js"></script>
+  <script src="../../js/shared/glitter.js"></script>
+  <script src="../../js/shared/message.js"></script>
+  <script src="../../js/shop/cart.js"></script>
+  <script src="../../js/shared/photo-viewer.js"></script>
+  <script src="../../js/shop/notify-popup.js"></script>
+  <script src="../../js/shop/product-page.js"></script>
+</body>
+</html>

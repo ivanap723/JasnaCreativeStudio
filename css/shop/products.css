@@ -1,24 +1,13 @@
-/* Products page: wider, squarer cards with a big photo, tight text and a highlighted price; filter bar on top. */
-/* The card grid itself (320px cards, 4 per row, centred) is .card-grid in base.css, shared with Usluge and Radionice. */
+/* Products page: the filter bar, the sold-out look and the price pill. The cards themselves follow the CARD STANDARD in base.css. */
 #product-list { list-style: none; margin: 0 auto; padding: 0; }
 
-#product-list .product-card { min-height: 0; padding: var(--space-sm) var(--space-sm) var(--space-md); text-align: center; }
-#product-list .product-photo { height: auto; aspect-ratio: 1 / 1; margin-bottom: var(--space-md); }   /* big square photo */
-#product-list .card-title { margin: 0 0 var(--space-xs); font-size: 1.5rem; }
-#product-list .product-card p { margin: 0 0 var(--space-xs); }   /* less space between the text rows */
-#product-list .product-card > .button { margin-top: auto; }
 
 /* Sold out: the texts and the photo are greyed out, the notify button is not. */
 #product-list .product-card.product-sold-out { opacity: 1; }
 #product-list .product-sold-out > :not(.notify-box):not(.sold-out-tag) { opacity: 0.55; }
 
 /* Price: a transparent green pill (.price-tag in base.css), so it is the first thing seen below the name. */
-.product-price {
-  align-self: flex-start;
-  margin: var(--space-xs) 0;
-  font-size: 1.4rem;
-}
-#product-list .product-card p.product-price { margin: var(--space-xs) 0; align-self: center; }
+.product-price { font-size: 1.4rem; }
 
 /* Filter bar: every control is the same size (equal columns, same height). */
 .product-filters {
@@ -46,4 +35,7 @@
   font: inherit;
   color-scheme: dark;
 }
-#product-list .card-carousel-track img { aspect-ratio: 1 / 1; object-position: center; }   /* same big square as a single photo */
+
+/* The product name opens the product page. */
+#product-list .card-title .product-link { color: inherit; text-decoration: none; }
+#product-list .card-title .product-link:hover, #product-list .card-title .product-link:focus-visible { color: var(--color-accent); text-decoration: underline; }

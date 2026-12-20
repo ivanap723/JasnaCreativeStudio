@@ -95,6 +95,11 @@ db.exec(`
     quantity    INTEGER NOT NULL DEFAULT 10   -- units left; each order subtracts, 0 = shown as sold out
   );
 `);
+// "Dimenzije" came later: the text that used to be the product's "Opis" moves there once, and "Opis" starts empty.
+if (!db.prepare("PRAGMA table_info(products)").all().some((column) => column.name === "dimensions")) {
+  db.exec("ALTER TABLE products ADD COLUMN dimensions TEXT NOT NULL DEFAULT ''");
+  db.exec("UPDATE products SET dimensions = description, description = ''");
+}
 // The pictures of every product (admin page "Proizvodi"), in the order shown; the first one is also kept in products.image
 // (the cart and the order pages use that one). file: file name inside images/products/.
 db.exec(`

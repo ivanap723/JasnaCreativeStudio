@@ -13,8 +13,8 @@ function cardHtml(w) {
         <p class="muted">Broj mesta: <span data-workshop-places></span></p>
         <p class="muted">Datum: <span data-workshop-date></span></p>
         <p class="muted clamp" title="${escapeText(w.location || "")}">Lokacija: ${escapeText(w.location || "")}</p>
-        <p><strong>Kotizacija: <span class="price-tag"><span data-workshop-price></span>€</span></strong></p>
       </div>
+      <div class="card-foot"><p><strong>Kotizacija: <span class="price-tag"><span data-workshop-price></span>€</span></strong></p></div>
       <a class="button" href="/pages/site/workshop-signup.html?radionica=${encodeURIComponent(w.id)}">Saznaj više</a>
     </section>`;
 }

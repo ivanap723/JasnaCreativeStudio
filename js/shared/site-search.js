@@ -34,7 +34,7 @@ function loadSearchItems() {
   searchItemsPromise ??= Promise.all([loadJson("/api/products"), loadJson("/api/workshops")]).then(([products, workshops]) => [
     ...PAGES,
     ...workshops.map((w) => ({ kind: "Radionica", title: w.title, href: `/pages/site/workshop-signup.html${w.custom ? `?radionica=${encodeURIComponent(w.id)}` : ""}`, text: "radionica" })),
-    ...products.map((p) => ({ kind: "Proizvod", title: p.name, href: `/pages/shop/products.html?q=${encodeURIComponent(p.name)}`, text: p.description })),
+    ...products.map((p) => ({ kind: "Proizvod", title: p.name, href: `/pages/shop/products.html?q=${encodeURIComponent(p.name)}`, text: p.dimensions + " " + p.description })),
   ]);
   return searchItemsPromise;
 }

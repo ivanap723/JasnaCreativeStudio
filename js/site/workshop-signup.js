@@ -3,7 +3,7 @@
 // cart with those people (the amount is their number). If the workshop is already in the cart, the form opens filled in,
 // so this page is also where the data is edited (the cart's "Izmeni" button leads here).
 // The workshop is paid and booked through the cart (js/shop/cart-page.js, server/server.js).
-// The workshop id is the data-workshop attribute of the button row. Load cart.js, validation.js and message.js first.
+// The workshop id is the data-workshop attribute of the back link (nav.back-links). Load cart.js, validation.js and message.js first.
 // The first workshop is this page as it is; a workshop added on the admin page opens it as workshop-signup.html?radionica=<id>.
 const workshopId = new URLSearchParams(location.search).get("radionica") || document.querySelector("[data-workshop]").dataset.workshop;
 const signupForm = document.getElementById("signup-form");

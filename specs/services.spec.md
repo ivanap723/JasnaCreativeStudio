@@ -41,7 +41,7 @@ Page title (cursive, normal size). Left (`.workshop-info`): two highlights in on
 ### Components
 | Component | Notes |
 |-----------|-------|
-| "Nazad na usluge" | Link to `site/services.html` |
+| "Nazad na usluge" (back link, upper left) | Link to `site/services.html` |
 | "Pošalji upit na mejl" | Link to `site/contact.html` (the contact form) |
 
 ### Responsive Behavior

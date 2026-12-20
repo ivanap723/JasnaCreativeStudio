@@ -26,7 +26,7 @@ Grid reflows to 1 column on narrow screens.
 ## Handoff Spec: Workshop page (`pages/site/workshop-signup.html`)
 
 ### Overview
-Description of the workshop and a "Dodaj u korpu" button. A place is bought through the cart like a product (one place per purchase): it is held while the order is being paid and confirmed by the payment. The workshop id (`novogodisnja-ikebana`) is the `data-workshop` of the button row; the title, fee and number of places are only in `WORKSHOPS` in `server/routes/workshops.js` (the page loads them from `GET /api/workshops/<id>` on load). Source: `js/site/workshop-signup.js`.
+Description of the workshop and a "Dodaj u korpu" button. A place is bought through the cart like a product (one place per purchase): it is held while the order is being paid and confirmed by the payment. The workshop id (`novogodisnja-ikebana`) is the `data-workshop` of the back link (`nav.back-links`); the title, fee and number of places are only in `WORKSHOPS` in `server/routes/workshops.js` (the page loads them from `GET /api/workshops/<id>` on load). Source: `js/site/workshop-signup.js`.
 
 ### Layout
 Two columns (stacked below 900px, photos first): the information on the left, on the right the photos of `images/gallery/new-year` in two columns side by side (`js/shared/photo-columns.js`, `css/site/workshop-page.css`): like the gallery carousels the pictures glide slowly by themselves (30px/s), loop forever, fade out at the top and bottom and glow on hover; the left column moves up, the right one down; a click enlarges a picture (`js/shared/photo-viewer.js`). With reduced motion they do not move. Page title (cursive, normal size) = workshop name. Three short highlights (`.note-highlight`) side by side in one row (wrapping on narrow screens): "Lokacija: Zrenjanin", "Kotizacija: 25€" (fee from the server), "Datum: ..."; then a highlighted line (`.note-highlight`) "Popunjeno: 2/6" (places taken or held / total; when full it reads "Popunjeno: 6/6. Sva mesta su popunjena." and turns solid pink with dark text, `.note-highlight-strong`), a muted note "Moguće je kupiti samo jedno mesto po osobi (po porudžbini).", three description paragraphs ("Sav materijal je obezbeđen." is the last), then the buttons. The workshop card on `site/workshops.html` has the line "Jedno mesto po osobi".
@@ -34,7 +34,7 @@ Two columns (stacked below 900px, photos first): the information on the left, on
 ### Components
 | Component | Notes |
 |-----------|-------|
-| "Nazad na radionice" | Link to `site/workshops.html` |
+| "Nazad na radionice" (back link, upper left) | Link to `site/workshops.html` |
 | "Dodaj u korpu" | Puts one place in the cart; disabled when the workshop is full or finished (or the server cannot be reached) |
 | Status line | `role="status"`; shows the big pop-up message (`showMessage`) |
 

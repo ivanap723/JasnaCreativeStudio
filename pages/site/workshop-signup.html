@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../../css/shop/notify.css">
   <link rel="stylesheet" href="../../css/site/workshop-page.css">
   <style>
-    /* Space between the "Nazad na radionice" button and the participant form. */
+    /* Space above the participant form. */
     .signup-form { margin-top: var(--space-lg); }
     /* More persons: space between the blocks ("Osoba 2" under the previous one). */
     .person + .person { margin-top: var(--space-xl); }
@@ -26,6 +26,9 @@
 <body>
   <div id="site-header"></div>
   <main class="container">
+    <nav class="back-links" data-workshop="novogodisnja-ikebana">
+      <a class="back-link" href="/pages/site/workshops.html">Nazad na radionice</a>
+    </nav>
     <div class="workshop-layout">
       <div class="workshop-info">
         <div class="workshop-facts">
@@ -36,9 +39,6 @@
         <p id="seats" class="note-highlight" role="status" hidden></p>
         <div id="notify-slot"></div>
         <div id="workshop-description"></div>
-        <div class="button-row" data-workshop="novogodisnja-ikebana">
-          <a class="button" href="/pages/site/workshops.html">Nazad na radionice</a>
-        </div>
         <form id="signup-form" class="order-form signup-form" hidden>
           <div id="people"></div>
           <div class="button-row">

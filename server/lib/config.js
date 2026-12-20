@@ -24,7 +24,7 @@ module.exports = {
   SERVICE_MAX_PHOTOS: 12,   // pictures of one service (it needs at least 1 to be shown on the site)
 
   // Longest text accepted from a form (longer text is cut off).
-  MAX_LENGTH: { name: 100, email: 200, phone: 30, address: 200, message: 2000, productName: 100, productDescription: 500, workshopTitle: 100, workshopLocation: 100, workshopDescription: 2000, serviceTitle: 100, serviceSummary: 200, serviceDetails: 3000 },
+  MAX_LENGTH: { name: 100, email: 200, phone: 30, address: 200, message: 2000, productName: 100, productDimensions: 500, productDescription: 1000, workshopTitle: 100, workshopLocation: 100, workshopDescription: 2000, serviceTitle: 100, serviceSummary: 200, serviceDetails: 3000 },
 
   // Contact form protection: at most CONTACT_LIMIT messages per visitor (IP address) per CONTACT_WINDOW_MINUTES.
   CONTACT_LIMIT: 5,

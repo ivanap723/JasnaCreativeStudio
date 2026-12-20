@@ -12,14 +12,14 @@ Product listing. Also the target of the menu search: `shop/products.html?q=term`
 ### Components
 | Component | Props | Notes |
 |-----------|-------|-------|
-| Product card | `id`, `name`, `price`, `description`, `image`, `available` | Data in the database (table `products`), loaded from `GET /api/products` (visible products only) |
+| Product card | `id`, `name`, `price`, `dimensions`, `description`, `image`, `available` | Data in the database (table `products`), loaded from `GET /api/products` (visible products only) |
 | Dodaj u korpu button | `id` | Adds one piece to the cart (browser localStorage) and shows "Dodato u korpu." Not shown when the product is sold out |
 | Empty state | none | "Nijedan proizvod ne odgovara vašoj pretrazi." |
 
 ### States and Interactions
 | Element | State | Behavior |
 |---------|-------|----------|
-| Search | `?q=ven` | Case-insensitive match on name and description |
+| Search | `?q=ven` | Case-insensitive match on name, dimensions and description |
 | Page | Open | The list is asked for again every 10 seconds (and when the tab becomes visible again), so "Dostupno" follows every processed order; the page is redrawn only when something changed |
 | Search | No match | Empty state shown, grid empty |
 | Dodaj u korpu | Click | One more piece of the product in the cart; the "Korpa" menu counter goes up |

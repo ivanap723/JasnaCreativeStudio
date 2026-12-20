@@ -40,7 +40,8 @@ function productHtml(p, open = false) {
       <div class="product-body admin-form"><div class="admin-form-grid">
         <div class="product-fields admin-form-text">
           <label>Naziv <input type="text" data-field="name" maxlength="100" value="${escapeHtml(p.name)}"></label>
-          <label>Opis <textarea data-field="description" maxlength="500">${escapeHtml(p.description)}</textarea></label>
+          <label>Dimenzije <textarea data-field="dimensions" maxlength="500">${escapeHtml(p.dimensions)}</textarea></label>
+          <label>Opis <textarea data-field="description" maxlength="1000">${escapeHtml(p.description)}</textarea></label>
           <div class="product-numbers">
             <label>Cena (€) <input type="number" data-field="price" min="0" step="0.01" inputmode="decimal" value="${p.price}"></label>
             <label>Količina <input type="number" data-field="quantity" min="0" step="1" inputmode="numeric" value="${p.quantity}"></label>
@@ -75,6 +76,7 @@ function readRow(row) {
   const field = (name) => row.querySelector(`[data-field="${name}"]`);
   return {
     name: field("name").value,
+    dimensions: field("dimensions").value,
     description: field("description").value,
     price: Number(field("price").value),
     quantity: Number(field("quantity").value),
@@ -110,7 +112,7 @@ function updateSummary(row, saved) {
 }
 
 document.getElementById("add-product").addEventListener("click", async () => {
-  const product = { name: "Novi proizvod", price: 0, description: "", quantity: 0, visible: false };
+  const product = { name: "Novi proizvod", price: 0, dimensions: "", description: "", quantity: 0, visible: false };
   const created = await run("Proizvod je dodat. Popunite podatke i sačuvajte.", () => adminRequest("/api/admin/products", "POST", product));
   if (created) {
     const item = document.createElement("li");
