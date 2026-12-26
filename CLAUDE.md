@@ -171,7 +171,7 @@ Every page must load `js/shared/site-config.js` and then `js/shared/text-utils.j
 - Online payment is only a TEST gateway (`server/routes/payment.js`); a real provider and a registered business are needed before going live. Its endpoints have no signature check, because the fake gateway lives in the same server.
 - Buyer e-mails are not really sent until a domain is verified in Resend (`BUYER_EMAIL_FROM`).
 - The admin login needs HTTPS when the site goes online.
-- E-mails have the logo (`images/logo.png`, inline attachment) but no illustrations yet; the shared look is `emailLayout` in `server/lib/email.js`.
+- E-mails have no logo or illustrations (the logo is too faint on the cream background); the shared look is `emailLayout` in `server/lib/email.js` (peach-cream page and script headings like the website; colours `EMAIL_*` in `config.js`). Facts in e-mails go into `detailsTable(rows)` (label / value rows like the admin order cards); `emailHeading` and `paragraphsHtml` build the rest. Mail apps cannot load web fonts, so Dancing Script and Nunito fall back to similar system fonts.
 - Gallery photo alt text is generic ("Weddings, photo 3").
 
 ## Working rules

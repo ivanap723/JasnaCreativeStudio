@@ -6,7 +6,7 @@
 const db = require("./db");
 const { WORKSHOPS, workshopStatus } = require("../routes/workshops");
 const { STUDIO_NAME } = require("./config");
-const { logEmail, postToResend, emailLayout, LOGO_ATTACHMENT, escapeHtml } = require("./email");
+const { logEmail, postToResend, emailLayout, emailHeading, paragraphsHtml } = require("./email");
 
 // Sends one e-mail for every waiting request whose product is visible and in stock again, then marks it as notified.
 async function notifyRestocked() {
@@ -46,7 +46,7 @@ async function sendAvailableEmail({ email, subject, kind, workshopId = null, lin
     STUDIO_NAME,
   ];
   const text = lines.join("\n");
-  const html = emailLayout(lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""));
+  const html = emailLayout(emailHeading("Ponovo je dostupno") + paragraphsHtml(lines.slice(0, -2)));
   const entry = { workshopId, kind, recipient: email, subject, body: text };
 
   const from = process.env.BUYER_EMAIL_FROM;
@@ -55,7 +55,7 @@ async function sendAvailableEmail({ email, subject, kind, workshopId = null, lin
     return;
   }
   try {
-    await postToResend({ from, to: [email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html, attachments: [LOGO_ATTACHMENT] });
+    await postToResend({ from, to: [email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html });
     logEmail({ ...entry, result: "sent" });
   } catch (err) {
     logEmail({ ...entry, result: "failed", error: err.message });

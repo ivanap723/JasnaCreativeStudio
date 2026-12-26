@@ -6,7 +6,7 @@ const SITE = {
   ownerName: "Jasna",              // the first name used on the home page ("Zdravo, ja sam ...")
   address: "Ulica 123, Zrenjanin",
   email: "jasnacreativestudio@email.com",
-  instagram: "creative_studio_jasna",   // the profile name, without @
+  instagram: "my.witches",   // the profile name, without @
   storagePrefix: "jasna",          // prefix of the browser's localStorage keys (cart, pending payment)
 };
 

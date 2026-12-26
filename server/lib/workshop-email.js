@@ -3,7 +3,7 @@
 // so there is no separate owner e-mail here. Every e-mail is logged with the workshop id.
 // Buyer e-mails are only pretended ("mock") until BUYER_EMAIL_FROM is set, same as for orders (see server/lib/email.js).
 const { STUDIO_NAME } = require("./config");
-const { logEmail, postToResend, emailLayout, LOGO_ATTACHMENT, escapeHtml, workshopDateText } = require("./email");
+const { logEmail, postToResend, emailLayout, emailHeading, detailsTable, detailsText, paragraphsHtml, workshopDateText } = require("./email");
 
 // people: the persons to e-mail; allPeople: everyone signed up together in the order (named in each e-mail).
 // outcome: "accepted" (there was a free place) or "full" (no places left; the person is told so).
@@ -17,15 +17,20 @@ async function sendWorkshopEmails({ workshopId, workshop, people, allPeople = pe
 async function sendToPerson({ workshopId, workshop, person, people, outcome, payOnSite, date }) {
   const accepted = outcome === "accepted";
   const subject = accepted ? "Primili smo vašu prijavu za radionicu" : "Radionica je popunjena";
+  // The facts as a table (like the order cards in the admin); the lines are the message around it.
+  const rows = accepted ? [
+    ["Radionica", workshop.title],
+    ["Datum radionice", workshopDateText(date)],
+    people.length > 1 ? ["Prijavljene osobe", people.map((p) => p.name).join("\n")] : null,
+    payOnSite ? ["Kotizacija", `€${workshop.price} po osobi, plaća se lično, gotovinom, na radionici`] : null,
+  ] : [];
   const lines = [
     `Zdravo ${person.name},`,
     "",
     ...(accepted
       ? [
           `Hvala vam na prijavi! Vaš zahtev za radionicu "${workshop.title}" je prihvaćen.`,
-          `Datum radionice: ${workshopDateText(date)}`,
-          ...(people.length > 1 ? ["", `Prijavljene osobe: ${people.map((p) => p.name).join(", ")}.`] : []),
-          ...(payOnSite ? [`Kotizacija od €${workshop.price} po osobi plaća se lično, gotovinom, na radionici. Molimo vas da pripremite tačan iznos.`] : []),
+          ...(payOnSite ? ["Molimo vas da pripremite tačan iznos."] : []),
           "",
           "Uskoro ćemo vam se javiti sa svim detaljima.",
         ]
@@ -40,8 +45,11 @@ async function sendToPerson({ workshopId, workshop, person, people, outcome, pay
     "",
     STUDIO_NAME,
   ];
-  const text = lines.join("\n");
-  const html = emailLayout(lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""));
+  const text = rows.length ? [...lines.slice(0, 3), detailsText(rows), ...lines.slice(3)].join("\n") : lines.join("\n");
+  const html = emailLayout(
+    emailHeading(accepted ? "Prijava je primljena" : "Radionica je popunjena") +
+    paragraphsHtml(lines.slice(0, 3)) + (rows.length ? detailsTable(rows) : "") + paragraphsHtml(lines.slice(3, -2))
+  );
   const entry = {
     workshopId, kind: accepted ? "workshop_accepted" : "workshop_full",
     recipient: person.email, subject, body: text,
@@ -55,7 +63,6 @@ async function sendToPerson({ workshopId, workshop, person, people, outcome, pay
   try {
     await postToResend({
       from, to: [person.email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html,
-      attachments: [LOGO_ATTACHMENT],
     });
     logEmail({ ...entry, result: "sent" });
   } catch (err) {
@@ -81,7 +88,7 @@ async function sendCancellationEmail({ workshopId, workshop, person, refund = 0 
     STUDIO_NAME,
   ];
   const text = lines.join("\n");
-  const html = emailLayout(lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""));
+  const html = emailLayout(emailHeading("Prijava je otkazana") + paragraphsHtml(lines.slice(0, -2)));
   const entry = { workshopId, kind: "workshop_cancelled", recipient: person.email, subject, body: text };
 
   const from = process.env.BUYER_EMAIL_FROM;
@@ -90,7 +97,7 @@ async function sendCancellationEmail({ workshopId, workshop, person, refund = 0 
     return;
   }
   try {
-    await postToResend({ from, to: [person.email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html, attachments: [LOGO_ATTACHMENT] });
+    await postToResend({ from, to: [person.email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html });
     logEmail({ ...entry, result: "sent" });
   } catch (err) {
     logEmail({ ...entry, result: "failed", error: err.message });
@@ -112,7 +119,7 @@ async function sendBuyerPlaceRemovedEmail({ workshopId, workshop, buyer, person,
     STUDIO_NAME,
   ];
   const text = lines.join("\n");
-  const html = emailLayout(lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""));
+  const html = emailLayout(emailHeading("Mesto je otkazano, novac je vraćen") + paragraphsHtml(lines.slice(0, -2)));
   const entry = { workshopId, kind: "workshop_cancelled", recipient: buyer.email, subject, body: text };
 
   const from = process.env.BUYER_EMAIL_FROM;
@@ -121,7 +128,7 @@ async function sendBuyerPlaceRemovedEmail({ workshopId, workshop, buyer, person,
     return;
   }
   try {
-    await postToResend({ from, to: [buyer.email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html, attachments: [LOGO_ATTACHMENT] });
+    await postToResend({ from, to: [buyer.email], reply_to: process.env.ORDER_NOTIFY_EMAIL, subject, text, html });
     logEmail({ ...entry, result: "sent" });
   } catch (err) {
     logEmail({ ...entry, result: "failed", error: err.message });

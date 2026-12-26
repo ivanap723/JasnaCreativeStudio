@@ -1,10 +1,8 @@
 // Sends emails through Resend (https://resend.com) and keeps a log of every email in the database
 // (table "emails", shown in the admin page "Emailovi").
 // Settings come from the .env file: RESEND_API_KEY, ORDER_NOTIFY_EMAIL and (later) BUYER_EMAIL_FROM.
-const fs = require("fs");
-const path = require("path");
 const db = require("./db");
-const { STUDIO_NAME, EMAIL_BG_COLOR, EMAIL_TEXT_COLOR, EMAIL_LINK_COLOR, EMAIL_LOGO_WIDTH, EMAIL_TEXT_SIZE } = require("./config");
+const { STUDIO_NAME, EMAIL_BG_COLOR, EMAIL_CARD_COLOR, EMAIL_BORDER_COLOR, EMAIL_TEXT_COLOR, EMAIL_LINK_COLOR, EMAIL_TEXT_SIZE } = require("./config");
 
 // While you have no verified domain, Resend only allows this test sender, and only to your own address.
 const FROM = `${STUDIO_NAME} <onboarding@resend.dev>`;
@@ -48,28 +46,51 @@ function logEmail({ orderId = null, workshopId = null, kind, recipient, subject,
   }
 }
 
-// ---- Shared e-mail look: dark green header with the logo, then the message ----
-// The logo travels inside the email (an inline attachment shown as "cid:logo"), so it needs no website address.
-const LOGO_ATTACHMENT = {
-  filename: "logo.png",
-  content: fs.readFileSync(path.join(__dirname, "..", "..", "images", "logo.png")).toString("base64"),
-  content_type: "image/png",
-  content_id: "logo",
-};
+// ---- Shared e-mail look: the website's peach-cream page, a script heading, then the message and a details card ----
+// Fonts: mail apps cannot load web fonts, so the website's fonts are followed by close system ones.
+const HEADING_FONT = `'Dancing Script','Segoe Script','Brush Script MT',cursive`;
+const BODY_FONT = `Nunito,'Segoe UI',Helvetica,Arial,sans-serif`;
 
-// Wraps the message HTML in the shared layout: green background (same as the website), white text.
-// Tables and inline styles are used because email apps ignore most CSS.
+// A big script heading, like the page titles of the website.
+function emailHeading(text) {
+  return `<h2 style="margin:0 0 16px;font-family:${HEADING_FONT};font-size:34px;line-height:1.2;font-weight:700;color:${EMAIL_TEXT_COLOR};">${escapeHtml(text)}</h2>`;
+}
+
+// A table of rows like the order cards in the admin: a bold label on the left, the value on the right,
+// a thin line between the rows. rows: [label, value, isLink] (the same entries as orderLines; null rows are skipped).
+// A value may hold several lines ("\n"); with isLink the value is a web address shown as a link named by the 4th entry.
+function detailsTable(rows) {
+  const cellStyle = `padding:10px 14px;border-top:1px solid ${EMAIL_BORDER_COLOR};vertical-align:top;font-family:${BODY_FONT};font-size:${EMAIL_TEXT_SIZE}px;line-height:1.5;color:${EMAIL_TEXT_COLOR};`;
+  const body = rows.filter(Boolean).map(([label, value, isLink, linkText], i) => {
+    const edge = i === 0 ? "border-top:0;" : "";
+    const cell = isLink
+      ? `<a href="${escapeHtml(value)}" style="color:${EMAIL_LINK_COLOR};">${escapeHtml(linkText || value)}</a>`
+      : escapeHtml(value).replace(/\n/g, "<br>");
+    return `<tr><td width="38%" style="${cellStyle}${edge}font-weight:700;">${escapeHtml(label)}</td><td style="${cellStyle}${edge}">${cell}</td></tr>`;
+  }).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${EMAIL_CARD_COLOR}" style="background:${EMAIL_CARD_COLOR};border:1px solid ${EMAIL_BORDER_COLOR};border-radius:12px;border-collapse:separate;margin:0 0 16px;">${body}</table>`;
+}
+
+// The text version of the same rows.
+function detailsText(rows) {
+  return rows.filter(Boolean).map(([label, value]) => `${label}: ${value}`).join("\n");
+}
+
+// The e-mail of paragraphs (and an optional details table), used by every e-mail to a person:
+// greeting lines like "Zdravo ...", then paragraphs; an empty string in lines is a gap. The details come after the text.
+function paragraphsHtml(lines) {
+  return lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join("");
+}
+
+// Wraps the message HTML in the shared layout. Tables and inline styles are used because email apps ignore most CSS.
 function emailLayout(bodyHtml) {
-  const green = EMAIL_BG_COLOR;
-  // Mail apps often ignore inherited colors and sizes, so every paragraph and table cell carries its own.
-  const textStyle = `color:${EMAIL_TEXT_COLOR};font-size:${EMAIL_TEXT_SIZE}px;line-height:1.5;`;
-  bodyHtml = bodyHtml
-    .replace(/<p>/g, `<p style="margin:0 0 12px;${textStyle}">`)
-    .replace(/<td>/g, `<td style="${textStyle}">`);
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${green}" style="background:${green};">
-  <tr><td align="center" style="padding:24px 16px;">
-    <img src="cid:logo" alt="${STUDIO_NAME}" width="${EMAIL_LOGO_WIDTH}" style="display:block;border:0;height:auto;margin:0 auto 16px;">
-    <div style="max-width:600px;text-align:left;font-family:Georgia,serif;font-size:${EMAIL_TEXT_SIZE}px;line-height:1.5;color:${EMAIL_TEXT_COLOR};">${bodyHtml}</div>
+  // Mail apps often ignore inherited colors and sizes, so every paragraph carries its own.
+  const textStyle = `margin:0 0 12px;font-family:${BODY_FONT};color:${EMAIL_TEXT_COLOR};font-size:${EMAIL_TEXT_SIZE}px;line-height:1.6;`;
+  bodyHtml = bodyHtml.replace(/<p>/g, `<p style="${textStyle}">`);
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${EMAIL_BG_COLOR}" style="background:${EMAIL_BG_COLOR};">
+  <tr><td align="center" style="padding:28px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;"><tr><td style="text-align:left;font-family:${BODY_FONT};font-size:${EMAIL_TEXT_SIZE}px;line-height:1.6;color:${EMAIL_TEXT_COLOR};">${bodyHtml}</td></tr></table>
+    <p style="margin:12px 0 0;font-family:${HEADING_FONT};font-size:22px;color:${EMAIL_LINK_COLOR};">${escapeHtml(STUDIO_NAME)}</p>
   </td></tr>
 </table>`;
 }
@@ -93,15 +114,14 @@ async function sendContactEmail({ name, email, message }) {
 
   const text = `Ime i prezime: ${name}\nEmail: ${email}\n\n${message}`;
   const html = emailLayout(
-    `<h2 style="color:${EMAIL_TEXT_COLOR};margin:0 0 12px;">Nova poruka sa sajta</h2>` +
-    `<p><strong>Ime i prezime:</strong> ${escapeHtml(name)}<br><strong>Email:</strong> ${escapeHtml(email)}</p>` +
-    `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`
+    emailHeading("Nova poruka sa sajta") +
+    detailsTable([["Ime i prezime", name], ["Email", email], ["Poruka", message]])
   );
   const subject = `Nova poruka sa sajta: ${name}`;
   const entry = { kind: "owner_contact_message", recipient: to || "(nije podešeno u .env)", subject, body: text };
   try {
     if (!process.env.RESEND_API_KEY || !to) throw new Error("RESEND_API_KEY or ORDER_NOTIFY_EMAIL is missing in .env");
-    await postToResend({ from: FROM, to: [to], reply_to: email, subject, text, html, attachments: [LOGO_ATTACHMENT] });
+    await postToResend({ from: FROM, to: [to], reply_to: email, subject, text, html });
   } catch (err) {
     logEmail({ ...entry, result: "failed", error: err.message });
     throw err;
@@ -149,15 +169,8 @@ function orderLines(order, id) {
 // Sends the email. Resolves when Resend accepted it; throws when it did not. Either way it is logged.
 async function sendOrderEmail(order, id) {
   const lines = orderLines(order, id);
-  const text = lines.map(([label, value]) => `${label}: ${value}`).join("\n");
-  const html = emailLayout(
-    `<h2 style="color:${EMAIL_TEXT_COLOR};margin:0 0 12px;">Nova porudžbina</h2><table cellpadding="4" style="color:${EMAIL_TEXT_COLOR};">` +
-    lines.map(([label, value, isLink]) => {
-      const cell = isLink ? `<a href="${escapeHtml(value)}" style="color:${EMAIL_LINK_COLOR};">Otvori u Google Maps</a>` : escapeHtml(value);
-      return `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${cell}</td></tr>`;
-    }).join("") +
-    "</table>"
-  );
+  const text = detailsText(lines);
+  const html = emailLayout(emailHeading("Nova porudžbina") + detailsTable(lines.map(([label, value, isLink]) => [label, value, isLink, "Otvori u Google Maps"])));
   const subject = `Nova porudžbina #${id}: ${order.product}`;
 
   const to = process.env.ORDER_NOTIFY_EMAIL;
@@ -171,7 +184,6 @@ async function sendOrderEmail(order, id) {
       subject,
       text,
       html,
-      attachments: [LOGO_ATTACHMENT],
     });
   } catch (err) {
     logEmail({ ...entry, result: "failed", error: err.message });
@@ -188,63 +200,78 @@ async function sendOrderEmail(order, id) {
 //   BUYER_EMAIL_FROM=Jasna Creative Studio <narudzbine@yourdomain.rs>
 // and the same code sends real emails.
 
-// The wording of each email: { subject, lines }. Edit the texts here.
+// The order details shown as a table in every buyer e-mail (same facts as the order card in the admin).
+function buyerRows(order, status) {
+  const pickup = order.delivery === "preuzimanje";
+  const rows = [["Porudžbina br.", `#${order.id}`]];
+  rows.push(["Stavke", order.items?.length
+    ? order.items.map((item) => `${item.quantity} × ${item.name} (€${item.price})`).join("\n")
+    : order.product]);
+  if (order.total != null) rows.push(["Ukupno", `€${order.total}`]);
+  if (status === "pending") {
+    if (order.payment_status === "paid") rows.push(["Plaćanje", "Plaćeno karticom"]);
+    if (order.payment_status === "cod") rows.push(["Plaćanje", `Pouzećem: €${order.total} ${pickup ? "pri preuzimanju" : "kuriru pri isporuci"}`]);
+  }
+  if (order.delivery !== "radionica") {
+    rows.push(["Preuzimanje / dostava", pickup ? "Lično preuzimanje" : "Dostava"]);
+    if (!pickup && order.address) rows.push(["Adresa", order.address]);
+    if (order.wanted_date) rows.push(["Željeni datum", formatDate(order.wanted_date)]);
+  }
+  if (order.workshopDates) Object.values(order.workshopDates).forEach((date) => rows.push(["Datum radionice", workshopDateText(date)]));
+  (order.participants || []).forEach((p, i) => rows.push([`Učesnik ${i + 1}`, `${p.name}\n${p.email}\n${p.phone}`]));
+  return rows;
+}
+
+// The wording of each email: { subject, lines (the message), rows (the details table, see buyerRows) }. Edit the texts here.
 function statusMessage(order, status) {
   const pickup = order.delivery === "preuzimanje";
   const when = formatDate(order.wanted_date);
-  const where = pickup ? "Lično preuzimanje" : `Dostava na adresu: ${order.address}`;
-  const about = `Porudžbina #${order.id} (${order.product})`;
+  const rows = buyerRows(order, status);
 
   const messages = {
     pending: {
       subject: `Primili smo vašu porudžbinu (#${order.id})`,
+      heading: "Porudžbina je primljena",
       lines: [
         "Hvala vam na porudžbini! Uspešno smo je primili.",
-        "",
-        `${about}`,
-        ...(order.delivery === "radionica" ? [] : [`${where}`, `Željeni datum: ${when}`]),
-        // Everyone signed up for a workshop, with the details typed in the form.
-        ...(order.participants?.length
-          ? ["", "Prijavljene osobe na radionici:", ...order.participants.map((p, i) => `${i + 1}. ${p.name} · ${p.email} · ${p.phone}`)]
-          : []),
         ...(order.payment_status === "paid" ? ["Plaćanje je uspešno primljeno."] : []),
         ...(order.payment_status === "cod" ? [
-          "Način plaćanja: pouzećem.",
-          `Iznos za plaćanje: €${order.total}`,
           `Porudžbinu plaćate gotovinom ${pickup ? "pri preuzimanju" : "kuriru pri isporuci"}${order.items?.some((i) => i.workshop_id) ? " (radionicu na licu mesta)" : ""}. Molimo vas da pripremite tačan iznos.`,
         ] : []),
-        "",
         // Products: told when ready. Workshop places: told the workshop details. A mixed order gets both.
         ...(order.delivery !== "radionica" ? ["Obavestićemo vas čim porudžbina bude spremna."] : []),
-        ...(order.workshopDates ? Object.values(order.workshopDates).map((date) => `Datum radionice: ${workshopDateText(date)}`) : []),
         ...(order.participants?.length ? ["Uskoro ćemo vam se javiti sa svim detaljima radionice."] : []),
       ],
+      rows,
     },
     ready: {
       subject: `Vaša porudžbina je spremna (#${order.id})`,
+      heading: "Porudžbina je spremna",
       lines: [
-        `Vaša porudžbina #${order.id} (${order.product}) je spremna!`,
-        pickup
-          ? `Možete je preuzeti dana ${when}.`
-          : `Isporučićemo je dana ${when} na adresu: ${order.address}.`,
+        "Vaša porudžbina je spremna!",
+        pickup ? `Možete je preuzeti dana ${when}.` : `Isporučićemo je dana ${when} na adresu: ${order.address}.`,
       ],
+      rows,
     },
     completed: {
       subject: `Vaša porudžbina je završena (#${order.id})`,
+      heading: "Porudžbina je završena",
       lines: [
-        `Vaša porudžbina #${order.id} (${order.product}) je ${pickup ? "preuzeta" : "isporučena"} i time zatvorena.`,
-        "",
+        `Vaša porudžbina je ${pickup ? "preuzeta" : "isporučena"} i time zatvorena.`,
         "Zahvaljujemo vam se na ukazanom poverenju i nadamo se da ste zadovoljni.",
         "Bićemo vam zahvalni ako nam odgovorite na ovaj mejl i podelite svoje utiske, bilo pozitivne ili negativne. Vaše mišljenje nam mnogo znači.",
       ],
+      rows,
     },
     cancelled: {
       subject: `Vaša porudžbina je otkazana (#${order.id})`,
+      heading: "Porudžbina je otkazana",
       lines: [
-        `Vaša porudžbina #${order.id} (${order.product}) je otkazana.`,
+        "Vaša porudžbina je otkazana.",
         ...(order.payment_status === "expired" ? ["Porudžbina nije plaćena."] : []),
         ...(order.payment_status === "refunded" ? [refundLine(order)] : []),
       ],
+      rows,
     },
   };
   return messages[status];
@@ -266,17 +293,13 @@ async function sendOrderStatusEmail(order, status) {
   const message = statusMessage(order, status);
   if (!message) throw new Error(`No email text for status "${status}"`);
 
-  const lines = [
-    `Zdravo ${order.buyer_name},`,
-    "",
-    ...message.lines,
-    "",
-    "Ako imate bilo kakvo pitanje, samo odgovorite na ovaj mejl.",
-    "",
-    STUDIO_NAME,
-  ];
-  const text = lines.join("\n");
-  const html = emailLayout(lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""));
+  const closing = ["Ako imate bilo kakvo pitanje, samo odgovorite na ovaj mejl."];
+  const greeting = `Zdravo ${order.buyer_name},`;
+  const text = [greeting, "", ...message.lines, "", detailsText(message.rows), "", ...closing, "", STUDIO_NAME].join("\n");
+  const html = emailLayout(
+    emailHeading(message.heading) + paragraphsHtml([greeting, ...message.lines]) +
+    detailsTable(message.rows) + paragraphsHtml(closing)
+  );
   const entry = { orderId: order.id, kind: status, recipient: order.buyer_email, subject: message.subject, body: text };
 
   const from = process.env.BUYER_EMAIL_FROM;
@@ -293,7 +316,6 @@ async function sendOrderStatusEmail(order, status) {
       subject: message.subject,
       text,
       html,
-      attachments: [LOGO_ATTACHMENT],
     });
   } catch (err) {
     logEmail({ ...entry, result: "failed", error: err.message });
@@ -306,5 +328,5 @@ async function sendOrderStatusEmail(order, status) {
 module.exports = {
   sendOrderEmail, sendOrderStatusEmail, sendContactEmail,
   // shared with server/lib/workshop-email.js
-  logEmail, postToResend, emailLayout, LOGO_ATTACHMENT, escapeHtml, workshopDateText, FROM,
+  logEmail, postToResend, emailLayout, emailHeading, detailsTable, detailsText, paragraphsHtml, escapeHtml, workshopDateText, FROM,
 };

@@ -19,7 +19,7 @@
   margin-bottom: var(--space-md);
 }
 .product-filters label { display: grid; gap: var(--space-xs); width: min(10rem, 100%); }
-.product-filters label.wide { width: min(13rem, 100%); }   /* Pretraga and Sortiranje: room for the placeholder / longest option */
+.product-filters label.wide { width: min(17rem, 100%); }   /* Pretraga and Sortiranje: room for the placeholder / longest option */
 .product-filters label.inline { width: auto; }
 .product-filters label.inline { display: flex; align-items: center; gap: var(--space-sm); height: 44px; box-sizing: border-box; padding: 0 var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); cursor: pointer; }
 .product-filters input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--color-accent); }

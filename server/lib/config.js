@@ -43,11 +43,13 @@ module.exports = {
 
   // E-mails.
   STUDIO_NAME: require("../../js/shared/site-config").name,   // the studio's identity is in js/shared/site-config.js
-  EMAIL_BG_COLOR: "#0f2a1d",   // same as --color-bg in css/base/tokens.css
-  EMAIL_TEXT_COLOR: "#ffffff",
-  EMAIL_LINK_COLOR: "#e8b4b8",  // same as the pink accent in css/base/tokens.css
-  EMAIL_TEXT_SIZE: 18,          // pixels
-  EMAIL_LOGO_WIDTH: 120,        // pixels
+  // E-mail colours: the same as the website (css/base/tokens.css).
+  EMAIL_BG_COLOR: "#f6f1e6",       // --color-bg: peach-cream page
+  EMAIL_CARD_COLOR: "#F5EADC",     // --color-surface: the details card
+  EMAIL_BORDER_COLOR: "#d9c7b2",   // lines between the rows and around the card
+  EMAIL_TEXT_COLOR: "#632626",     // --color-text
+  EMAIL_LINK_COLOR: "#9d5353",     // --color-accent
+  EMAIL_TEXT_SIZE: 16,          // pixels
 
   // Admin e-mail log: how many days back it shows when the page does not say.
   EMAIL_LOG_DEFAULT_DAYS: 30,

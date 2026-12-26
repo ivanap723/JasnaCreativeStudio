@@ -1,6 +1,6 @@
 # Jasna Creative Studio
 
-Portfolio and online store for a flower studio. Visitors browse the gallery and services, put products in a cart, order and pay (currently a **test** payment), buy places in workshops and write to the studio. The owner runs everything from a password-protected admin area.
+Portfolio and online store for a creative studio (dried-flower arrangements, crochet products and other handmade things). Visitors browse the gallery and services, put products in a cart, order, buy places in workshops and write to the studio. Orders are currently **paid in person or on delivery**: online card payment is switched off (`ONLINE_PAYMENT: false`) and, if switched on, uses a **test** gateway. The owner runs everything from a password-protected admin area.
 
 The site is in Serbian (Latin script). The code and the documentation are in English.
 
@@ -23,7 +23,7 @@ The goal of the code is to stay **simple and readable**, so the owner can keep e
 - Menu search with suggestions while typing (matches the beginning of words, at least 2 letters) and a results page.
 - Products page with search; sold-out products are marked "Rasprodato".
 - Cart kept in the browser, holding products and workshop places, then one order and one payment for everything: buyer details, and for products pickup or delivery (with an address search) and a wanted date at least 48 hours ahead.
-- Card payment page (test mode) with a 5-minute countdown.
+- Card payment page (test mode) with a 5-minute countdown, used only when `ONLINE_PAYMENT` is on.
 - Online payment is a switch (`ONLINE_PAYMENT` in `server/lib/config.js`). Off: every order is paid in person / on delivery and confirmed at once. On: the buyer chooses between card and paying in person.
 - "Obavesti me kada bude dostupno" on sold-out products and on full or finished workshops: visitors leave an e-mail and are told when it is available again; the requests are counted in the sales analysis ("Traženi proizvodi" and "Tražene radionice").
 - Workshops with a limited number of places, bought through the cart, and a contact form that e-mails the studio.
@@ -173,10 +173,10 @@ The admin page "Analiza podataka" works straight from the orders; nothing extra 
 - **Secrets:** passwords and API keys are only in `.env`, which is not in git. The database and uploaded photos are not in git either.
 
 ## Design
-- Peach-cream background on every page, flowing cursive headings, soft rounded body text, illustrated pink buttons.
+- Peach-cream background on every page, flowing cursive headings (Dancing Script), soft rounded body text (Nunito), a rose menu (Comfortaa) and illustrated pink buttons. The admin pages use darker, bolder text and clearer edges (set at the top of `css/admin/admin.css`).
 - Colors, fonts, sizes and spacing are tokens in `css/base/tokens.css`; other CSS uses them instead of hard-coded values.
 - Responsive for phones, tablets and desktops; works in current Chrome, Firefox, Safari and Edge.
-- Animations (glitter that follows the cursor, the shining title) respect `prefers-reduced-motion`.
+- Animations (glitter that follows the cursor, the sparkles around the title) respect `prefers-reduced-motion`.
 - One handoff spec per page is in `specs/`.
 
 ## Going live
